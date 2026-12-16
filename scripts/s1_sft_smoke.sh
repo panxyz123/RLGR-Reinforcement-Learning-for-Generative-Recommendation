@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# S1：SFT 冒烟。只看 loss 下降、能存能载、valid_sid_mass 上升，不看 hit@K 高低。
+# S1: SFT smoke test. Check that loss drops, save/load works and valid_sid_mass rises; ignore the hit@K level.
 set -euo pipefail
 source "$(dirname "$0")/env.sh"
-BASE="${BASE:-Qwen/Qwen2.5-0.5B}"   # base 版，不用 Instruct
+BASE="${BASE:-Qwen/Qwen2.5-0.5B}"   # base model, not Instruct
 OUT="$ROOT/out/sft_smoke"
 cd "$REPO"
 python sft.py --base_model "$BASE" --sample "${SAMPLE:-2000}" --num_epochs 1 \

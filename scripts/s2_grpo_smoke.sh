@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# S2：GRPO 冒烟，约 19 步。每步 32 个 prompt（TB / 16 * ACC）。爆显存：TB=32 ACC=16。
+# S2: GRPO smoke test, about 19 steps with 32 prompts per step (TB / 16 * ACC). If out of memory: TB=32 ACC=16.
 set -euo pipefail
 source "$(dirname "$0")/env.sh"
 CKPT="${CKPT:-$ROOT/out/sft_smoke/final_checkpoint}"

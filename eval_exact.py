@@ -1,13 +1,13 @@
-"""全库精确打分：对每个用户算出所有 SID 的 log p，直接排名，不依赖 beam 宽度。
+"""Exact full-catalogue scoring: compute log p of every SID for each user and rank directly, independent of beam width.
 
-做法：把 prompt 和 SID 前缀树（第 1、2 层节点）拼成一条序列，用 4D attention mask 让
-每个节点只看 prompt 和自己的祖先，一次前向得到三层的条件概率。
-item 分数 = 三个 SID token 的 log p 之和（全词表归一化，不含结尾的换行和 EOS）。
+Method: append the SID prefix tree (level 1 and 2 nodes) to the prompt as one sequence, and use a 4D attention mask so
+each node sees only the prompt and its own ancestors. One forward pass gives the conditionals for all three levels.
+Item score = sum of log p over the three SID tokens (normalized over the full vocabulary, excluding the trailing newline and EOS).
 
-指标:
-  hit@K, NDCG@10    test 上的精确排名
-  entropy_nats      全库归一化后的 item 分布熵，用户平均
-  valid_sid_mass    不加约束时，模型落在合法 SID 上的总概率，用户平均
+Metrics:
+  hit@K, NDCG@10    exact ranking on the chosen split
+  entropy_nats      entropy of the item distribution normalized over the catalogue, averaged over users
+  valid_sid_mass    total probability on valid SIDs without constraints, averaged over users
 """
 import argparse
 import json
@@ -28,7 +28,7 @@ class Trie:
         sids = list(dict.fromkeys(line.split("\t")[0].strip() for line in open(info_file)))
         ids = [tok.encode(s, add_special_tokens=False) for s in sids]
         bad = [s for s, i in zip(sids, ids) if len(i) != 3]
-        assert not bad, f"{len(bad)} 个 SID 不是 3 个 token，例如 {bad[:3]}；tokenizer 没有加 SID 词表？"
+        assert not bad, f"{len(bad)} SIDs are not 3 tokens, e.g. {bad[:3]}; is the SID vocabulary missing from the tokenizer?"
         self.row = {s: n for n, s in enumerate(sids)}
         l1 = {a: n for n, a in enumerate(dict.fromkeys(i[0] for i in ids))}
         l2 = {ab: n for n, ab in enumerate(dict.fromkeys((i[0], i[1]) for i in ids))}
@@ -43,7 +43,7 @@ class Trie:
 
 @torch.inference_mode()
 def score(model, trie, prompts, pad_id, device, chunk=512):
-    """返回 (batch, n_sid) 的 log p。"""
+    """Return log p with shape (batch, n_sid)."""
     B, P = len(prompts), max(map(len, prompts))
     n1, n2 = trie.n1, trie.n2
     T = P + n1 + n2
@@ -66,11 +66,11 @@ def score(model, trie, prompts, pad_id, device, chunk=512):
     mask[:, 0, torch.arange(T, device=device), torch.arange(T, device=device)] = True
 
     h = model.model(input_ids=ids, position_ids=pos, attention_mask=mask, use_cache=False).last_hidden_state
-    h = h[:, P - 1 :].float()  # 最后一个 prompt token，加全部节点
+    h = h[:, P - 1 :].float()  # last prompt token plus all nodes
     W = model.lm_head.weight.float()
 
     def gather(hid, node_idx, tok):
-        """log p(tok | node)，逐块算全词表归一化。"""
+        """log p(tok | node), normalized over the full vocabulary in chunks."""
         uniq = hid.shape[1]
         logz = torch.cat([(hid[:, i : i + chunk] @ W.T).logsumexp(-1) for i in range(0, uniq, chunk)], 1)
         out = [(hid[:, node_idx[i : i + chunk]] * W[tok[i : i + chunk]]).sum(-1) for i in range(0, len(tok), chunk)]
@@ -86,16 +86,16 @@ def main():
     ap = argparse.ArgumentParser()
     root = os.path.dirname(os.path.abspath(__file__))
     ap.add_argument("--ckpt", required=True)
-    ap.add_argument("--tag", required=True, help="写进结果里的名字")
+    ap.add_argument("--tag", required=True, help="name recorded in the results")
     ap.add_argument("--repo", default=os.path.join(root, "third_party", "MiniOneRec"))
     ap.add_argument("--split", default="test", choices=["test", "valid"])
-    ap.add_argument("--limit", type=int, default=0, help="只评前 N 条，0 为全部")
+    ap.add_argument("--limit", type=int, default=0, help="evaluate only the first N rows; 0 means all")
     ap.add_argument("--batch_size", type=int, default=4)
     ap.add_argument("--out", default=os.path.join(root, "results"))
     a = ap.parse_args()
 
     sys.path.insert(0, a.repo)
-    from data import EvalSidDataset  # 与官方 evaluate.py 相同的 prompt
+    from data import EvalSidDataset  # same prompt as the official evaluate.py
 
     name = "Office_Products_5_2016-10-2018-11"
     base = os.path.join(a.repo, "data", "Amazon")
@@ -113,7 +113,7 @@ def main():
     target = torch.tensor([trie.row[str(s).strip()] for s in ds.data["item_sid"].iloc[:n]])
 
     ranks, ent, mass = np.zeros(n, dtype=np.int64), np.zeros(n), np.zeros(n)
-    order = sorted(range(n), key=lambda i: len(prompts[i]))  # 长度相近的放一起，少 padding
+    order = sorted(range(n), key=lambda i: len(prompts[i]))  # batch similar lengths to reduce padding
     t0 = time.time()
     for s in range(0, n, a.batch_size):
         idx = order[s : s + a.batch_size]
@@ -136,7 +136,7 @@ def main():
     os.makedirs(a.out, exist_ok=True)
     with open(os.path.join(a.out, "eval.jsonl"), "a") as f:
         f.write(json.dumps(row) + "\n")
-    # 逐用户结果，后面做配对比较和 bootstrap 用
+    # Per-user results, for paired comparisons and bootstrap later
     np.savez_compressed(os.path.join(a.out, f"ranks_{a.tag}_{a.split}_{n}.npz"), rank=ranks, entropy=ent)
     print(json.dumps(row, indent=1))
 

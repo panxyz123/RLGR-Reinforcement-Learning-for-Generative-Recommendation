@@ -1,7 +1,7 @@
-# 每个脚本开头都会 source 它；新开终端时也手动 source 一次。
+# Sourced by every script; also source it manually in each new terminal.
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 export ROOT
-# 大而可重建的东西（venv、HF 缓存、官方 ckpt）放 pod 本地盘，避开 home 配额；pod 重启后重跑 setup.sh。
+# Large, rebuildable files (venv, HF cache, official ckpt) live on pod-local disk to avoid the home quota. Rerun setup.sh after a pod restart.
 export RLGR_SCRATCH="${RLGR_SCRATCH:-/tmp/rlgr}"
 export HF_HOME="$RLGR_SCRATCH/hf"
 export PIP_CACHE_DIR="$RLGR_SCRATCH/pip"

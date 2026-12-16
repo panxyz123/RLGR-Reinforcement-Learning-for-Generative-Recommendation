@@ -1,12 +1,12 @@
-"""汇总 GRPO 日志，外推完整 1 epoch 的时间。用法: python summarize_grpo.py log.jsonl"""
+"""Summarize a GRPO log and extrapolate the time for one full epoch. Usage: python summarize_grpo.py log.jsonl"""
 import json
 import sys
 
-FULL_STEPS = 1728  # Office 全量 55,290 个 RL prompt / 每步 32
+FULL_STEPS = 1728  # 55,290 RL prompts in the full Office set / 32 per step
 
 rows = [json.loads(x) for x in open(sys.argv[1]) if x.strip()]
-assert rows, "日志为空"
-body = rows[2:] or rows  # 跳过前两步预热
+assert rows, "log is empty"
+body = rows[2:] or rows  # skip the first two warm-up steps
 mean = lambda k: sum(r[k] for r in body) / len(body)
 step = mean("rollout_time") + mean("train_step_time")
 print(f"steps {len(rows)}")

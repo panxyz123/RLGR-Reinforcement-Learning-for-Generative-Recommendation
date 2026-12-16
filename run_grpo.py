@@ -1,10 +1,10 @@
-"""MiniOneRec rl.py 的包装：不改上游代码，补日志、省显存、防采样参数被覆盖。
+"""Wrapper around MiniOneRec rl.py: leaves upstream code untouched, adds logging, saves GPU memory, and pins sampling parameters.
 
-在 MiniOneRec 目录下运行。除下面几个参数外，其余原样传给 rl.train：
-  --log_jsonl  每步一行 JSON
-  --max_steps  提前结束（cosine 学习率会按它缩放），默认 -1
-  --save_steps 小于 1 为总步数的比例，大于等于 1 为步数（1.0 会每步都存），默认 0.1
-仅支持单卡。
+Run from the MiniOneRec directory. Apart from the flags below, all arguments are passed to rl.train unchanged:
+  --log_jsonl  output path, one JSON object per step
+  --max_steps  stop early (the cosine learning-rate schedule scales with it); default -1
+  --save_steps a fraction of total steps if below 1, otherwise a step count (1.0 saves every step); default 0.1
+Single GPU only.
 """
 import json
 import os
@@ -19,7 +19,7 @@ from transformers import GenerationConfig, TrainerCallback
 
 import rl
 
-FIELDS = {  # 输出字段 -> Trainer 日志里的名字
+FIELDS = {  # output field -> name in the Trainer logs
     "reward_mean": "reward",
     "reward_std": "reward_std",
     "frac_groups_zero_variance": "frac_groups_zero_variance",
@@ -53,7 +53,7 @@ class StepClock(TrainerCallback):
         self.step = now() - self.t0
 
     def on_log(self, args, state, control, logs=None, **kw):
-        if "loss" not in logs:  # 训练结束时的汇总行
+        if "loss" not in logs:  # summary row at the end of training
             return
         row = {"step": state.global_step}
         row.update({k: float(logs[v]) for k, v in FIELDS.items() if v in logs})
@@ -66,10 +66,10 @@ def make_trainer(upstream, log_path):
         def __init__(self, *a, **kw):
             self.clock = StepClock(log_path)
             super().__init__(*a, **kw)
-            assert self.accelerator.num_processes == 1, "run_grpo.py 只支持单卡"
+            assert self.accelerator.num_processes == 1, "run_grpo.py supports a single GPU only"
             self.add_callback(self.clock)
-            # transformers>=4.50 会用模型自带的 generation_config 覆盖等于全局默认值的参数
-            # （Instruct 版的 temperature、repetition_penalty），这里清成中性值。
+            # transformers>=4.50 overrides any parameter equal to its global default with the model's own
+            # generation_config (temperature and repetition_penalty on Instruct models). Reset to neutral values.
             old = self.model.generation_config
             self.model.generation_config = GenerationConfig(
                 bos_token_id=old.bos_token_id, eos_token_id=old.eos_token_id, pad_token_id=old.pad_token_id
@@ -86,7 +86,7 @@ def make_trainer(upstream, log_path):
 
         def _prepare_inputs(self, inputs):
             out = super()._prepare_inputs(inputs)
-            # 组内 reward 全同时 advantage 精确为 0
+            # The advantage is exactly 0 when all rewards in a group are equal
             adv = out["advantages"].view(-1, self.num_generations)
             self._metrics["frac_groups_zero_variance"].append((adv == 0).all(dim=1).float().mean().item())
             return out
@@ -104,7 +104,7 @@ def make_trainer(upstream, log_path):
 
 
 class DeviceOnly:
-    """rl.py 会额外加载一份模型，但 rule/ranking 奖励只用到它的 .device；省掉这份显存。"""
+    """rl.py loads an extra copy of the model, but rule/ranking rewards only use its .device. Skip that memory."""
 
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
@@ -115,7 +115,7 @@ class DeviceOnly:
 
 def main(log_jsonl, max_steps=-1, save_steps=0.1, optim=None, **kw):
     assert kw.get("reward_type", "rule") in {"rule", "ranking", "ranking_only"}
-    assert kw.get("sync_ref_model", False) is False, "参考模型必须固定为 SFT，否则 kl_to_sft 没有意义"
+    assert kw.get("sync_ref_model", False) is False, "the reference model must stay fixed at SFT, or kl_to_sft is meaningless"
     log_jsonl = os.path.abspath(log_jsonl)
     os.makedirs(os.path.dirname(log_jsonl), exist_ok=True)
     open(log_jsonl, "w").close()
@@ -123,7 +123,7 @@ def main(log_jsonl, max_steps=-1, save_steps=0.1, optim=None, **kw):
     upstream_config = rl.GRPOConfig
 
     def config(**c):
-        # 训练中不跑 eval（每次要对 4,866 条 valid 做 rollout），改为离线评估 checkpoint。
+        # No eval during training (each one runs rollouts on 4,866 valid rows); checkpoints are evaluated offline.
         c.update(eval_strategy="no", save_only_model=True, save_steps=save_steps, max_steps=max_steps)
         if optim:
             c["optim"] = optim
