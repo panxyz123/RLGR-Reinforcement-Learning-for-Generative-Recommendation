@@ -47,8 +47,8 @@ Status: `[x]` done, `[ ]` open. Each phase starts only after the previous exit c
 - [x] **P0-01** Pin the MiniOneRec commit and dependencies; one setup script for the GPU pod
 - [x] **P0-02** Build the exact full-catalogue evaluator and check it against direct per-item scoring
 - [x] **P0-03** Validate the evaluation pipeline on the official Office checkpoint (`s0_eval_official.sh`)
-- [ ] **P0-04** SFT smoke test: loss drops, checkpoint saves and reloads (`s1_sft_smoke.sh`)
-- [ ] **P0-05** GRPO smoke test: non-zero advantages, peak memory and seconds per step recorded (`s2_grpo_smoke.sh`)
+- [x] **P0-04** SFT smoke test: loss drops, checkpoint saves and reloads (`s1_sft_smoke.sh`)
+- [x] **P0-05** GRPO smoke test: non-zero advantages, peak memory and seconds per step recorded (`s2_grpo_smoke.sh`)
 
 **Exit:** all three scripts run end to end on the target GPU.
 
