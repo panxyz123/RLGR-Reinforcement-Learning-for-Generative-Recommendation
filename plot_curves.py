@@ -2,8 +2,8 @@
 
 Usage: python plot_curves.py [--run grpo_base] [--versus other_run]      (CPU only; needs numpy and matplotlib)
 --versus also prints run minus other_run at the steps both have, paired by user.
-Writes results/curves_<run>.png. Intervals are 95% paired intervals over users: they cover user sampling, not the
-variation between training seeds.
+Writes results/curves_<run>.png. Intervals are 95% paired intervals over sequences: they do not cover the
+variation between training seeds. analyze_dynamics.py clusters by user, which changes them very little.
 """
 import argparse
 import glob
@@ -120,7 +120,7 @@ def main():
                         ha="center", fontsize=9, color=INK)
         ax.margins(y=0.2)
         style(ax, title, ylabel)
-    fig.text(0.01, 0.005, "Shaded: 95% paired interval over users, one training seed.", fontsize=8.5, color=MUTED)
+    fig.text(0.01, 0.005, "Shaded: 95% paired interval, one training seed.", fontsize=8.5, color=MUTED)
     fig.tight_layout(rect=(0, 0.02, 1, 1), h_pad=2.5, w_pad=2.5)
     path = os.path.join(RESULTS, f"curves_{a.run}.png")
     fig.savefig(path)

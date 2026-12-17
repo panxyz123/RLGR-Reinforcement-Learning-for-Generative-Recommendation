@@ -21,7 +21,7 @@ A generative recommender writes the next item as a short sequence of Semantic ID
 
 ## Results so far
 
-SFT baseline on the full Office test set (4,866 users), scored over the full catalogue:
+SFT baseline on the full Office test set (4,866 sequences from 2,024 users), scored over the full catalogue:
 
 | Model | NDCG@10 | hit@10 | hit@100 | hit@500 | Entropy (nats) | Valid SID mass |
 |---|---|---|---|---|---|---|
@@ -30,7 +30,7 @@ SFT baseline on the full Office test set (4,866 users), scored over the full cat
 
 Accuracy values are percentages. Our row is one seed; the published row is a mean of three.
 
-One epoch of GRPO from this baseline, change in percentage points on the test split (95% paired interval over users, one seed):
+One epoch of GRPO from this baseline, change in percentage points on the test split (95% paired interval, one seed):
 
 | | NDCG@10 | hit@10 | hit@100 | hit@500 | Candidates to match SFT hit@500 |
 |---|---|---|---|---|---|
@@ -42,6 +42,20 @@ One epoch of GRPO from this baseline, change in percentage points on the test sp
 - **GRPO steps take 67% less time** than with the upstream code on the same RTX A5000 (12.7 s to 4.2 s per step in short benchmarks).
 
 ![GRPO vs SFT over training](results/curves_grpo_base.png)
+
+### Where the change comes from
+
+The small net change in hit@500 hides larger movements in opposite directions. Change at the end of training by popularity of the target item, with valid and test pooled (intervals clustered by user):
+
+| Target item (training purchases) | Share of sequences | NDCG@10 | hit@500 |
+|---|---|---|---|
+| Popular (over 60) | 19% | +2.56 ±0.85 | +0.11 ±0.89 |
+| Mid (6 to 60) | 56% | +0.30 ±0.31 | -2.13 ±0.93 |
+| Rare (0 to 5) | 25% | +0.02 ±0.26 | +2.13 ±1.18 |
+
+Popular items are 19% of sequences and account for 73% of the NDCG@10 gain, while mid-popularity items lose recall. The same signs appear in valid and test separately. The popularity groups were chosen after a first look at the data.
+
+![Dynamics by popularity](results/dynamics_grpo_base.png)
 
 ## Task
 
@@ -85,21 +99,43 @@ Status: `[x]` done, `[ ]` open. Each phase starts only after the previous exit c
 
 **Exit:** hit@K is in the same range as published results.
 
-### P2: GRPO training curves
+### P2: Training dynamics
+
+The core of the project: understand what GRPO changes during training, and use that to choose the methods in P3.
+
+Run and curves:
 
 - [x] **P2-01** Make SFT and GRPO resumable across GPU sessions
 - [x] **P2-02** Train GRPO for one epoch and save a checkpoint every 10%
-- [x] **P2-03** Plot hit@10, hit@500 and entropy over training steps
+- [x] **P2-03** Track hit@10, hit@500, entropy and KL over training steps, and find which moves first
 - [x] **P2-04** Compute equivalent candidates for each checkpoint
-- [ ] **P2-05** Control run: the same training with Qwen2.5-Instruct generation defaults in the rollouts (temperature 0.7, repetition penalty 1.1)
 
-**Exit:** the reward carries signal and the large-K recall drop is reproduced. Otherwise, analyze why.
+Who gains and who loses:
+
+- [x] **P2-05** Split the changes by popularity of the target item, including rarely seen items
+- [ ] **P2-06** Measure exposure: share of popular items and catalogue coverage in the top K, SFT vs GRPO
+
+Reward hacking checks:
+
+- [x] **P2-07** Compare the training reward signal with held-out accuracy over time
+- [ ] **P2-08** Explain the gap found in P2-07: prompt mix, items seen in SFT, or a popularity shortcut
+
+Mechanism:
+
+- [ ] **P2-09** Penalty audit: which items receive negative advantages, by popularity and SFT rank, and how often they are the right answer for other users
+- [ ] **P2-10** Locate the KL growth: a few heavily suppressed candidates, or a broad shift
+- [ ] **P2-11** Control runs, one factor at a time: KL coefficient, penalty on misses, group size, rank-aware term of the reward
+- [ ] **P2-12** (optional) Control run with Qwen2.5-Instruct generation defaults in the rollouts (temperature 0.7, repetition penalty 1.1)
+
+**Exit:** an explanation of who gains and who loses that is supported by at least one control run.
 
 ### P3: Improvement methods
 
+Target: keep the NDCG@10 gain of GRPO with hit@500 no lower than SFT. P2 decides the order.
+
 Established practices, applied first:
 
-- [ ] **P3-01** Guardrail checkpoint selection: best hit@10 subject to a limit on hit@500 loss
+- [ ] **P3-01** Guardrail checkpoint selection: best hit@10 subject to a limit on hit@500 loss (early checkpoints are unlikely to help: recall falls first and recovers later)
 - [ ] **P3-02** Candidate merging: half of the candidates from SFT, half from GRPO
 - [ ] **P3-03** Weight interpolation between the SFT and GRPO models
 - [ ] **P3-04** Stronger KL regularization toward the SFT model
@@ -108,7 +144,7 @@ Established practices, applied first:
 Project-specific methods to explore:
 
 - [ ] **P3-06** Reproduce out-of-rollout anchoring from Better Rankers as the reference method
-- [ ] **P3-07** Co-occurrence-weighted negatives: reduce the penalty on candidates that similar users often buy next
+- [ ] **P3-07** Lighter penalty on misses: a constant weight first, then weights from popularity or from what similar users buy next
 - [ ] **P3-08** Ablate P3-07 against full penalty, no penalty, and random down-weighting at the same rate
 - [ ] **P3-09** Compare all methods on a hit@10 vs hit@500 trade-off plot
 
@@ -141,15 +177,17 @@ See [RUNBOOK.md](RUNBOOK.md) for pass conditions and troubleshooting.
 | `run_grpo.py` | GRPO wrapper: resumable, shared prompts, per-step logging, evaluates every checkpoint |
 | `ckpt_state.py` | Saves and restores training state outside pod-local disk |
 | `plot_curves.py` | Curves and paired comparisons from per-user ranks |
+| `analyze_dynamics.py` | Gains and losses by item popularity; reward signal vs held-out accuracy |
+| `dump_topk.py` | Saves the top-K recommended items of a checkpoint |
 | `shrink_ckpt.py` | Stores a checkpoint in bfloat16 |
 | `summarize_grpo.py` | Log summary and full-epoch time estimate |
 | `scripts/` | Environment setup, smoke tests (`s0` to `s2`), full SFT (`s3`) and full GRPO (`s4`) |
 
 ## Current status and limitations
 
-- P0-03 is a pipeline check on 50 test users, not a benchmark: official beam search and exact scoring both gave hit@10 = 0.16, with no invalid SIDs.
+- P0-03 is a pipeline check on 50 test sequences, not a benchmark: official beam search and exact scoring both gave hit@10 = 0.16, with no invalid SIDs.
 - Better Rankers uses Qwen2.5-1.5B-Instruct, so its numbers are a reference point, not a like-for-like comparison.
-- The end-of-training hit@500 change is within the interval, and is much smaller than the -5.14 points published for Qwen2.5-1.5B-Instruct. The cause is open: model size, base vs Instruct weights, and rollout sampling settings all differ or may differ. P2-05 tests the last one.
+- The end-of-training hit@500 change is within the interval, and is much smaller than the -5.14 points published for Qwen2.5-1.5B-Instruct. The cause is open: model size, base vs Instruct weights, and rollout sampling settings all differ or may differ. P2-12 would test the last one.
 - 15 pairs of items share a SID in the released data. They are kept as is and counted as one SID.
 - The evaluation prompt follows the official script, whose wording differs from the SFT training prompt.
 
