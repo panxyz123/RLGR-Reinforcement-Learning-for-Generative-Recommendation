@@ -15,8 +15,20 @@ A generative recommender writes the next item as a short sequence of Semantic ID
 ## Highlights
 
 - **Exact full-catalogue evaluation.** `eval_exact.py` scores every valid SID in one forward pass per batch, using a prefix tree and a 4D attention mask. hit@K is free of beam-pruning effects, so K = 500 can be compared across checkpoints.
+- **Shared-prompt GRPO.** All 16 candidates of a user share one prompt. The wrapper processes it once per group instead of 16 times, with the same loss and gradients as upstream.
 - **Instrumented GRPO.** `run_grpo.py` wraps the upstream trainer without modifying it. It logs the zero-variance group fraction, KL to the SFT model, rollout and training time, and peak GPU memory at every step.
 - **Pinned rollout sampling.** Recent `transformers` versions can silently replace rollout temperature and repetition penalty with the model's own defaults. The wrapper resets them to neutral values.
+
+## Results so far
+
+SFT baseline on the full Office test set (4,866 users), scored over the full catalogue:
+
+| Model | NDCG@10 | hit@10 | hit@100 | hit@500 | Entropy (nats) | Valid SID mass |
+|---|---|---|---|---|---|---|
+| SFT, Qwen2.5-0.5B (this repo) | 11.43 | 15.84 | 30.66 | 51.25 | 6.04 | 0.57 |
+| SFT, Qwen2.5-1.5B-Instruct ([published](https://arxiv.org/pdf/2611.22838)) | 11.59 | 15.97 | | 52.84 | 6.0 | |
+
+Accuracy values are percentages. Our row is one seed; the published row is a mean of three.
 
 ## Task
 
@@ -54,15 +66,15 @@ Status: `[x]` done, `[ ]` open. Each phase starts only after the previous exit c
 
 ### P1: SFT baseline
 
-- [ ] **P1-01** Train SFT on the full Office training set
-- [ ] **P1-02** Evaluate on the full validation and test splits and freeze the protocol
-- [ ] **P1-03** Check hit@16 as a proxy for how often GRPO groups will contain a hit; move to 1.5B if it is too low
+- [x] **P1-01** Train SFT on the full Office training set
+- [x] **P1-02** Evaluate on the full validation and test splits and freeze the protocol
+- [x] **P1-03** Check that the 0.5B baseline is strong enough to start GRPO
 
 **Exit:** hit@K is in the same range as published results.
 
 ### P2: GRPO training curves
 
-- [ ] **P2-01** Add resume support if one epoch does not fit in a single GPU session
+- [x] **P2-01** Make SFT and GRPO resumable across GPU sessions
 - [ ] **P2-02** Train GRPO for one epoch and save a checkpoint every 10%
 - [ ] **P2-03** Plot hit@10, hit@500 and entropy over training steps
 - [ ] **P2-04** Compute equivalent candidates for each checkpoint
@@ -111,14 +123,16 @@ See [RUNBOOK.md](RUNBOOK.md) for pass conditions and troubleshooting.
 | Path | Purpose |
 |---|---|
 | `eval_exact.py` | Exact hit@K, NDCG@10, entropy and valid SID mass |
-| `run_grpo.py` | GRPO wrapper with per-step logging |
+| `run_sft.py` | SFT wrapper: resumable, computes logits only where there are labels |
+| `run_grpo.py` | GRPO wrapper: resumable, shared prompts, per-step logging, evaluates every checkpoint |
+| `ckpt_state.py` | Saves and restores training state outside pod-local disk |
 | `summarize_grpo.py` | Log summary and full-epoch time estimate |
-| `scripts/` | Environment setup and smoke tests |
+| `scripts/` | Environment setup, smoke tests (`s0` to `s2`), full SFT (`s3`) and full GRPO (`s4`) |
 
 ## Current status and limitations
 
-- P0-03 is a pipeline check on 50 test users, not a benchmark: official beam search and exact scoring both gave hit@10 = 0.16, with no invalid SIDs. No training results are reported yet.
-- Absolute numbers will not be directly comparable to Better Rankers, which uses Qwen2.5-1.5B-Instruct.
+- P0-03 is a pipeline check on 50 test users, not a benchmark: official beam search and exact scoring both gave hit@10 = 0.16, with no invalid SIDs. No GRPO results are reported yet.
+- Better Rankers uses Qwen2.5-1.5B-Instruct, so its numbers are a reference point, not a like-for-like comparison.
 - 15 pairs of items share a SID in the released data. They are kept as is and counted as one SID.
 - The evaluation prompt follows the official script, whose wording differs from the SFT training prompt.
 

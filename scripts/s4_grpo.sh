@@ -1,0 +1,38 @@
+#!/usr/bin/env bash
+# S4: GRPO from the S3 baseline for one epoch (32 prompts per step, G = 16), saving every 10%.
+# Each checkpoint is evaluated exactly on valid and test, then only the newest one is kept.
+# Safe to rerun: it resumes from the last checkpoint, also in a new pod.
+# BENCH=1 runs a few steps without saving or evaluating, to measure speed and memory.
+set -euo pipefail
+source "$(dirname "$0")/env.sh"
+CKPT="${CKPT:-$ROOT/ckpt/sft_full}"
+RUN="${RUN:-grpo_base}"
+BETA="${BETA:-1e-3}"
+TB="${TB:-256}"                        # rollouts per micro-batch; TB * ACC = 512 always
+[ $((512 % TB)) -eq 0 ] && [ $((TB % 16)) -eq 0 ] || { echo "TB must be 16, 32, 64, 128, 256 or 512"; exit 1; }
+KEEP="$ROOT/ckpt/$RUN"
+STATE="$ROOT/ckpt/${RUN}_state"        # resume state in home (about 6 GB while training)
+if [ "${BENCH:-0}" = 1 ]; then
+  NAME="${RUN}_bench_tb$TB"
+  EXTRA=(--save_steps 100000 --max_steps "${STEPS:-8}")
+else
+  NAME="$RUN"
+  EXTRA=(--state_dir "$STATE" --run_name "$RUN" --eval_splits "${SPLITS:-valid,test}" --eval_limit "${LIMIT:-0}")
+  [ -e "$KEEP" ] && { echo "$KEEP already exists; this run is finished"; exit 0; }
+fi
+OUT="$ROOT/out/$NAME"
+cd "$REPO"
+python "$ROOT/run_grpo.py" --model_path "$CKPT" --sample "${SAMPLE:--1}" \
+  --train_batch_size "$TB" --gradient_accumulation_steps $((512 / TB)) --optim adamw_torch \
+  --num_generations 16 --beam_search True --reward_type ranking \
+  --sync_ref_model False --test_during_training False \
+  --learning_rate 1e-5 --beta "$BETA" --category "$C" \
+  --train_file "$D/train/$F.csv" --eval_file "$D/valid/$F.csv" --info_file "$D/info/$F.txt" \
+  --sid_index_path "$D/index/$C.index.json" --item_meta_path "$D/index/$C.item.json" \
+  --output_dir "$OUT" --log_jsonl "$ROOT/results/$NAME.jsonl" "${EXTRA[@]}" 2>&1 | tee -a "$ROOT/results/$NAME.log"
+python "$ROOT/summarize_grpo.py" "$ROOT/results/$NAME.jsonl"
+[ "${BENCH:-0}" = 1 ] && exit 0
+
+rm -rf "$STATE" "$KEEP.tmp"            # training is done; free the optimizer state first
+cp -r "$OUT/final_checkpoint" "$KEEP.tmp" && mv "$KEEP.tmp" "$KEEP"
+echo "saved to $KEEP"

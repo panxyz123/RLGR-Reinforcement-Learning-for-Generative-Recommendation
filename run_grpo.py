@@ -1,13 +1,22 @@
-"""Wrapper around MiniOneRec rl.py: leaves upstream code untouched, adds logging, saves GPU memory, and pins sampling parameters.
+"""Wrapper around MiniOneRec rl.py: leaves upstream code untouched.
+
+Adds per-step logging, processes each rollout group's shared prompt once, resumes across pods, evaluates every saved
+checkpoint, and pins sampling parameters.
 
 Run from the MiniOneRec directory. Apart from the flags below, all arguments are passed to rl.train unchanged:
   --log_jsonl  output path, one JSON object per step
   --max_steps  stop early (the cosine learning-rate schedule scales with it); default -1
   --save_steps a fraction of total steps if below 1, otherwise a step count (1.0 saves every step); default 0.1
+  --optim      override the upstream optimizer name
+  --state_dir  persistent directory (home); enables resuming and keeps the newest full checkpoint there
+  --run_name, --eval_splits (e.g. valid,test), --eval_limit (rows, 0 for all)
+               evaluate every saved checkpoint with eval_exact.py as <run_name>_s<step>
+  --share_prompt False falls back to the upstream log-probability code
 Single GPU only.
 """
 import json
 import os
+import subprocess
 import sys
 import time
 
@@ -16,8 +25,12 @@ sys.path.insert(0, os.getcwd())
 import fire
 import torch
 from transformers import GenerationConfig, TrainerCallback
+from trl.trainer.utils import selective_log_softmax
 
 import rl
+from ckpt_state import Persist, restore, step_of
+
+ROOT = os.path.dirname(os.path.abspath(__file__))
 
 FIELDS = {  # output field -> name in the Trainer logs
     "reward_mean": "reward",
@@ -61,13 +74,80 @@ class StepClock(TrainerCallback):
             f.write(json.dumps(row) + "\n")
 
 
-def make_trainer(upstream, log_path):
+class Evaluate(TrainerCallback):
+    """Run eval_exact.py on each saved checkpoint while training waits, so only metrics need to be kept."""
+
+    def __init__(self, run_name, splits, limit):
+        self.run_name, self.splits, self.limit = run_name, splits, limit
+        self.results = os.path.join(ROOT, "results", "eval.jsonl")
+
+    def run(self, ckpt):
+        tag = f"{self.run_name}_s{step_of(ckpt)}"
+        done = set()
+        if os.path.exists(self.results):
+            with open(self.results) as f:
+                done = {(r["checkpoint"], r["eval_split"]) for r in map(json.loads, filter(str.strip, f))}
+        if torch.cuda.is_available():
+            torch.cuda.empty_cache()
+        for split in self.splits:
+            if (tag, split) in done:
+                continue
+            cmd = [sys.executable, os.path.join(ROOT, "eval_exact.py"), "--ckpt", ckpt, "--tag", tag]
+            code = subprocess.run(cmd + ["--split", split, "--limit", str(self.limit)]).returncode
+            if code:  # keep training; the missing row is visible in eval.jsonl
+                print(f"[eval] WARNING: {tag} {split} failed with exit code {code}", flush=True)
+
+    def on_save(self, args, state, control, **kw):
+        self.run(os.path.join(args.output_dir, f"checkpoint-{state.global_step}"))
+
+
+def shared_prompt_logps(model, input_ids, attention_mask, logits_to_keep, G):
+    """Same values and gradients as the upstream function, with each group's prompt processed once instead of G times.
+
+    One row per group: the prompt, then its G completions. A 4D attention mask lets each completion see only the
+    prompt and itself, and position ids restart after the prompt for every completion.
+    """
+    C, P = logits_to_keep, input_ids.shape[1] - logits_to_keep
+    B, dev = input_ids.shape[0] // G, input_ids.device
+    prompts = input_ids[:, :P].reshape(B, G, P)
+    assert (prompts == prompts[:, :1]).all(), "rows of a group must share one prompt"
+    comp = input_ids[:, P:].reshape(B, G * C)
+    prompt_ok = attention_mask[::G, :P].bool()
+    comp_ok = attention_mask[:, P:].reshape(B, G * C).bool()
+
+    n = prompt_ok.sum(1, keepdim=True)
+    pos = torch.cat([(prompt_ok.cumsum(1) - 1).clamp(min=0), n + torch.arange(C, device=dev).repeat(G)], 1)
+    L = P + G * C
+    mask = torch.zeros((B, 1, L, L), dtype=torch.bool, device=dev)
+    mask[:, 0, :P, :P] = torch.ones((P, P), dtype=torch.bool, device=dev).tril() & prompt_ok[:, None, :]
+    mask[:, 0, P:, :P] = prompt_ok[:, None, :]
+    own = torch.block_diag(*[torch.ones((C, C), device=dev).tril()] * G).bool()
+    mask[:, 0, P:, P:] = own & comp_ok[:, None, :]
+    diag = torch.arange(L, device=dev)
+    mask[:, 0, diag, diag] = True
+
+    # The last prompt token predicts every completion's first token; token t - 1 predicts token t.
+    src = P - 1 + torch.arange(G * C, device=dev)
+    src[::C] = P - 1
+    logits = model(
+        input_ids=torch.cat([input_ids[::G, :P], comp], 1), attention_mask=mask, position_ids=pos,
+        logits_to_keep=src, use_cache=False,
+    ).logits
+    return selective_log_softmax(logits, comp).view(B * G, C)
+
+
+def make_trainer(upstream, log_path, resume=None, callbacks=(), share_prompt=True):
     class LoggedTrainer(upstream):
         def __init__(self, *a, **kw):
             self.clock = StepClock(log_path)
             super().__init__(*a, **kw)
             assert self.accelerator.num_processes == 1, "run_grpo.py supports a single GPU only"
             self.add_callback(self.clock)
+            for c in callbacks:
+                self.add_callback(c)
+            # rl.py turns off the fast attention kernels; they compute the same function.
+            torch.backends.cuda.enable_flash_sdp(True)
+            torch.backends.cuda.enable_mem_efficient_sdp(True)
             # transformers>=4.50 overrides any parameter equal to its global default with the model's own
             # generation_config (temperature and repetition_penalty on Instruct models). Reset to neutral values.
             old = self.model.generation_config
@@ -83,6 +163,14 @@ def make_trainer(upstream, log_path):
                 return out
 
             self.model.generate = timed
+
+        def train(self, *a, **kw):
+            return super().train(resume_from_checkpoint=resume)
+
+        def _get_per_token_logps(self, model, input_ids, attention_mask, logits_to_keep):
+            if not share_prompt:
+                return super()._get_per_token_logps(model, input_ids, attention_mask, logits_to_keep)
+            return shared_prompt_logps(model, input_ids, attention_mask, logits_to_keep, self.num_generations)
 
         def _prepare_inputs(self, inputs):
             out = super()._prepare_inputs(inputs)
@@ -113,26 +201,58 @@ class DeviceOnly:
         return cls()
 
 
-def main(log_jsonl, max_steps=-1, save_steps=0.1, optim=None, **kw):
+def main(
+    log_jsonl, output_dir, max_steps=-1, save_steps=0.1, optim=None, state_dir=None, run_name=None, eval_splits="",
+    eval_limit=0, share_prompt=True, **kw
+):
     assert kw.get("reward_type", "rule") in {"rule", "ranking", "ranking_only"}
     assert kw.get("sync_ref_model", False) is False, "the reference model must stay fixed at SFT, or kl_to_sft is meaningless"
-    log_jsonl = os.path.abspath(log_jsonl)
+    log_jsonl, output_dir = os.path.abspath(log_jsonl), os.path.abspath(output_dir)
     os.makedirs(os.path.dirname(log_jsonl), exist_ok=True)
-    open(log_jsonl, "w").close()
+    os.makedirs(output_dir, exist_ok=True)
+
+    resume, callbacks = None, []
+    if state_dir:
+        state_dir = os.path.abspath(state_dir)
+        os.makedirs(state_dir, exist_ok=True)
+        resume = restore(output_dir, state_dir)
+        callbacks.append(Persist(state_dir))  # before Evaluate: the checkpoint is safe before the slow part
+    print(f"[persist] resume from: {resume}", flush=True)
+    if eval_splits:
+        splits = eval_splits if isinstance(eval_splits, (list, tuple)) else str(eval_splits).split(",")
+        evaluate = Evaluate(run_name, list(splits), eval_limit)
+        callbacks.append(evaluate)
+        if resume:
+            evaluate.run(resume)  # in case the pod died between saving and evaluating
+
+    # Keep log rows up to the resumed step, so the log has exactly one row per step.
+    rows = []
+    if resume and os.path.exists(log_jsonl):
+        with open(log_jsonl) as f:
+            for line in f:
+                try:
+                    if json.loads(line)["step"] <= step_of(resume):
+                        rows.append(line if line.endswith("\n") else line + "\n")
+                except ValueError:  # a line cut off when the pod died
+                    pass
+    with open(log_jsonl, "w") as f:
+        f.writelines(rows)
 
     upstream_config = rl.GRPOConfig
 
     def config(**c):
-        # No eval during training (each one runs rollouts on 4,866 valid rows); checkpoints are evaluated offline.
-        c.update(eval_strategy="no", save_only_model=True, save_steps=save_steps, max_steps=max_steps)
+        # No Trainer eval: each one runs rollouts on 4,866 valid rows. Checkpoints are scored by eval_exact.py instead.
+        c.update(eval_strategy="no", save_only_model=not state_dir, save_steps=save_steps, max_steps=max_steps)
+        if state_dir:
+            c["save_total_limit"] = 1
         if optim:
             c["optim"] = optim
         return upstream_config(**c)
 
     rl.GRPOConfig = config
-    rl.ReReTrainer = make_trainer(rl.ReReTrainer, log_jsonl)
+    rl.ReReTrainer = make_trainer(rl.ReReTrainer, log_jsonl, resume, callbacks, share_prompt)
     rl.AutoModelForCausalLM = DeviceOnly
-    rl.train(**kw)
+    rl.train(output_dir=output_dir, **kw)
 
 
 if __name__ == "__main__":
