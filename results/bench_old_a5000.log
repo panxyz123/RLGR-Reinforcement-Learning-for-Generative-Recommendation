@@ -1,0 +1,44 @@
+⚙️  Running in WANDB offline mode
+Office_Products
+  0%|          | 0/86 [00:00<?, ?it/s]100%|██████████| 86/86 [00:00<00:00, 11842.09it/s]
+  0%|          | 0/86 [00:00<?, ?it/s]100%|██████████| 86/86 [00:00<00:00, 621914.04it/s]
+  0%|          | 0/86 [00:00<?, ?it/s]100%|██████████| 86/86 [00:00<00:00, 14583.57it/s]
+  0%|          | 0/86 [00:00<?, ?it/s]100%|██████████| 86/86 [00:00<00:00, 11919.57it/s]
+The tokenizer has new PAD/BOS/EOS tokens that differ from the model config and generation config. The model config and generation config were aligned accordingly, being updated with the tokenizer's values. Updated tokens: {'bos_token_id': None, 'pad_token_id': 151643}.
+wandb: Tracking run with wandb version 0.31.3
+wandb: W&B syncing is set to `offline` in this directory. Run `wandb online` or set WANDB_MODE=online to enable cloud syncing.
+wandb: Run data is saved locally in /home/yup031/RLGR/third_party/MiniOneRec/wandb/offline-run-20261217_033204-gi58d37o
+wandb: View this run in the terminal with `wandb leet`
+train_dataset:  Dataset({
+    features: ['prompt', 'completion'],
+    num_rows: 258
+})
+eval_dataset:  Dataset({
+    features: ['prompt', 'completion'],
+    num_rows: 86
+})
+item_num: 3459
+Load item_ada_embd successfully.
+max_completion_length: 128
+self.temperature: 1.0
+  0%|          | 0/9 [00:00<?, ?it/s] 11%|█         | 1/9 [00:15<02:00, 15.05s/it]                                              11%|█         | 1/9 [00:15<02:00, 15.05s/it] 22%|██▏       | 2/9 [00:29<01:41, 14.54s/it]                                              22%|██▏       | 2/9 [00:29<01:41, 14.54s/it] 33%|███▎      | 3/9 [00:44<01:30, 15.02s/it]                                              33%|███▎      | 3/9 [00:44<01:30, 15.02s/it] 44%|████▍     | 4/9 [00:57<01:10, 14.06s/it]                                              44%|████▍     | 4/9 [00:57<01:10, 14.06s/it] 56%|█████▌    | 5/9 [01:09<00:53, 13.35s/it]                                              56%|█████▌    | 5/9 [01:09<00:53, 13.35s/it] 67%|██████▋   | 6/9 [01:31<00:48, 16.23s/it]                                              67%|██████▋   | 6/9 [01:31<00:48, 16.23s/it] 78%|███████▊  | 7/9 [01:42<00:29, 14.73s/it]                                              78%|███████▊  | 7/9 [01:42<00:29, 14.73s/it] 89%|████████▉ | 8/9 [01:57<00:14, 14.78s/it]                                              89%|████████▉ | 8/9 [01:57<00:14, 14.78s/it]100%|██████████| 9/9 [01:58<00:00, 10.33s/it]                                             100%|██████████| 9/9 [01:58<00:00, 10.33s/it]                                             100%|██████████| 9/9 [01:59<00:00, 10.33s/it]100%|██████████| 9/9 [01:59<00:00, 13.29s/it]
+{'loss': 0.0, 'grad_norm': 2.1177754402160645, 'learning_rate': 0.0, 'rewards/rule_reward': 0.01953125, 'rewards/ndcg_rule_reward': -0.017572408076375723, 'reward': 0.00195884145796299, 'reward_std': 0.08322886191308498, 'categorical_diversity': 1.0, 'token_diversity': 0.4345703125, 'frac_groups_zero_variance': 0.6875, 'completion_length': 5.0, 'kl': 0.0, 'rollout_time': 3.917332584038377, 'train_step_time': 11.121362163685262, 'gpu_mem_peak': 10.285001277923584, 'epoch': 0.12}
+{'loss': 0.0, 'grad_norm': 1.6625596284866333, 'learning_rate': 1e-05, 'rewards/rule_reward': 0.017578125, 'rewards/ndcg_rule_reward': -0.015528125455603004, 'reward': 0.002049999835435301, 'reward_std': 0.07477894704788923, 'categorical_diversity': 1.0, 'token_diversity': 0.4375, 'frac_groups_zero_variance': 0.71875, 'completion_length': 5.0, 'kl': 0.0, 'rollout_time': 3.586063738912344, 'train_step_time': 10.590043062344193, 'gpu_mem_peak': 10.285001277923584, 'epoch': 0.25}
+{'loss': 0.0, 'grad_norm': 1.3992260694503784, 'learning_rate': 9.619397662556434e-06, 'rewards/rule_reward': 0.013671875, 'rewards/ndcg_rule_reward': -0.012023098417557776, 'reward': 0.001648776640649885, 'reward_std': 0.05813301354646683, 'categorical_diversity': 1.0, 'token_diversity': 0.42041015625, 'frac_groups_zero_variance': 0.78125, 'completion_length': 5.0, 'kl': 0.0016804866536404006, 'rollout_time': 3.832126154564321, 'train_step_time': 11.753621784970164, 'gpu_mem_peak': 10.285001277923584, 'epoch': 0.37}
+{'loss': 0.0, 'grad_norm': 1.595076560974121, 'learning_rate': 8.535533905932739e-06, 'rewards/rule_reward': 0.013671875, 'rewards/ndcg_rule_reward': -0.012188674532808363, 'reward': 0.0014832005836069584, 'reward_std': 0.05821783468127251, 'categorical_diversity': 1.0, 'token_diversity': 0.44482421875, 'frac_groups_zero_variance': 0.78125, 'completion_length': 5.0, 'kl': 0.03617028702865355, 'rollout_time': 3.2532051587477326, 'train_step_time': 9.326457199640572, 'gpu_mem_peak': 10.285001277923584, 'epoch': 0.49}
+{'loss': 0.0001, 'grad_norm': 2.3067920207977295, 'learning_rate': 6.913417161825449e-06, 'rewards/rule_reward': 0.021484375, 'rewards/ndcg_rule_reward': -0.019148394116200507, 'reward': 0.0023359806509688497, 'reward_std': 0.09147730469703674, 'categorical_diversity': 1.0, 'token_diversity': 0.45703125, 'frac_groups_zero_variance': 0.65625, 'completion_length': 5.0, 'kl': 0.06451377691701055, 'rollout_time': 3.1340168369933963, 'train_step_time': 8.950372981838882, 'gpu_mem_peak': 10.285001277923584, 'epoch': 0.62}
+{'loss': 0.0, 'grad_norm': 1.4299949407577515, 'learning_rate': 5e-06, 'rewards/rule_reward': 0.01171875, 'rewards/ndcg_rule_reward': -0.010935642174445093, 'reward': 0.0007831075345166028, 'reward_std': 0.0501031456515193, 'categorical_diversity': 1.0, 'token_diversity': 0.4248046875, 'frac_groups_zero_variance': 0.8125, 'completion_length': 5.0, 'kl': 0.03404619754292071, 'rollout_time': 5.03622170817107, 'train_step_time': 16.76199173554778, 'gpu_mem_peak': 13.241017818450928, 'epoch': 0.74}
+{'loss': 0.0001, 'grad_norm': 1.6932992935180664, 'learning_rate': 3.0865828381745515e-06, 'rewards/rule_reward': 0.017578125, 'rewards/ndcg_rule_reward': -0.015319329802878201, 'reward': 0.002258795138914138, 'reward_std': 0.07471458055078983, 'categorical_diversity': 1.0, 'token_diversity': 0.42919921875, 'frac_groups_zero_variance': 0.71875, 'completion_length': 5.0, 'kl': 0.1198912423569709, 'rollout_time': 3.092158494517207, 'train_step_time': 8.552070722915232, 'gpu_mem_peak': 13.241017818450928, 'epoch': 0.86}
+{'loss': 0.0001, 'grad_norm': 2.927212715148926, 'learning_rate': 1.4644660940672628e-06, 'rewards/rule_reward': 0.017578125, 'rewards/ndcg_rule_reward': -0.016096747014671564, 'reward': 0.0014813780435360968, 'reward_std': 0.07505298685282469, 'categorical_diversity': 1.0, 'token_diversity': 0.42919921875, 'frac_groups_zero_variance': 0.71875, 'completion_length': 5.0, 'kl': 0.09817869309335947, 'rollout_time': 3.7499012602493167, 'train_step_time': 11.126439542509615, 'gpu_mem_peak': 13.241017818450928, 'epoch': 0.98}
+{'loss': 0.0, 'grad_norm': 9.793869972229004, 'learning_rate': 3.8060233744356634e-07, 'rewards/rule_reward': 0.03125, 'rewards/ndcg_rule_reward': -0.028691040351986885, 'reward': 0.0025589587166905403, 'reward_std': 0.13358691334724426, 'categorical_diversity': 1.0, 'token_diversity': 0.515625, 'frac_groups_zero_variance': 0.5, 'completion_length': 5.0, 'kl': 0.029702182859182358, 'rollout_time': 0.19754386227577925, 'train_step_time': 0.3431360125541687, 'gpu_mem_peak': 13.241017818450928, 'epoch': 1.0}
+{'train_runtime': 119.743, 'train_samples_per_second': 2.155, 'train_steps_per_second': 0.075, 'train_loss': 4.2686077575934985e-05, 'epoch': 1.0}
+[1;34mwandb[0m: 
+[1;34mwandb[0m: You can sync this run to the cloud by running:
+[1;34mwandb[0m: [1mwandb sync /home/yup031/RLGR/third_party/MiniOneRec/wandb/offline-run-20261217_033204-gi58d37o[0m
+[1;34mwandb[0m: Find logs at: [1;35m../../../../../home/yup031/RLGR/third_party/MiniOneRec/wandb/offline-run-20261217_033204-gi58d37o/logs[0m
+steps 9
+frac_groups_zero_variance 0.710
+reward_mean 0.0018  kl_to_sft last 2.97e-02
+sec/step 12.73  rollout share 25.0%
+gpu_mem_peak 13.24 GiB
+full epoch estimate 6.1 h
