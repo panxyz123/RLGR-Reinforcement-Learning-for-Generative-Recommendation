@@ -11,6 +11,9 @@ Run from the MiniOneRec directory. Apart from the flags below, all arguments are
   --state_dir  persistent directory (home); enables resuming and keeps the newest full checkpoint there
   --run_name, --eval_splits (e.g. valid,test), --eval_limit (rows, 0 for all)
                evaluate every saved checkpoint with eval_exact.py as <run_name>_s<step>
+  --rollout_defaults instruct
+               control experiment: let transformers apply the Qwen2.5-Instruct generation defaults to rollouts,
+               as happens silently when training starts from an Instruct checkpoint
   --share_prompt False falls back to the upstream log-probability code
 Single GPU only.
 """
@@ -31,6 +34,11 @@ import rl
 from ckpt_state import Persist, restore, step_of
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
+# https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct/blob/main/generation_config.json
+MODEL_DEFAULTS = {
+    None: {},
+    "instruct": dict(do_sample=True, temperature=0.7, top_p=0.8, top_k=20, repetition_penalty=1.1),
+}
 
 FIELDS = {  # output field -> name in the Trainer logs
     "reward_mean": "reward",
@@ -136,7 +144,7 @@ def shared_prompt_logps(model, input_ids, attention_mask, logits_to_keep, G):
     return selective_log_softmax(logits, comp).view(B * G, C)
 
 
-def make_trainer(upstream, log_path, resume=None, callbacks=(), share_prompt=True):
+def make_trainer(upstream, log_path, resume=None, callbacks=(), share_prompt=True, rollout_defaults=None):
     class LoggedTrainer(upstream):
         def __init__(self, *a, **kw):
             self.clock = StepClock(log_path)
@@ -149,11 +157,15 @@ def make_trainer(upstream, log_path, resume=None, callbacks=(), share_prompt=Tru
             torch.backends.cuda.enable_flash_sdp(True)
             torch.backends.cuda.enable_mem_efficient_sdp(True)
             # transformers>=4.50 overrides any parameter equal to its global default with the model's own
-            # generation_config (temperature and repetition_penalty on Instruct models). Reset to neutral values.
+            # generation_config (temperature and repetition_penalty on Instruct models). Neutral unless asked otherwise.
             old = self.model.generation_config
             self.model.generation_config = GenerationConfig(
-                bos_token_id=old.bos_token_id, eos_token_id=old.eos_token_id, pad_token_id=old.pad_token_id
+                bos_token_id=old.bos_token_id, eos_token_id=old.eos_token_id, pad_token_id=old.pad_token_id,
+                **MODEL_DEFAULTS[rollout_defaults],
             )
+            used = self.model._prepare_generation_config(self.generation_config, None)[0]
+            names = ("do_sample", "num_beams", "temperature", "top_k", "top_p", "repetition_penalty")
+            print("[rollout] effective settings:", {n: getattr(used, n) for n in names}, flush=True)
             generate = self.model.generate
 
             def timed(*ga, **gk):
@@ -203,7 +215,7 @@ class DeviceOnly:
 
 def main(
     log_jsonl, output_dir, max_steps=-1, save_steps=0.1, optim=None, state_dir=None, run_name=None, eval_splits="",
-    eval_limit=0, share_prompt=True, **kw
+    eval_limit=0, share_prompt=True, rollout_defaults=None, **kw
 ):
     assert kw.get("reward_type", "rule") in {"rule", "ranking", "ranking_only"}
     assert kw.get("sync_ref_model", False) is False, "the reference model must stay fixed at SFT, or kl_to_sft is meaningless"
@@ -250,7 +262,7 @@ def main(
         return upstream_config(**c)
 
     rl.GRPOConfig = config
-    rl.ReReTrainer = make_trainer(rl.ReReTrainer, log_jsonl, resume, callbacks, share_prompt)
+    rl.ReReTrainer = make_trainer(rl.ReReTrainer, log_jsonl, resume, callbacks, share_prompt, rollout_defaults)
     rl.AutoModelForCausalLM = DeviceOnly
     rl.train(output_dir=output_dir, **kw)
 

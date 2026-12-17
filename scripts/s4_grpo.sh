@@ -2,6 +2,8 @@
 # S4: GRPO from the S3 baseline for one epoch (32 prompts per step, G = 16), saving every 10%.
 # Each checkpoint is evaluated exactly on valid and test, then only the newest one is kept.
 # Safe to rerun: it resumes from the last checkpoint, also in a new pod.
+# DEFAULTS=instruct RUN=<new name> repeats the run with Qwen2.5-Instruct generation defaults in the rollouts.
+# SAVE sets the checkpoint interval: a fraction of the run if below 1, otherwise a number of steps.
 # BENCH=1 runs a few steps without saving or evaluating, to measure speed and memory.
 set -euo pipefail
 source "$(dirname "$0")/env.sh"
@@ -17,8 +19,12 @@ if [ "${BENCH:-0}" = 1 ]; then
   EXTRA=(--save_steps 100000 --max_steps "${STEPS:-8}")
 else
   NAME="$RUN"
-  EXTRA=(--state_dir "$STATE" --run_name "$RUN" --eval_splits "${SPLITS:-valid,test}" --eval_limit "${LIMIT:-0}")
+  EXTRA=(--save_steps "${SAVE:-0.1}" --state_dir "$STATE" --run_name "$RUN" --eval_splits "${SPLITS:-valid,test}" --eval_limit "${LIMIT:-0}")
   [ -e "$KEEP" ] && { echo "$KEEP already exists; this run is finished"; exit 0; }
+fi
+if [ -n "${DEFAULTS:-}" ]; then
+  [ "$RUN" != grpo_base ] || { echo "set RUN to a new name"; exit 1; }
+  EXTRA+=(--rollout_defaults "$DEFAULTS")
 fi
 OUT="$ROOT/out/$NAME"
 cd "$REPO"
@@ -34,5 +40,5 @@ python "$ROOT/summarize_grpo.py" "$ROOT/results/$NAME.jsonl"
 [ "${BENCH:-0}" = 1 ] && exit 0
 
 rm -rf "$STATE" "$KEEP.tmp"            # training is done; free the optimizer state first
-cp -r "$OUT/final_checkpoint" "$KEEP.tmp" && mv "$KEEP.tmp" "$KEEP"
+python "$ROOT/shrink_ckpt.py" "$OUT/final_checkpoint" "$KEEP.tmp" && mv "$KEEP.tmp" "$KEEP"
 echo "saved to $KEEP"

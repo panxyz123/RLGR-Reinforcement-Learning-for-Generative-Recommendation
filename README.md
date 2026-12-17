@@ -30,6 +30,19 @@ SFT baseline on the full Office test set (4,866 users), scored over the full cat
 
 Accuracy values are percentages. Our row is one seed; the published row is a mean of three.
 
+One epoch of GRPO from this baseline, change in percentage points on the test split (95% paired interval over users, one seed):
+
+| | NDCG@10 | hit@10 | hit@100 | hit@500 | Candidates to match SFT hit@500 |
+|---|---|---|---|---|---|
+| GRPO, step 346 | -0.29 ±0.30 | -0.82 ±0.53 | -1.87 ±0.71 | -1.73 ±0.85 | 543 |
+| GRPO, step 1728 (end) | +0.47 ±0.32 | +0.43 ±0.54 | -0.23 ±0.77 | -0.84 ±0.88 | 521 |
+
+- **NDCG@10 improves by 4.1% over SFT**, and 4% more candidates are enough to match SFT recall at 500.
+- **Recall falls early and then recovers.** The loss is largest in the first 20% of training, so stopping early would keep the loss and miss the gain.
+- **GRPO steps take 67% less time** than with the upstream code on the same RTX A5000 (12.7 s to 4.2 s per step in short benchmarks).
+
+![GRPO vs SFT over training](results/curves_grpo_base.png)
+
 ## Task
 
 Given a user's purchase history, predict the next item.
@@ -75,9 +88,10 @@ Status: `[x]` done, `[ ]` open. Each phase starts only after the previous exit c
 ### P2: GRPO training curves
 
 - [x] **P2-01** Make SFT and GRPO resumable across GPU sessions
-- [ ] **P2-02** Train GRPO for one epoch and save a checkpoint every 10%
-- [ ] **P2-03** Plot hit@10, hit@500 and entropy over training steps
-- [ ] **P2-04** Compute equivalent candidates for each checkpoint
+- [x] **P2-02** Train GRPO for one epoch and save a checkpoint every 10%
+- [x] **P2-03** Plot hit@10, hit@500 and entropy over training steps
+- [x] **P2-04** Compute equivalent candidates for each checkpoint
+- [ ] **P2-05** Control run: the same training with Qwen2.5-Instruct generation defaults in the rollouts (temperature 0.7, repetition penalty 1.1)
 
 **Exit:** the reward carries signal and the large-K recall drop is reproduced. Otherwise, analyze why.
 
@@ -126,13 +140,16 @@ See [RUNBOOK.md](RUNBOOK.md) for pass conditions and troubleshooting.
 | `run_sft.py` | SFT wrapper: resumable, computes logits only where there are labels |
 | `run_grpo.py` | GRPO wrapper: resumable, shared prompts, per-step logging, evaluates every checkpoint |
 | `ckpt_state.py` | Saves and restores training state outside pod-local disk |
+| `plot_curves.py` | Curves and paired comparisons from per-user ranks |
+| `shrink_ckpt.py` | Stores a checkpoint in bfloat16 |
 | `summarize_grpo.py` | Log summary and full-epoch time estimate |
 | `scripts/` | Environment setup, smoke tests (`s0` to `s2`), full SFT (`s3`) and full GRPO (`s4`) |
 
 ## Current status and limitations
 
-- P0-03 is a pipeline check on 50 test users, not a benchmark: official beam search and exact scoring both gave hit@10 = 0.16, with no invalid SIDs. No GRPO results are reported yet.
+- P0-03 is a pipeline check on 50 test users, not a benchmark: official beam search and exact scoring both gave hit@10 = 0.16, with no invalid SIDs.
 - Better Rankers uses Qwen2.5-1.5B-Instruct, so its numbers are a reference point, not a like-for-like comparison.
+- The end-of-training hit@500 change is within the interval, and is much smaller than the -5.14 points published for Qwen2.5-1.5B-Instruct. The cause is open: model size, base vs Instruct weights, and rollout sampling settings all differ or may differ. P2-05 tests the last one.
 - 15 pairs of items share a SID in the released data. They are kept as is and counted as one SID.
 - The evaluation prompt follows the official script, whose wording differs from the SFT training prompt.
 
