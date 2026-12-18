@@ -273,6 +273,7 @@ def main(
     def config(**c):
         # No Trainer eval: each one runs rollouts on 4,866 valid rows. Checkpoints are scored by eval_exact.py instead.
         c.update(eval_strategy="no", save_only_model=not state_dir, save_steps=save_steps, max_steps=max_steps)
+        c["seed"] = kw.get("seed", 42)  # rl.train seeds only its own shuffles; the Trainer reseeds from this
         if state_dir:
             c["save_total_limit"] = 1
         if optim:

@@ -101,6 +101,30 @@ On the next-item task, a training sample (2,000 sequences) and held-out data mov
 
 Weighted by their shares, these changes predict a rise of about 5.8 points in groups with a hit, close to the 6.3 in the training log. **The training reward curve mostly tracks the auxiliary tasks**, so it says little about the task that is evaluated. This is not reward hacking: the auxiliary gains are real on those prompts. Whether they hold on held-out sequences is not measured.
 
+### What the auxiliary prompts do: a control run
+
+Same training with the next-item task only (P3-11, `MAIN_ONLY=1`), one pass over the same 38,924 next-item prompts (1,217 steps). Change vs standard GRPO at the end, valid and test pooled, intervals clustered by user:
+
+| Target item | NDCG@10 | hit@10 | hit@500 |
+|---|---|---|---|
+| All | +0.05 ±0.19 | +0.04 ±0.32 | **-1.07 ±0.55** |
+| Rare (0 to 5) | -0.11 ±0.14 | -0.25 ±0.37 | **-2.42 ±1.08** |
+| Mid (6 to 60) | +0.17 ±0.24 | +0.04 ±0.43 | -0.60 ±0.83 |
+| Popular (over 60) | -0.11 ±0.69 | +0.43 ±1.06 | -0.71 ±0.73 |
+
+- **The auxiliary prompts do not help the head, but they protect recall of rare items.** Without them, the gain in rare-item hit@500 over SFT disappears. The item-text prompts cover every catalogue item once, whatever its popularity, which may counter the pull toward popular items; this is an inference.
+- **They do not explain the mid-popularity loss**, which appears with or without them (-2.73 ±0.91 points vs SFT without them).
+- **Without them the model drifts further, not less.** KL to SFT over the last 200 steps is 33.8 vs 21.4, and valid SID mass falls from 0.57 to 0.39 (0.62 with them). So the smaller number of steps does not explain the recall loss.
+- Steps take 2.1 s instead of 4.0 s, because the title prompts are long.
+
+### Training signal and calibration
+
+From `analyze_training.py`:
+
+- **Every update is clipped.** The gradient norm has a median of 2.3, against a limit of 0.3, in all 1,728 steps. The step size is set by the clip, so a weaker or stronger penalty mostly changes the direction of an update, not its size. This may be one reason the half-penalty run changed so little.
+- **The learning signal goes mostly to popular targets.** Groups with a hit are 77% of prompts whose target is popular, 27% for mid and 12% for rare. Popular targets are 23% of training prompts but 48% of the groups that produce a signal.
+- **GRPO makes the model overconfident.** Mean top-1 probability rises from 0.16 to 0.38 while top-1 accuracy stays at about 0.14; expected calibration error rises from 0.03 to 0.24. For the most confident 10% of test sequences the model gives 0.99 and is right 60% of the time. Scores that feed a downstream ranker or a blend of retrieval channels would need recalibration.
+
 ## Task
 
 Given a user's purchase history, predict the next item.
@@ -185,7 +209,7 @@ Established practices, applied first:
 - [ ] **P3-04** Stronger KL regularization toward the SFT model
 - [ ] **P3-05** Ground-truth injection into each rollout group
 - [ ] **P3-10** Popularity-debiased reward: scale the reward for hits by inverse popularity (inverse propensity weighting)
-- [ ] **P3-11** GRPO on the next-item task only, without the auxiliary title prompts
+- [x] **P3-11** GRPO on the next-item task only, without the auxiliary title prompts: same head metrics, lower recall of rare items
 
 Project-specific methods to explore:
 
@@ -226,6 +250,7 @@ See [RUNBOOK.md](RUNBOOK.md) for pass conditions and troubleshooting.
 | `analyze_dynamics.py` | Gains and losses by item popularity; reward signal vs held-out accuracy |
 | `analyze_exposure.py` | Exposure by popularity, and an audit of what the reward penalizes |
 | `dump_logp.py`, `analyze_mass.py` | Full item distributions, and where probability mass moves |
+| `analyze_training.py` | Gradient clipping, who gets a learning signal, calibration |
 | `eval_tasks.py` | Hit rates per RL prompt type |
 | `dump_topk.py` | Saves the top-K recommended items of a checkpoint |
 | `shrink_ckpt.py` | Stores a checkpoint in bfloat16 |
