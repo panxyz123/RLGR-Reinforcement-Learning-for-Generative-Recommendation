@@ -70,9 +70,27 @@ The top 16 of the SFT model on 2,000 training sequences approximates a GRPO roll
 - **Exposure moves the same way.** On the test split, popular items go from 34% to 42% of the top 10, and mid-popularity items from 59% to 52%.
 - **Some penalties hit plausible items.** Another user bought 16% of the penalized items right after the same last item, against 2.4% for items drawn by popularity.
 
-This matches the pattern of gains and losses but is not yet a causal test. The control run with a lighter penalty on misses (P2-11) tests it.
+This matched the pattern of gains and losses, so we tested it with a control run that halves the penalty on misses (P2-11). **The prediction failed**: mid-popularity hit@500 did not recover (change vs standard GRPO at the end: -0.64 ±0.74 points), and overall metrics were unchanged within the intervals.
 
 ![Exposure and net advantage by popularity](results/exposure_grpo_base.png)
+
+### Where probability mass goes
+
+Full item distributions of 1,000 test sequences (`dump_logp.py`, `analyze_mass.py`), renormalized over valid SIDs:
+
+| Items (training purchases) | Share of the catalogue | SFT | GRPO | Change | GRPO, half penalty |
+|---|---|---|---|---|---|
+| Popular (over 60) | 2% | 19.7% | 36.4% | +16.7 ±1.2 | +15.6 |
+| Mid (6 to 60) | 53% | 62.7% | 52.5% | -10.2 ±1.1 | -9.6 |
+| Rare (0 to 5) | 45% | 17.5% | 11.0% | -6.5 ±0.4 | -6.0 |
+
+- **73 popular items nearly double their share of probability**, whatever the user actually buys next. The probability of mid and rare targets falls by about 2.8 times; popular targets are unchanged.
+- **The shift is broad, not a few collapses.** Per sequence, about 1,200 items lose more than 10x probability and about 11 gain more than 10x. Mass in the model's own top 10 rises from 0.31 to 0.59.
+- **Halving the penalty leaves the shift almost unchanged**, so it is not driven by the penalty strength. A likely source is the positive push on popular hits, which takes mass from all other items; this is an inference, not yet tested directly.
+
+### Is it reward hacking?
+
+On the next-item task, a training sample (2,000 sequences) and held-out data move alike: hit@16 +1.3 ±1.0 points on training data, +0.6 on test. So the model is not exploiting the training prompts. The larger rise in the training reward log (+6.3 points in groups with a hit) does not come from this task; the auxiliary title-to-SID prompts (about 30% of RL prompts, not evaluated) are the likely source, checked by `eval_tasks.py` (P2-08).
 
 ## Task
 
@@ -135,13 +153,13 @@ Who gains and who loses:
 Reward hacking checks:
 
 - [x] **P2-07** Compare the training reward signal with held-out accuracy over time
-- [ ] **P2-08** Explain the gap found in P2-07: prompt mix, items seen in SFT, or a popularity shortcut
+- [ ] **P2-08** Explain the gap found in P2-07: the next-item task is ruled out; hit rates per RL task type pending
 
 Mechanism:
 
 - [x] **P2-09** Penalty audit: which items receive negative advantages, by popularity and SFT rank, and how often they are the right answer for other users
-- [ ] **P2-10** Locate the KL growth: a few heavily suppressed candidates, or a broad shift
-- [ ] **P2-11** Control runs, one factor at a time: KL coefficient, penalty on misses, group size, rank-aware term of the reward
+- [x] **P2-10** Locate the KL growth and where probability mass moves
+- [ ] **P2-11** Control runs, one factor at a time: penalty on misses x0.5 (done, no effect), KL coefficient, group size, rank-aware term of the reward
 - [ ] **P2-12** (optional) Control run with Qwen2.5-Instruct generation defaults in the rollouts (temperature 0.7, repetition penalty 1.1)
 
 **Exit:** an explanation of who gains and who loses that is supported by at least one control run.
@@ -157,6 +175,8 @@ Established practices, applied first:
 - [ ] **P3-03** Weight interpolation between the SFT and GRPO models
 - [ ] **P3-04** Stronger KL regularization toward the SFT model
 - [ ] **P3-05** Ground-truth injection into each rollout group
+- [ ] **P3-10** Popularity-debiased reward: scale the reward for hits by inverse popularity (inverse propensity weighting)
+- [ ] **P3-11** GRPO on the next-item task only, without the auxiliary title prompts
 
 Project-specific methods to explore:
 
@@ -196,6 +216,8 @@ See [RUNBOOK.md](RUNBOOK.md) for pass conditions and troubleshooting.
 | `plot_curves.py` | Curves and paired comparisons from per-user ranks |
 | `analyze_dynamics.py` | Gains and losses by item popularity; reward signal vs held-out accuracy |
 | `analyze_exposure.py` | Exposure by popularity, and an audit of what the reward penalizes |
+| `dump_logp.py`, `analyze_mass.py` | Full item distributions, and where probability mass moves |
+| `eval_tasks.py` | Hit rates per RL prompt type |
 | `dump_topk.py` | Saves the top-K recommended items of a checkpoint |
 | `shrink_ckpt.py` | Stores a checkpoint in bfloat16 |
 | `summarize_grpo.py` | Log summary and full-epoch time estimate |
