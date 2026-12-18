@@ -90,7 +90,16 @@ Full item distributions of 1,000 test sequences (`dump_logp.py`, `analyze_mass.p
 
 ### Is it reward hacking?
 
-On the next-item task, a training sample (2,000 sequences) and held-out data move alike: hit@16 +1.3 ±1.0 points on training data, +0.6 on test. So the model is not exploiting the training prompts. The larger rise in the training reward log (+6.3 points in groups with a hit) does not come from this task; the auxiliary title-to-SID prompts (about 30% of RL prompts, not evaluated) are the likely source, checked by `eval_tasks.py` (P2-08).
+On the next-item task, a training sample (2,000 sequences) and held-out data move alike: hit@16 +1.3 ±1.0 points on training data, +0.6 on test. So the model is not exploiting the training prompts. The larger rise in the training reward log (+6.3 points in groups with a hit) does not come from this task; it comes from the auxiliary prompts, which are about 30% of RL prompts and are not evaluated. Exact hit@16 on 500 training prompts per type (`eval_tasks.py`, 278 and 222 for the two item-text templates):
+
+| RL prompt type | Share of RL prompts | SFT | GRPO | Change |
+|---|---|---|---|---|
+| Next item, SID history (the evaluated task) | 70% | 32.4 | 32.2 | -0.2 |
+| Item title to SID | 12% (with descriptions) | 62.6 | 86.0 | +23.4 |
+| Item description to SID | | 6.8 | 44.1 | +37.4 |
+| Next item, title history | 18% | 8.8 | 22.4 | +13.6 |
+
+Weighted by their shares, these changes predict a rise of about 5.8 points in groups with a hit, close to the 6.3 in the training log. **The training reward curve mostly tracks the auxiliary tasks**, so it says little about the task that is evaluated. This is not reward hacking: the auxiliary gains are real on those prompts. Whether they hold on held-out sequences is not measured.
 
 ## Task
 
@@ -153,7 +162,7 @@ Who gains and who loses:
 Reward hacking checks:
 
 - [x] **P2-07** Compare the training reward signal with held-out accuracy over time
-- [ ] **P2-08** Explain the gap found in P2-07: the next-item task is ruled out; hit rates per RL task type pending
+- [x] **P2-08** Explain the gap found in P2-07: it comes from the auxiliary prompts
 
 Mechanism:
 
