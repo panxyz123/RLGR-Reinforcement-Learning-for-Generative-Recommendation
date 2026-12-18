@@ -15,6 +15,7 @@ Run from the MiniOneRec directory. Apart from the flags below, all arguments are
                control experiment: let transformers apply the Qwen2.5-Instruct generation defaults to rollouts,
                as happens silently when training starts from an Instruct checkpoint
   --miss_weight  multiplies the negative advantages: 1 is standard GRPO, 0 keeps only the rewards for hits
+  --main_task_only  train only on the next-item task with SID histories, without the two auxiliary title tasks
   --share_prompt False falls back to the upstream log-probability code
 Single GPU only.
 """
@@ -206,6 +207,19 @@ def make_trainer(upstream, log_path, resume=None, callbacks=(), share_prompt=Tru
     return LoggedTrainer
 
 
+class NoPrompts(torch.utils.data.Dataset):
+    """Stands in for an auxiliary RL dataset that is switched off."""
+
+    def __init__(self, *a, **kw):
+        self.prompt2history, self.history2target = {}, {}
+
+    def __len__(self):
+        return 0
+
+    def __getitem__(self, i):
+        raise IndexError(i)
+
+
 class DeviceOnly:
     """rl.py loads an extra copy of the model, but rule/ranking rewards only use its .device. Skip that memory."""
 
@@ -218,7 +232,7 @@ class DeviceOnly:
 
 def main(
     log_jsonl, output_dir, max_steps=-1, save_steps=0.1, optim=None, state_dir=None, run_name=None, eval_splits="",
-    eval_limit=0, share_prompt=True, rollout_defaults=None, miss_weight=1.0, **kw
+    eval_limit=0, share_prompt=True, rollout_defaults=None, miss_weight=1.0, main_task_only=False, **kw
 ):
     assert kw.get("reward_type", "rule") in {"rule", "ranking", "ranking_only"}
     assert 0 <= miss_weight <= 1
@@ -268,6 +282,8 @@ def main(
     rl.GRPOConfig = config
     rl.ReReTrainer = make_trainer(rl.ReReTrainer, log_jsonl, resume, callbacks, share_prompt, rollout_defaults, miss_weight)
     rl.AutoModelForCausalLM = DeviceOnly
+    if main_task_only:
+        rl.RLTitle2SidDataset = rl.RLSeqTitle2SidDataset = NoPrompts
     rl.train(output_dir=output_dir, **kw)
 
 

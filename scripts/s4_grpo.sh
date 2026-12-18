@@ -4,6 +4,7 @@
 # Safe to rerun: it resumes from the last checkpoint, also in a new pod.
 # DEFAULTS=instruct RUN=<new name> repeats the run with Qwen2.5-Instruct generation defaults in the rollouts.
 # MISS=0.5 RUN=<new name> halves the penalty on candidates that miss.
+# MAIN_ONLY=1 RUN=<new name> trains on the next-item task only, without the auxiliary title prompts.
 # SAVE sets the checkpoint interval: a fraction of the run if below 1, otherwise a number of steps.
 # BENCH=1 runs a few steps without saving or evaluating, to measure speed and memory.
 set -euo pipefail
@@ -26,6 +27,10 @@ fi
 if [ -n "${DEFAULTS:-}" ]; then
   [ "$RUN" != grpo_base ] || { echo "set RUN to a new name"; exit 1; }
   EXTRA+=(--rollout_defaults "$DEFAULTS")
+fi
+if [ "${MAIN_ONLY:-0}" = 1 ]; then
+  [ "$RUN" != grpo_base ] || { echo "set RUN to a new name"; exit 1; }
+  EXTRA+=(--main_task_only True)
 fi
 if [ -n "${MISS:-}" ]; then
   [ "$RUN" != grpo_base ] || { echo "set RUN to a new name"; exit 1; }
