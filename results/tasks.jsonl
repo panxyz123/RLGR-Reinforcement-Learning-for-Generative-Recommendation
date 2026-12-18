@@ -1,0 +1,8 @@
+{"checkpoint": "sft_full", "task": "next_item_sid_history", "n": 500, "hit@1": 0.166, "hit@10": 0.294, "hit@16": 0.324, "hit@100": 0.466, "hit@500": 0.656}
+{"checkpoint": "sft_full", "task": "item_title_to_sid", "n": 278, "hit@1": 0.17266187050359713, "hit@10": 0.5143884892086331, "hit@16": 0.6258992805755396, "hit@100": 0.920863309352518, "hit@500": 1.0}
+{"checkpoint": "sft_full", "task": "item_description_to_sid", "n": 222, "hit@1": 0.0045045045045045045, "hit@10": 0.04054054054054054, "hit@16": 0.06756756756756757, "hit@100": 0.19369369369369369, "hit@500": 0.4864864864864865}
+{"checkpoint": "sft_full", "task": "next_item_title_history", "n": 500, "hit@1": 0.014, "hit@10": 0.064, "hit@16": 0.088, "hit@100": 0.234, "hit@500": 0.484}
+{"checkpoint": "grpo_base", "task": "next_item_sid_history", "n": 500, "hit@1": 0.214, "hit@10": 0.31, "hit@16": 0.322, "hit@100": 0.434, "hit@500": 0.612}
+{"checkpoint": "grpo_base", "task": "item_title_to_sid", "n": 278, "hit@1": 0.49280575539568344, "hit@10": 0.8273381294964028, "hit@16": 0.8597122302158273, "hit@100": 0.9892086330935251, "hit@500": 1.0}
+{"checkpoint": "grpo_base", "task": "item_description_to_sid", "n": 222, "hit@1": 0.21621621621621623, "hit@10": 0.3918918918918919, "hit@16": 0.44144144144144143, "hit@100": 0.7612612612612613, "hit@500": 0.9459459459459459}
+{"checkpoint": "grpo_base", "task": "next_item_title_history", "n": 500, "hit@1": 0.134, "hit@10": 0.212, "hit@16": 0.224, "hit@100": 0.32, "hit@500": 0.536}
