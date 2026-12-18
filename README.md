@@ -57,6 +57,23 @@ Popular items are 19% of sequences and account for 73% of the NDCG@10 gain, whil
 
 ![Dynamics by popularity](results/dynamics_grpo_base.png)
 
+### Why: the reward pushes popularity groups in different directions
+
+The top 16 of the SFT model on 2,000 training sequences approximates a GRPO rollout at step 0. Only groups with a hit produce advantages:
+
+| Candidate (training purchases) | Share of the catalogue | Hit rate per slot | Share of penalties | Net advantage |
+|---|---|---|---|---|
+| Popular (over 60) | 2% | 10.0% | 29% | +485 |
+| Mid (6 to 60) | 53% | 4.8% | 62% | -377 |
+| Rare (0 to 5) | 45% | 3.3% | 9% | -108 |
+
+- **Exposure moves the same way.** On the test split, popular items go from 34% to 42% of the top 10, and mid-popularity items from 59% to 52%.
+- **Some penalties hit plausible items.** Another user bought 16% of the penalized items right after the same last item, against 2.4% for items drawn by popularity.
+
+This matches the pattern of gains and losses but is not yet a causal test. The control run with a lighter penalty on misses (P2-11) tests it.
+
+![Exposure and net advantage by popularity](results/exposure_grpo_base.png)
+
 ## Task
 
 Given a user's purchase history, predict the next item.
@@ -113,7 +130,7 @@ Run and curves:
 Who gains and who loses:
 
 - [x] **P2-05** Split the changes by popularity of the target item, including rarely seen items
-- [ ] **P2-06** Measure exposure: share of popular items and catalogue coverage in the top K, SFT vs GRPO
+- [x] **P2-06** Measure exposure: share of popular items and catalogue coverage in the top K, SFT vs GRPO
 
 Reward hacking checks:
 
@@ -122,7 +139,7 @@ Reward hacking checks:
 
 Mechanism:
 
-- [ ] **P2-09** Penalty audit: which items receive negative advantages, by popularity and SFT rank, and how often they are the right answer for other users
+- [x] **P2-09** Penalty audit: which items receive negative advantages, by popularity and SFT rank, and how often they are the right answer for other users
 - [ ] **P2-10** Locate the KL growth: a few heavily suppressed candidates, or a broad shift
 - [ ] **P2-11** Control runs, one factor at a time: KL coefficient, penalty on misses, group size, rank-aware term of the reward
 - [ ] **P2-12** (optional) Control run with Qwen2.5-Instruct generation defaults in the rollouts (temperature 0.7, repetition penalty 1.1)
@@ -178,6 +195,7 @@ See [RUNBOOK.md](RUNBOOK.md) for pass conditions and troubleshooting.
 | `ckpt_state.py` | Saves and restores training state outside pod-local disk |
 | `plot_curves.py` | Curves and paired comparisons from per-user ranks |
 | `analyze_dynamics.py` | Gains and losses by item popularity; reward signal vs held-out accuracy |
+| `analyze_exposure.py` | Exposure by popularity, and an audit of what the reward penalizes |
 | `dump_topk.py` | Saves the top-K recommended items of a checkpoint |
 | `shrink_ckpt.py` | Stores a checkpoint in bfloat16 |
 | `summarize_grpo.py` | Log summary and full-epoch time estimate |

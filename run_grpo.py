@@ -14,6 +14,7 @@ Run from the MiniOneRec directory. Apart from the flags below, all arguments are
   --rollout_defaults instruct
                control experiment: let transformers apply the Qwen2.5-Instruct generation defaults to rollouts,
                as happens silently when training starts from an Instruct checkpoint
+  --miss_weight  multiplies the negative advantages: 1 is standard GRPO, 0 keeps only the rewards for hits
   --share_prompt False falls back to the upstream log-probability code
 Single GPU only.
 """
@@ -144,7 +145,7 @@ def shared_prompt_logps(model, input_ids, attention_mask, logits_to_keep, G):
     return selective_log_softmax(logits, comp).view(B * G, C)
 
 
-def make_trainer(upstream, log_path, resume=None, callbacks=(), share_prompt=True, rollout_defaults=None):
+def make_trainer(upstream, log_path, resume=None, callbacks=(), share_prompt=True, rollout_defaults=None, miss_weight=1.0):
     class LoggedTrainer(upstream):
         def __init__(self, *a, **kw):
             self.clock = StepClock(log_path)
@@ -189,6 +190,8 @@ def make_trainer(upstream, log_path, resume=None, callbacks=(), share_prompt=Tru
             # The advantage is exactly 0 when all rewards in a group are equal
             adv = out["advantages"].view(-1, self.num_generations)
             self._metrics["frac_groups_zero_variance"].append((adv == 0).all(dim=1).float().mean().item())
+            if miss_weight != 1:
+                out["advantages"] = torch.where(out["advantages"] < 0, out["advantages"] * miss_weight, out["advantages"])
             return out
 
         def log(self, logs, start_time=None):
@@ -215,9 +218,10 @@ class DeviceOnly:
 
 def main(
     log_jsonl, output_dir, max_steps=-1, save_steps=0.1, optim=None, state_dir=None, run_name=None, eval_splits="",
-    eval_limit=0, share_prompt=True, rollout_defaults=None, **kw
+    eval_limit=0, share_prompt=True, rollout_defaults=None, miss_weight=1.0, **kw
 ):
     assert kw.get("reward_type", "rule") in {"rule", "ranking", "ranking_only"}
+    assert 0 <= miss_weight <= 1
     assert kw.get("sync_ref_model", False) is False, "the reference model must stay fixed at SFT, or kl_to_sft is meaningless"
     log_jsonl, output_dir = os.path.abspath(log_jsonl), os.path.abspath(output_dir)
     os.makedirs(os.path.dirname(log_jsonl), exist_ok=True)
@@ -262,7 +266,7 @@ def main(
         return upstream_config(**c)
 
     rl.GRPOConfig = config
-    rl.ReReTrainer = make_trainer(rl.ReReTrainer, log_jsonl, resume, callbacks, share_prompt, rollout_defaults)
+    rl.ReReTrainer = make_trainer(rl.ReReTrainer, log_jsonl, resume, callbacks, share_prompt, rollout_defaults, miss_weight)
     rl.AutoModelForCausalLM = DeviceOnly
     rl.train(output_dir=output_dir, **kw)
 
