@@ -16,9 +16,14 @@ Run from the MiniOneRec directory. Apart from the flags below, all arguments are
                as happens silently when training starts from an Instruct checkpoint
   --miss_weight  multiplies the negative advantages: 1 is standard GRPO, 0 keeps only the rewards for hits
   --main_task_only  train only on the next-item task with SID histories, without the two auxiliary title tasks
+  --pop_alpha  popularity-debiased advantages: each next-item group is weighted by (c + 1)^-alpha, where c counts the
+               target as a next item in the training file, normalized to mean 1 over the next-item prompts. The weight
+               is applied after group normalization (a scaled hit reward would cancel there). Auxiliary prompts keep 1.
   --share_prompt False falls back to the upstream log-probability code
 Single GPU only.
 """
+import collections
+import csv
 import json
 import os
 import subprocess
@@ -146,7 +151,8 @@ def shared_prompt_logps(model, input_ids, attention_mask, logits_to_keep, G):
     return selective_log_softmax(logits, comp).view(B * G, C)
 
 
-def make_trainer(upstream, log_path, resume=None, callbacks=(), share_prompt=True, rollout_defaults=None, miss_weight=1.0):
+def make_trainer(upstream, log_path, resume=None, callbacks=(), share_prompt=True, rollout_defaults=None, miss_weight=1.0,
+                 target_weight=None, main_prompts=()):
     class LoggedTrainer(upstream):
         def __init__(self, *a, **kw):
             self.clock = StepClock(log_path)
@@ -193,6 +199,11 @@ def make_trainer(upstream, log_path, resume=None, callbacks=(), share_prompt=Tru
             self._metrics["frac_groups_zero_variance"].append((adv == 0).all(dim=1).float().mean().item())
             if miss_weight != 1:
                 out["advantages"] = torch.where(out["advantages"] < 0, out["advantages"] * miss_weight, out["advantages"])
+            if target_weight is not None:
+                w = prompt_weights([x["prompt"] for x in inputs], main_prompts, self.prompt2history, self.history2target, target_weight)
+                assert len(w) == len(out["advantages"])
+                out["advantages"] = out["advantages"] * torch.tensor(w, dtype=out["advantages"].dtype, device=out["advantages"].device)
+                self._metrics["pop_weight_mean"].append(sum(w) / len(w))
             return out
 
         def log(self, logs, start_time=None):
@@ -205,6 +216,31 @@ def make_trainer(upstream, log_path, resume=None, callbacks=(), share_prompt=Tru
             super().log(logs, start_time)
 
     return LoggedTrainer
+
+
+def popularity_weights(train_file, alpha):
+    """Target SID -> (c + 1)^-alpha, normalized to mean 1 over the rows of the training file (one next-item prompt each)."""
+    with open(train_file, newline="") as f:
+        targets = [r["item_sid"].strip() for r in csv.DictReader(f)]
+    count = collections.Counter(targets)
+    raw = {t: (c + 1.0) ** -alpha for t, c in count.items()}
+    norm = sum(raw[t] for t in targets) / len(targets)
+    return {t: w / norm for t, w in raw.items()}
+
+
+def prompt_weights(prompts, main_prompts, prompt2history, history2target, target_weight):
+    """Weight of each rollout: by its target's popularity for next-item prompts, 1 for auxiliary prompts."""
+    return [target_weight[history2target[prompt2history[p]].strip('\n"')] if p in main_prompts else 1.0 for p in prompts]
+
+
+def recording(dataset_cls, sink):
+    """Subclass that adds every prompt it builds to sink, to tell next-item prompts from auxiliary ones."""
+    class Recording(dataset_cls):
+        def __init__(self, *a, **kw):
+            super().__init__(*a, **kw)
+            sink.update(self.prompt2history)
+
+    return Recording
 
 
 class NoPrompts(torch.utils.data.Dataset):
@@ -232,10 +268,10 @@ class DeviceOnly:
 
 def main(
     log_jsonl, output_dir, max_steps=-1, save_steps=0.1, optim=None, state_dir=None, run_name=None, eval_splits="",
-    eval_limit=0, share_prompt=True, rollout_defaults=None, miss_weight=1.0, main_task_only=False, **kw
+    eval_limit=0, share_prompt=True, rollout_defaults=None, miss_weight=1.0, main_task_only=False, pop_alpha=0.0, **kw
 ):
     assert kw.get("reward_type", "rule") in {"rule", "ranking", "ranking_only"}
-    assert 0 <= miss_weight <= 1
+    assert 0 <= miss_weight <= 1 and pop_alpha >= 0
     assert kw.get("sync_ref_model", False) is False, "the reference model must stay fixed at SFT, or kl_to_sft is meaningless"
     log_jsonl, output_dir = os.path.abspath(log_jsonl), os.path.abspath(output_dir)
     os.makedirs(os.path.dirname(log_jsonl), exist_ok=True)
@@ -281,7 +317,13 @@ def main(
         return upstream_config(**c)
 
     rl.GRPOConfig = config
-    rl.ReReTrainer = make_trainer(rl.ReReTrainer, log_jsonl, resume, callbacks, share_prompt, rollout_defaults, miss_weight)
+    target_weight, main_prompts = None, set()
+    if pop_alpha:
+        target_weight = popularity_weights(kw["train_file"], pop_alpha)
+        rl.SidDataset = recording(rl.SidDataset, main_prompts)  # the next-item task (the eval copy adds unused prompts)
+        print(f"[pop_alpha] {pop_alpha}: weights {min(target_weight.values()):.2f} to {max(target_weight.values()):.2f}", flush=True)
+    rl.ReReTrainer = make_trainer(rl.ReReTrainer, log_jsonl, resume, callbacks, share_prompt, rollout_defaults, miss_weight,
+                                  target_weight, main_prompts)
     rl.AutoModelForCausalLM = DeviceOnly
     if main_task_only:
         rl.RLTitle2SidDataset = rl.RLSeqTitle2SidDataset = NoPrompts
