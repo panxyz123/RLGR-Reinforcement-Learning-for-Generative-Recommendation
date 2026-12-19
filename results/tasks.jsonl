@@ -6,3 +6,7 @@
 {"checkpoint": "grpo_base", "task": "item_title_to_sid", "n": 278, "hit@1": 0.49280575539568344, "hit@10": 0.8273381294964028, "hit@16": 0.8597122302158273, "hit@100": 0.9892086330935251, "hit@500": 1.0}
 {"checkpoint": "grpo_base", "task": "item_description_to_sid", "n": 222, "hit@1": 0.21621621621621623, "hit@10": 0.3918918918918919, "hit@16": 0.44144144144144143, "hit@100": 0.7612612612612613, "hit@500": 0.9459459459459459}
 {"checkpoint": "grpo_base", "task": "next_item_title_history", "n": 500, "hit@1": 0.134, "hit@10": 0.212, "hit@16": 0.224, "hit@100": 0.32, "hit@500": 0.536}
+{"checkpoint": "grpo_base_seed1", "task": "next_item_sid_history", "n": 500, "hit@1": 0.218, "hit@10": 0.308, "hit@16": 0.322, "hit@100": 0.456, "hit@500": 0.648}
+{"checkpoint": "grpo_base_seed1", "task": "item_title_to_sid", "n": 278, "hit@1": 0.5611510791366906, "hit@10": 0.8597122302158273, "hit@16": 0.89568345323741, "hit@100": 0.9928057553956835, "hit@500": 1.0}
+{"checkpoint": "grpo_base_seed1", "task": "item_description_to_sid", "n": 222, "hit@1": 0.24774774774774774, "hit@10": 0.45495495495495497, "hit@16": 0.509009009009009, "hit@100": 0.8063063063063063, "hit@500": 0.9594594594594594}
+{"checkpoint": "grpo_base_seed1", "task": "next_item_title_history", "n": 500, "hit@1": 0.132, "hit@10": 0.21, "hit@16": 0.218, "hit@100": 0.328, "hit@500": 0.51}
