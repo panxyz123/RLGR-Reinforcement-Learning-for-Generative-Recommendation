@@ -49,10 +49,11 @@ def main():
     ap.add_argument("--run", default="grpo_base")
     ap.add_argument("--base", default="sft_full")
     ap.add_argument("--repo", default=os.path.join(ROOT, "third_party", "MiniOneRec"))
+    ap.add_argument("--splits", default="test", help="held-out splits to pool; validation partly leaks into the RL reward")
     a = ap.parse_args()
 
     pop = collections.Counter(s for _, s in rows(a.repo, "train"))
-    held = {sp: rows(a.repo, sp) for sp in ("valid", "test")}
+    held = {sp: rows(a.repo, sp) for sp in a.splits.split(",")}
     steps = curves(a.run, a.base, "test")["step"][1:]
     pool = lambda tag: np.concatenate([load(tag, sp)[0] for sp in held])
     user = np.array([u for sp in held for u, _ in held[sp]])

@@ -28,32 +28,33 @@ SFT baseline on the full Office test set (4,866 sequences from 2,024 users), sco
 | SFT, Qwen2.5-0.5B (this repo) | 11.43 | 15.84 | 30.66 | 51.25 | 6.04 | 0.57 |
 | SFT, Qwen2.5-1.5B-Instruct ([published](https://arxiv.org/pdf/2611.22838)) | 11.59 | 15.97 | | 52.84 | 6.0 | |
 
-Accuracy values are percentages. Our row is one seed; the published row is a mean of three.
+Accuracy values are percentages. Our SFT row is one seed; the published row is a mean of three.
 
-One epoch of GRPO from this baseline, change in percentage points on the test split (95% paired interval, one seed):
+One epoch of GRPO from this baseline, change in percentage points on the test split (95% paired interval). Two seeds, otherwise identical:
 
 | | NDCG@10 | hit@10 | hit@100 | hit@500 | Candidates to match SFT hit@500 |
 |---|---|---|---|---|---|
-| GRPO, step 346 | -0.29 ±0.30 | -0.82 ±0.53 | -1.87 ±0.71 | -1.73 ±0.85 | 543 |
-| GRPO, step 1728 (end) | +0.47 ±0.32 | +0.43 ±0.54 | -0.23 ±0.77 | -0.84 ±0.88 | 521 |
+| GRPO seed 42, step 346 | -0.29 ±0.30 | -0.82 ±0.53 | -1.87 ±0.71 | -1.73 ±0.85 | 543 |
+| GRPO seed 42, end | +0.47 ±0.32 | +0.43 ±0.54 | -0.23 ±0.77 | -0.84 ±0.88 | 521 |
+| GRPO seed 1, end | +0.84 ±0.38 | +0.72 ±0.62 | -1.81 ±0.87 | -3.23 ±1.00 | 595 |
 
-- **NDCG@10 improves by 4.1% over SFT**, and 4% more candidates are enough to match SFT recall at 500.
-- **Recall falls early and then recovers.** The loss is largest in the first 20% of training, so stopping early would keep the loss and miss the gain.
+- **NDCG@10 improves by 4% to 7% over SFT**, while 4% to 19% more candidates are needed to match SFT recall at 500.
+- **Recall falls early in both seeds.** Seed 42 then recovers most of it; seed 1 does not (hit@500 -4.8 points at its lowest). The two seeds differ by 2.4 ±1.0 points in final hit@500, so a single run cannot resolve smaller effects.
 - **GRPO steps take 67% less time** than with the upstream code on the same RTX A5000 (12.7 s to 4.2 s per step in short benchmarks).
 
 ![GRPO vs SFT over training](results/curves_grpo_base.png)
 
 ### Where the change comes from
 
-The small net change in hit@500 hides larger movements in opposite directions. Change at the end of training by popularity of the target item, on test (intervals clustered by user). Validation is left out because part of it leaks into the RL reward (see [Reward labels](#reward-labels-in-the-upstream-rl-code)).
+The small net change in hit@500 hides larger movements in opposite directions. Change at the end of training by popularity of the target item, on test (intervals clustered by user), for the two seeds. Validation is left out because part of it leaks into the RL reward (see [Reward labels](#reward-labels-in-the-upstream-rl-code)).
 
-| Target item (training purchases) | Share of sequences | NDCG@10 | hit@500 |
-|---|---|---|---|
-| Popular (over 60) | 17% | +2.48 ±1.13 | +1.30 ±1.65 |
-| Mid (6 to 60) | 56% | +0.06 ±0.42 | -2.82 ±1.33 |
-| Rare (0 to 5) | 26% | +0.02 ±0.37 | +1.94 ±1.57 |
+| Target item (training purchases) | Share of sequences | NDCG@10, seed 42 | NDCG@10, seed 1 | hit@500, seed 42 | hit@500, seed 1 |
+|---|---|---|---|---|---|
+| Popular (over 60) | 17% | +2.48 ±1.13 | +2.06 ±1.28 | +1.30 ±1.65 | -2.37 ±1.84 |
+| Mid (6 to 60) | 56% | +0.06 ±0.42 | +0.68 ±0.48 | **-2.82 ±1.33** | **-5.92 ±1.58** |
+| Rare (0 to 5) | 26% | +0.02 ±0.37 | +0.39 ±0.46 | **+1.94 ±1.57** | **+1.94 ±1.60** |
 
-Popular items are 17% of sequences and account for 91% of the NDCG@10 gain, while mid-popularity items lose recall. The popularity groups were chosen after a first look at the data.
+Consistent in both seeds: popular targets gain about 2 to 2.5 points of NDCG@10, mid-popularity targets lose recall (already by step 346: -3.5 and -3.7), and rare targets gain recall. The share of the NDCG@10 gain from popular targets varies between seeds (91% and 42%), as does their hit@500. The popularity groups were chosen after a first look at the data.
 
 ![Dynamics by popularity](results/dynamics_grpo_base.png)
 
@@ -70,7 +71,7 @@ The top 16 of the SFT model on 2,000 training sequences approximates a GRPO roll
 - **Exposure moves the same way.** On the test split, popular items go from 34% to 42% of the top 10, and mid-popularity items from 59% to 52%.
 - **Some penalties hit plausible items.** Another user bought 16% of the penalized items right after the same last item, against 2.4% for items drawn by popularity.
 
-This matched the pattern of gains and losses, so we tested it with a control run that halves the penalty on misses (P2-11). **The prediction failed**: mid-popularity hit@500 did not recover (change vs standard GRPO at the end: -0.64 ±0.74 points), and overall metrics were unchanged within the intervals.
+This matched the pattern of gains and losses, so we tested it with a control run that halves the penalty on misses (P2-11). Mid-popularity hit@500 did not recover (change vs standard GRPO at the end: -0.64 ±0.74 points), and overall metrics were unchanged within the intervals. With one seed per arm and seed-to-seed differences of about 2.4 points, this rules out a large effect only.
 
 ![Exposure and net advantage by popularity](results/exposure_grpo_base.png)
 
@@ -86,7 +87,7 @@ Full item distributions of 1,000 test sequences (`dump_logp.py`, `analyze_mass.p
 
 - **73 popular items nearly double their share of probability**, whatever the user actually buys next. The probability of mid and rare targets falls by about 2.8 times; popular targets are unchanged.
 - **The shift is broad, not a few collapses.** Per sequence, about 1,200 items lose more than 10x probability and about 11 gain more than 10x. Mass in the model's own top 10 rises from 0.31 to 0.59.
-- **Halving the penalty leaves the shift almost unchanged**, so it is not driven by the penalty strength. A likely source is the positive push on popular hits, which takes mass from all other items; this is an inference, not yet tested directly.
+- **Halving the penalty leaves the shift almost unchanged** (one seed each; seed variation of this measure is not yet measured), so it is unlikely to be driven by the penalty strength. A likely source is the positive push on popular hits, which takes mass from all other items; this is an inference, not yet tested directly.
 
 ### Is it reward hacking?
 
@@ -112,7 +113,7 @@ Same training with the next-item task only (P3-11, `MAIN_ONLY=1`), one pass over
 | Mid (6 to 60) | +0.22 ±0.33 | +0.11 ±0.63 | +0.11 ±1.23 |
 | Popular (over 60) | +0.08 ±0.99 | +0.36 ±1.63 | -1.42 ±1.22 |
 
-- **The auxiliary prompts do not help the head, but they protect recall of rare items.** Without them, the gain in rare-item hit@500 over SFT disappears. The item-text prompts cover every catalogue item once, whatever its popularity, which may counter the pull toward popular items; this is an inference.
+- **The auxiliary prompts do not help the head, and may protect recall of rare items.** Without them, the rare-item hit@500 gain over SFT, present in both standard seeds, disappears; the difference (-2.49 ±1.40) is about the size of the seed-to-seed variation, so this needs a second seed. The item-text prompts cover every catalogue item once, whatever its popularity, which may counter the pull toward popular items; this is an inference.
 - **They do not explain the mid-popularity loss**, which appears with or without them (-2.71 ±1.27 points vs SFT on test without them).
 - **Without them the model drifts further, not less.** KL to SFT over the last 200 steps is 33.8 vs 21.4, and valid SID mass falls from 0.57 to 0.39 (0.62 with them). So the smaller number of steps does not explain the recall loss.
 - Steps take 2.1 s instead of 4.0 s, because the title prompts are long.
@@ -132,7 +133,7 @@ All runs so far share both issues, so comparisons between runs are fair. Results
 
 From `analyze_training.py`:
 
-- **Every update is clipped.** The gradient norm has a median of 2.3, against a limit of 0.3, in all 1,728 steps. The step size is set by the clip, so a weaker or stronger penalty mostly changes the direction of an update, not its size. This may be one reason the half-penalty run changed so little.
+- **Every update is clipped.** The gradient norm has a median of 2.3 to 2.7, against a limit of 0.3, in all 1,728 steps of both seeds. The step size is set by the clip, so a weaker or stronger penalty mostly changes the direction of an update, not its size. This may be one reason the half-penalty run changed so little.
 - **The learning signal goes mostly to popular targets.** Groups with a hit are 77% of prompts whose target is popular, 27% for mid and 12% for rare. Popular targets are 23% of training prompts but 48% of the groups that produce a signal.
 - **GRPO makes the model overconfident.** Mean top-1 probability rises from 0.16 to 0.38 while top-1 accuracy stays at about 0.14; expected calibration error rises from 0.03 to 0.24. For the most confident 10% of test sequences the model gives 0.99 and is right 60% of the time. Scores that feed a downstream ranker or a blend of retrieval channels would need recalibration.
 
@@ -203,7 +204,8 @@ Mechanism:
 
 - [x] **P2-09** Penalty audit: which items receive negative advantages, by popularity and SFT rank, and how often they are the right answer for other users
 - [x] **P2-10** Locate the KL growth and where probability mass moves
-- [ ] **P2-11** Control runs, one factor at a time: penalty on misses x0.5 (done, no effect), KL coefficient, group size, rank-aware term of the reward
+- [ ] **P2-11** Control runs, one factor at a time: penalty on misses x0.5 (done, no large effect), KL coefficient, group size, rank-aware term of the reward
+- [x] **P2-14** Second seed of standard GRPO: which findings hold across seeds
 - [x] **P2-13** Audit the reward labels: one target per history, and validation targets in the training reward; neither explains the recall loss
 - [ ] **P2-12** (optional) Control run with Qwen2.5-Instruct generation defaults in the rollouts (temperature 0.7, repetition penalty 1.1)
 
@@ -274,6 +276,7 @@ See [RUNBOOK.md](RUNBOOK.md) for pass conditions and troubleshooting.
 
 - P0-03 is a pipeline check on 50 test sequences, not a benchmark: official beam search and exact scoring both gave hit@10 = 0.16, with no invalid SIDs.
 - Better Rankers uses Qwen2.5-1.5B-Instruct, so its numbers are a reference point, not a like-for-like comparison.
+- GRPO hyperparameters follow the published configuration (one epoch, learning rate 1e-5, 32 prompts per step, 16 candidates, KL coefficient 1e-3, gradient clipping at 0.3) and were not tuned for the 0.5B model. Held-out metrics plateau by mid-training while KL keeps rising, so training length is not the limit. The clip is active at every step, so it, rather than the learning rate, sets the update size. Methods are compared with baselines under the same configuration.
 - The end-of-training hit@500 change is within the interval, and is much smaller than the -5.14 points published for Qwen2.5-1.5B-Instruct. The cause is open: model size, base vs Instruct weights, and rollout sampling settings all differ or may differ. P2-12 would test the last one.
 - 15 pairs of items share a SID in the released data. They are kept as is and counted as one SID.
 - The evaluation prompt follows the official script, whose wording differs from the SFT training prompt.
