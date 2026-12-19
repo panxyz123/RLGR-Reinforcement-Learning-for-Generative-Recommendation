@@ -129,6 +129,33 @@ Neither explains the mid-popularity recall loss. The mislabeled targets have the
 
 All runs so far share both issues, so comparisons between runs are fair. Results are reported on test.
 
+### Rebalancing the learning signal does not restore recall (P3-10)
+
+Popular targets get 41% of the next-item groups that carry a learning signal. To test whether this allocation causes the recall loss, a run weights each next-item group by (c + 1)^-0.5 of its target popularity c after group normalization (`POP=0.5`), which brings the popular share down to 19%, close to their share of prompts. It was stopped at step 975 of 1,728, once the outcome was clear. Test, change vs SFT at step 865:
+
+| Run | NDCG@10 | Mid-popularity hit@500 | Popular NDCG@10 | KL to SFT |
+|---|---|---|---|---|
+| Standard GRPO, seed 42 | +0.17 | -2.89 | +2.47 | 18.7 |
+| Standard GRPO, seed 1 | +0.56 | -5.48 | +1.65 | 24.5 |
+| Popularity-weighted | +0.01 | -5.08 | **-2.01** | 11.2 |
+
+- **The cost is clear:** popular-target NDCG@10 is 3.7 ±1.4 and 4.5 ±1.5 points below the two standard seeds, and the overall NDCG gain is gone.
+- **The benefit does not appear:** mid-popularity hit@500 stays within the range of the standard seeds (+0.4 ±1.5 vs seed 1), although the model drifts half as far from SFT.
+
+So the head gain does come from the signal on popular targets, but the mid-popularity recall loss has another cause. A remaining candidate is that raising the probability of the few rewarded items takes mass from every other item through the softmax, whether or not it was penalized; this is an inference. One seed, stopped early: this rules out a large benefit only.
+
+### Keeping both: candidate merging (P3-02)
+
+Without further training, the GRPO model can fill the first k slots and the SFT model the rest, as two retrieval channels are merged in production (`candidate_merge.py`, from the top-500 lists on test). Change vs SFT:
+
+| Candidates | NDCG@10, seed 42 | hit@100, seed 42 | hit@500, seed 42 | NDCG@10, seed 1 | hit@100, seed 1 | hit@500, seed 1 |
+|---|---|---|---|---|---|---|
+| GRPO alone | +0.47 ±0.32 | -0.23 ±0.77 | -0.84 ±0.88 | +0.84 ±0.38 | -1.81 ±0.87 | -3.23 ±1.00 |
+| GRPO first 20, then SFT | +0.47 ±0.32 | +0.35 ±0.18 | +0.06 ±0.07 | +0.84 ±0.38 | +0.51 ±0.23 | +0.02 ±0.04 |
+| GRPO first 50, then SFT | +0.47 ±0.32 | +0.68 ±0.40 | +0.10 ±0.13 | +0.84 ±0.38 | +0.58 ±0.48 | +0.04 ±0.11 |
+
+The merged list keeps all of GRPO's NDCG@10 gain and is at least as good as SFT on recall, in both seeds and for every k from 10 to 50. The head is GRPO's by construction; what the merge adds is that the two models' lists complement each other below the head (hit@100 above both). k was not tuned on validation, so no single k is claimed. The cost is a second model online, to be measured with the serving benchmark.
+
 ### Training signal and calibration
 
 From `analyze_training.py`:
@@ -218,11 +245,11 @@ Target: keep the NDCG@10 gain of GRPO with hit@500 no lower than SFT. P2 decides
 Established practices, applied first:
 
 - [ ] **P3-01** Guardrail checkpoint selection: best hit@10 subject to a limit on hit@500 loss (early checkpoints are unlikely to help: recall falls first and recovers later)
-- [ ] **P3-02** Candidate merging: half of the candidates from SFT, half from GRPO
+- [x] **P3-02** Candidate merging: GRPO for the first 10 to 50 slots, then SFT; keeps GRPO's NDCG@10 gain with SFT-level recall in both seeds
 - [ ] **P3-03** Weight interpolation between the SFT and GRPO models
 - [ ] **P3-04** Stronger KL regularization toward the SFT model
 - [ ] **P3-05** Ground-truth injection into each rollout group
-- [ ] **P3-10** Popularity-debiased advantages (inverse propensity weighting): weight each next-item group by (c + 1)^-0.5 of its target after group normalization, where a scaled reward would cancel; alpha = 0.5 gives each popularity group the same share of learning signal as of prompts (`POP=0.5`)
+- [x] **P3-10** Popularity-debiased advantages (inverse propensity weighting, `POP=0.5`): loses the head gain without restoring mid-popularity recall
 - [x] **P3-11** GRPO on the next-item task only, without the auxiliary title prompts: same head metrics, lower recall of rare items
 
 Project-specific methods to explore:
@@ -235,11 +262,26 @@ Project-specific methods to explore:
 
 **Exit:** at least one method shows a measured improvement over GRPO. Methods are selected on validation data only, without the 473 sequences whose targets leak into the reward.
 
-### P4: Serving cost and larger-scale validation
+### P4: Training infrastructure
 
-- [ ] **P4-01** Measure QPS under a p95 latency SLO at the beam width each model needs
-- [ ] **P4-02** Extend to Qwen2.5-1.5B, the Industrial dataset and one dataset from another source
-- [ ] **P4-03** Run three seeds with paired bootstrap confidence intervals
+The GRPO trainer is MiniOneRec's subclass of the TRL `GRPOTrainer` on one GPU; rollouts are sampled constrained beam search with `transformers` `generate` inside the training process. DeepSpeed ZeRO or FSDP would not help: they shard a model across GPUs, and the 0.5B model already fits on one.
+
+Verified speed-ups, each checked against the upstream computation:
+
+- [x] **P4-01** Faster GRPO steps within TRL: score each group's shared prompt once with a block-diagonal 4D mask (log-probabilities equal to upstream within 5e-7), compute logits only where needed, re-enable flash and memory-efficient attention; 12.7 to 4.2 s per step on the same A5000 (-67%), with the update part from 9.5 to 1.3 s
+- [x] **P4-02** Faster SFT: logits only at labeled positions (loss equal to upstream up to float error)
+- [x] **P4-03** Exact evaluation in one forward pass: all SIDs scored through a prefix tree and a 4D mask (equal to scoring each SID separately within 2e-6), so every checkpoint is evaluated during training without beam search
+- [x] **P4-04** Fault tolerance on preemptible GPU sessions: SFT and GRPO resume from the last persisted checkpoint; a resumed run is byte-identical to an uninterrupted one (P2-01)
+- [x] **P4-05** Profile the step: rollout generation takes 69% to 72% of step time (median 2.7 s rollout vs 1.2 s update on the A5000)
+- [ ] **P4-06** Rollouts on an inference engine (SGLang, colocated on the same GPU): sync weights after each update, match the current sampled constrained beam search, and check that training curves are unchanged; measure step time and peak memory
+
+**Exit:** a faster step with the same training curves, or a measured reason why the engine does not pay off at this scale.
+
+### P5: Serving cost and larger-scale validation
+
+- [ ] **P5-01** Measure QPS under a p95 latency SLO at the beam width each model needs
+- [ ] **P5-02** Extend to Qwen2.5-1.5B, the Industrial dataset and one dataset from another source
+- [ ] **P5-03** Run three seeds with paired bootstrap confidence intervals
 
 ## Quick start
 

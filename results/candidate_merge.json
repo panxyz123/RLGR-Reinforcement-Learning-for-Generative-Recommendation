@@ -1,0 +1,112 @@
+[
+ {
+  "method": "grpo_base",
+  "NDCG@10": 0.47,
+  "NDCG@10_ci": 0.32,
+  "hit@10": 0.43,
+  "hit@10_ci": 0.54,
+  "hit@100": -0.23,
+  "hit@100_ci": 0.77,
+  "hit@500": -0.84,
+  "hit@500_ci": 0.88
+ },
+ {
+  "method": "grpo_base + SFT, k=10",
+  "NDCG@10": 0.47,
+  "NDCG@10_ci": 0.32,
+  "hit@10": 0.43,
+  "hit@10_ci": 0.54,
+  "hit@100": 0.21,
+  "hit@100_ci": 0.13,
+  "hit@500": 0.0,
+  "hit@500_ci": 0.0
+ },
+ {
+  "method": "grpo_base + SFT, k=20",
+  "NDCG@10": 0.47,
+  "NDCG@10_ci": 0.32,
+  "hit@10": 0.43,
+  "hit@10_ci": 0.54,
+  "hit@100": 0.35,
+  "hit@100_ci": 0.18,
+  "hit@500": 0.06,
+  "hit@500_ci": 0.07
+ },
+ {
+  "method": "grpo_base + SFT, k=50",
+  "NDCG@10": 0.47,
+  "NDCG@10_ci": 0.32,
+  "hit@10": 0.43,
+  "hit@10_ci": 0.54,
+  "hit@100": 0.68,
+  "hit@100_ci": 0.4,
+  "hit@500": 0.1,
+  "hit@500_ci": 0.13
+ },
+ {
+  "method": "grpo_base + SFT, k=100",
+  "NDCG@10": 0.47,
+  "NDCG@10_ci": 0.32,
+  "hit@10": 0.43,
+  "hit@10_ci": 0.54,
+  "hit@100": -0.23,
+  "hit@100_ci": 0.77,
+  "hit@500": 0.16,
+  "hit@500_ci": 0.18
+ },
+ {
+  "method": "grpo_base_seed1",
+  "NDCG@10": 0.84,
+  "NDCG@10_ci": 0.38,
+  "hit@10": 0.72,
+  "hit@10_ci": 0.62,
+  "hit@100": -1.81,
+  "hit@100_ci": 0.87,
+  "hit@500": -3.23,
+  "hit@500_ci": 1.0
+ },
+ {
+  "method": "grpo_base_seed1 + SFT, k=10",
+  "NDCG@10": 0.84,
+  "NDCG@10_ci": 0.38,
+  "hit@10": 0.72,
+  "hit@10_ci": 0.62,
+  "hit@100": 0.37,
+  "hit@100_ci": 0.17,
+  "hit@500": 0.0,
+  "hit@500_ci": 0.0
+ },
+ {
+  "method": "grpo_base_seed1 + SFT, k=20",
+  "NDCG@10": 0.84,
+  "NDCG@10_ci": 0.38,
+  "hit@10": 0.72,
+  "hit@10_ci": 0.62,
+  "hit@100": 0.51,
+  "hit@100_ci": 0.23,
+  "hit@500": 0.02,
+  "hit@500_ci": 0.04
+ },
+ {
+  "method": "grpo_base_seed1 + SFT, k=50",
+  "NDCG@10": 0.84,
+  "NDCG@10_ci": 0.38,
+  "hit@10": 0.72,
+  "hit@10_ci": 0.62,
+  "hit@100": 0.58,
+  "hit@100_ci": 0.48,
+  "hit@500": 0.04,
+  "hit@500_ci": 0.11
+ },
+ {
+  "method": "grpo_base_seed1 + SFT, k=100",
+  "NDCG@10": 0.84,
+  "NDCG@10_ci": 0.38,
+  "hit@10": 0.72,
+  "hit@10_ci": 0.62,
+  "hit@100": -1.81,
+  "hit@100_ci": 0.87,
+  "hit@500": 0.04,
+  "hit@500_ci": 0.21
+ }
+]
