@@ -45,15 +45,15 @@ One epoch of GRPO from this baseline, change in percentage points on the test sp
 
 ### Where the change comes from
 
-The small net change in hit@500 hides larger movements in opposite directions. Change at the end of training by popularity of the target item, with valid and test pooled (intervals clustered by user):
+The small net change in hit@500 hides larger movements in opposite directions. Change at the end of training by popularity of the target item, on test (intervals clustered by user). Validation is left out because part of it leaks into the RL reward (see [Reward labels](#reward-labels-in-the-upstream-rl-code)).
 
 | Target item (training purchases) | Share of sequences | NDCG@10 | hit@500 |
 |---|---|---|---|
-| Popular (over 60) | 19% | +2.56 ±0.85 | +0.11 ±0.89 |
-| Mid (6 to 60) | 56% | +0.30 ±0.31 | -2.13 ±0.93 |
-| Rare (0 to 5) | 25% | +0.02 ±0.26 | +2.13 ±1.18 |
+| Popular (over 60) | 17% | +2.48 ±1.13 | +1.30 ±1.65 |
+| Mid (6 to 60) | 56% | +0.06 ±0.42 | -2.82 ±1.33 |
+| Rare (0 to 5) | 26% | +0.02 ±0.37 | +1.94 ±1.57 |
 
-Popular items are 19% of sequences and account for 73% of the NDCG@10 gain, while mid-popularity items lose recall. The same signs appear in valid and test separately. The popularity groups were chosen after a first look at the data.
+Popular items are 17% of sequences and account for 91% of the NDCG@10 gain, while mid-popularity items lose recall. The popularity groups were chosen after a first look at the data.
 
 ![Dynamics by popularity](results/dynamics_grpo_base.png)
 
@@ -103,19 +103,30 @@ Weighted by their shares, these changes predict a rise of about 5.8 points in gr
 
 ### What the auxiliary prompts do: a control run
 
-Same training with the next-item task only (P3-11, `MAIN_ONLY=1`), one pass over the same 38,924 next-item prompts (1,217 steps). Change vs standard GRPO at the end, valid and test pooled, intervals clustered by user:
+Same training with the next-item task only (P3-11, `MAIN_ONLY=1`), one pass over the same 38,924 next-item prompts (1,217 steps). Change vs standard GRPO at the end, on test, intervals clustered by user:
 
 | Target item | NDCG@10 | hit@10 | hit@500 |
 |---|---|---|---|
-| All | +0.05 ±0.19 | +0.04 ±0.32 | **-1.07 ±0.55** |
-| Rare (0 to 5) | -0.11 ±0.14 | -0.25 ±0.37 | **-2.42 ±1.08** |
-| Mid (6 to 60) | +0.17 ±0.24 | +0.04 ±0.43 | -0.60 ±0.83 |
-| Popular (over 60) | -0.11 ±0.69 | +0.43 ±1.06 | -0.71 ±0.73 |
+| All | +0.10 ±0.26 | +0.06 ±0.48 | **-0.84 ±0.81** |
+| Rare (0 to 5) | -0.13 ±0.22 | -0.23 ±0.55 | **-2.49 ±1.40** |
+| Mid (6 to 60) | +0.22 ±0.33 | +0.11 ±0.63 | +0.11 ±1.23 |
+| Popular (over 60) | +0.08 ±0.99 | +0.36 ±1.63 | -1.42 ±1.22 |
 
 - **The auxiliary prompts do not help the head, but they protect recall of rare items.** Without them, the gain in rare-item hit@500 over SFT disappears. The item-text prompts cover every catalogue item once, whatever its popularity, which may counter the pull toward popular items; this is an inference.
-- **They do not explain the mid-popularity loss**, which appears with or without them (-2.73 ±0.91 points vs SFT without them).
+- **They do not explain the mid-popularity loss**, which appears with or without them (-2.71 ±1.27 points vs SFT on test without them).
 - **Without them the model drifts further, not less.** KL to SFT over the last 200 steps is 33.8 vs 21.4, and valid SID mass falls from 0.57 to 0.39 (0.62 with them). So the smaller number of steps does not explain the recall loss.
 - Steps take 2.1 s instead of 4.0 s, because the title prompts are long.
+
+### Reward labels in the upstream RL code
+
+Two issues in how MiniOneRec `rl.py` maps a prompt to its target (code reading, sizes measured):
+
+- **One target per history.** The reward looks up the target through a dict keyed by the purchase history, so rows with the same history keep only the last target written. 16.1% of training rows (6,265) are rewarded against another user's next item, and their own next item is penalized when sampled. Most of these histories are a single item bought by many users (up to 126), so this is normal data, not duplication.
+- **Validation targets in the training reward.** The dict is also updated with the validation set, so 423 training histories take their target from validation (364 of them change). The 473 validation sequences with these histories gain +1.99 NDCG@10 vs +0.44 for the rest. Test is not affected.
+
+Neither explains the mid-popularity recall loss. The mislabeled targets have the same popularity mix as all training rows (rare/mid/popular 14/64/22 vs 15/63/22), and only 104 test sequences have a history whose target the reward rewarded or penalized, with no hit@500 change. Most of the mid-popularity loss is on test sequences whose history never appears in training (-2.42 ±1.38). Where the history does appear but with other next items, mid-popularity targets lose more (-9.0 ±5.1, 188 sequences), consistent with the model locking onto the trained answers.
+
+All runs so far share both issues, so comparisons between runs are fair. Results are reported on test.
 
 ### Training signal and calibration
 
@@ -193,6 +204,7 @@ Mechanism:
 - [x] **P2-09** Penalty audit: which items receive negative advantages, by popularity and SFT rank, and how often they are the right answer for other users
 - [x] **P2-10** Locate the KL growth and where probability mass moves
 - [ ] **P2-11** Control runs, one factor at a time: penalty on misses x0.5 (done, no effect), KL coefficient, group size, rank-aware term of the reward
+- [x] **P2-13** Audit the reward labels: one target per history, and validation targets in the training reward; neither explains the recall loss
 - [ ] **P2-12** (optional) Control run with Qwen2.5-Instruct generation defaults in the rollouts (temperature 0.7, repetition penalty 1.1)
 
 **Exit:** an explanation of who gains and who loses that is supported by at least one control run.
@@ -208,7 +220,7 @@ Established practices, applied first:
 - [ ] **P3-03** Weight interpolation between the SFT and GRPO models
 - [ ] **P3-04** Stronger KL regularization toward the SFT model
 - [ ] **P3-05** Ground-truth injection into each rollout group
-- [ ] **P3-10** Popularity-debiased reward: scale the reward for hits by inverse popularity (inverse propensity weighting)
+- [ ] **P3-10** Popularity-debiased advantages (inverse propensity weighting): weight each next-item group by (c + 1)^-0.5 of its target after group normalization, where a scaled reward would cancel; alpha = 0.5 gives each popularity group the same share of learning signal as of prompts (`POP=0.5`)
 - [x] **P3-11** GRPO on the next-item task only, without the auxiliary title prompts: same head metrics, lower recall of rare items
 
 Project-specific methods to explore:
@@ -217,8 +229,9 @@ Project-specific methods to explore:
 - [ ] **P3-07** Lighter penalty on misses: a constant weight first, then weights from popularity or from what similar users buy next
 - [ ] **P3-08** Ablate P3-07 against full penalty, no penalty, and random down-weighting at the same rate
 - [ ] **P3-09** Compare all methods on a hit@10 vs hit@500 trade-off plot
+- [ ] **P3-12** Correct reward labels: count any next item seen after the same history as a hit, and keep validation targets out of the reward
 
-**Exit:** at least one method shows a measured improvement over GRPO. Methods are selected on validation data only.
+**Exit:** at least one method shows a measured improvement over GRPO. Methods are selected on validation data only, without the 473 sequences whose targets leak into the reward.
 
 ### P4: Serving cost and larger-scale validation
 

@@ -59,6 +59,8 @@ FIELDS = {  # output field -> name in the Trainer logs
     "loss": "loss",
     "lr": "learning_rate",
     "diversity": "categorical_diversity",
+    "pop_weight_mean": "pop_weight_mean",
+    **{f"{k}_{g}": f"{k}_{g}" for k in ("groups", "signal", "signal_w") for g in ("rare", "mid", "popular")},
 }
 
 
@@ -152,7 +154,7 @@ def shared_prompt_logps(model, input_ids, attention_mask, logits_to_keep, G):
 
 
 def make_trainer(upstream, log_path, resume=None, callbacks=(), share_prompt=True, rollout_defaults=None, miss_weight=1.0,
-                 target_weight=None, main_prompts=()):
+                 target_weight=None, main_prompts=(), target_count=None):
     class LoggedTrainer(upstream):
         def __init__(self, *a, **kw):
             self.clock = StepClock(log_path)
@@ -200,11 +202,32 @@ def make_trainer(upstream, log_path, resume=None, callbacks=(), share_prompt=Tru
             if miss_weight != 1:
                 out["advantages"] = torch.where(out["advantages"] < 0, out["advantages"] * miss_weight, out["advantages"])
             if target_weight is not None:
-                w = prompt_weights([x["prompt"] for x in inputs], main_prompts, self.prompt2history, self.history2target, target_weight)
+                prompts = [x["prompt"] for x in inputs]
+                w = prompt_weights(prompts, main_prompts, self.prompt2history, self.history2target, target_weight)
                 assert len(w) == len(out["advantages"])
+                self.log_signal(prompts, adv, w)
                 out["advantages"] = out["advantages"] * torch.tensor(w, dtype=out["advantages"].dtype, device=out["advantages"].device)
                 self._metrics["pop_weight_mean"].append(sum(w) / len(w))
             return out
+
+        def log_signal(self, prompts, adv, w):
+            """Per popularity group of the target, in this micro-batch: next-item groups, groups with a learning signal
+            (a hit, so nonzero advantages), and the same weighted. Logged as counts, averaged over micro-batches."""
+            G = self.num_generations
+            n, s, sw = [0.0] * 3, [0.0] * 3, [0.0] * 3
+            for g, hit in enumerate((adv != 0).any(dim=1).tolist()):
+                p = prompts[g * G]
+                if p not in main_prompts:
+                    continue
+                b = popularity_group(target_count[self.history2target[self.prompt2history[p]].strip('\n"')])
+                n[b] += 1
+                if hit:
+                    s[b] += 1
+                    sw[b] += w[g * G]
+            for b, name in enumerate(POP_GROUPS):
+                self._metrics[f"groups_{name}"].append(n[b])
+                self._metrics[f"signal_{name}"].append(s[b])
+                self._metrics[f"signal_w_{name}"].append(sw[b])
 
         def log(self, logs, start_time=None):
             if "loss" in logs:
@@ -218,13 +241,23 @@ def make_trainer(upstream, log_path, resume=None, callbacks=(), share_prompt=Tru
     return LoggedTrainer
 
 
-def popularity_weights(train_file, alpha):
-    """Target SID -> (c + 1)^-alpha, normalized to mean 1 over the rows of the training file (one next-item prompt each)."""
+POP_GROUPS = ("rare", "mid", "popular")  # target counted as a next item in training: 0 to 5, 6 to 60, over 60
+
+
+def popularity_group(count):
+    return 0 if count <= 5 else 1 if count <= 60 else 2
+
+
+def target_counts(train_file):
+    """Target SID -> number of training rows with it as the next item."""
     with open(train_file, newline="") as f:
-        targets = [r["item_sid"].strip() for r in csv.DictReader(f)]
-    count = collections.Counter(targets)
+        return collections.Counter(r["item_sid"].strip() for r in csv.DictReader(f))
+
+
+def popularity_weights(count, alpha):
+    """Target SID -> (c + 1)^-alpha, normalized to mean 1 over the rows of the training file (one next-item prompt each)."""
     raw = {t: (c + 1.0) ** -alpha for t, c in count.items()}
-    norm = sum(raw[t] for t in targets) / len(targets)
+    norm = sum(raw[t] * c for t, c in count.items()) / sum(count.values())
     return {t: w / norm for t, w in raw.items()}
 
 
@@ -317,13 +350,14 @@ def main(
         return upstream_config(**c)
 
     rl.GRPOConfig = config
-    target_weight, main_prompts = None, set()
+    target_weight, main_prompts, count = None, set(), None
     if pop_alpha:
-        target_weight = popularity_weights(kw["train_file"], pop_alpha)
+        count = target_counts(kw["train_file"])
+        target_weight = popularity_weights(count, pop_alpha)
         rl.SidDataset = recording(rl.SidDataset, main_prompts)  # the next-item task (the eval copy adds unused prompts)
         print(f"[pop_alpha] {pop_alpha}: weights {min(target_weight.values()):.2f} to {max(target_weight.values()):.2f}", flush=True)
     rl.ReReTrainer = make_trainer(rl.ReReTrainer, log_jsonl, resume, callbacks, share_prompt, rollout_defaults, miss_weight,
-                                  target_weight, main_prompts)
+                                  target_weight, main_prompts, count)
     rl.AutoModelForCausalLM = DeviceOnly
     if main_task_only:
         rl.RLTitle2SidDataset = rl.RLSeqTitle2SidDataset = NoPrompts
