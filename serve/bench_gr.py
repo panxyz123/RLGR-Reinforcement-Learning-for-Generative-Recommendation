@@ -42,6 +42,14 @@ def load_prompts(ckpt, repo, split, n):
     return prompts, target, sid_row
 
 
+def save(rows):
+    os.makedirs(os.path.join(ROOT, "results"), exist_ok=True)
+    with open(os.path.join(ROOT, "results", "serve.jsonl"), "a") as f:
+        for r in rows:
+            f.write(json.dumps(r) + "\n")
+            print(json.dumps(r), flush=True)
+
+
 def body(ids, beam):
     return {"input_ids": ids, "sampling_params": {"beam_width": beam, "n": beam, "max_new_tokens": 3}}
 
@@ -117,13 +125,14 @@ async def load(a, prompts):
             row = {"mode": "load", "tag": a.tag, "beam_width": a.beam, "offered_qps": qps, "requests": len(ok),
                    "completed": float(np.mean(ok)), "achieved_qps": len(lat_ok) / a.duration,
                    **{f"p{q}_ms": float(np.percentile(lat_ok, q)) if len(lat_ok) else None for q in (50, 95, 99)}}
-            print(json.dumps(row), flush=True)
+            save([row])  # written at once, so a later failure does not lose finished levels
             rows.append(row)
+    caps = []
     for slo in a.slo_ms:
         good = [r["offered_qps"] for r in rows if r["completed"] >= 0.98 and r["p95_ms"] is not None and r["p95_ms"] <= slo]
-        rows.append({"mode": "capacity", "tag": a.tag, "beam_width": a.beam, "slo_p95_ms": slo,
+        caps.append({"mode": "capacity", "tag": a.tag, "beam_width": a.beam, "slo_p95_ms": slo,
                      "max_qps": max(good) if good else 0.0})
-    return rows
+    return caps
 
 
 def main():
@@ -154,13 +163,7 @@ def main():
         print("ranked item rows:", ranked_rows(out, sid_row), "target row:", int(target[0]))
         return
     rows = asyncio.run(quality(a, prompts, target, sid_row)) if a.mode == "quality" else asyncio.run(load(a, prompts))
-    rows = rows if isinstance(rows, list) else [rows]
-    os.makedirs(os.path.join(ROOT, "results"), exist_ok=True)
-    with open(os.path.join(ROOT, "results", "serve.jsonl"), "a") as f:
-        for r in rows:
-            f.write(json.dumps(r) + "\n")
-    for r in rows:
-        print(json.dumps(r))
+    save(rows if isinstance(rows, list) else [rows])
 
 
 if __name__ == "__main__":
