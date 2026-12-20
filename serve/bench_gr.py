@@ -85,7 +85,7 @@ async def quality(a, prompts, target, sid_row):
         await asyncio.gather(*(one(i, s) for i in range(len(prompts))))
     row = {"mode": "quality", "tag": a.tag, "beam_width": a.beam, "n": len(prompts),
            "NDCG@10": float(np.where(found <= 10, 1 / np.log2(found + 1), 0).mean())}
-    ks = [k for k in (10, 50, 100, 200, 500) if k <= a.beam]
+    ks = sorted({k for k in (10, 50, 100, 200, 500) if k <= a.beam} | {a.beam})  # hit@beam: target anywhere in the beam
     row.update({f"hit@{k}": float((found <= k).mean()) for k in ks})
     if a.exact:
         exact = np.load(a.exact)["rank"][: len(prompts)]
