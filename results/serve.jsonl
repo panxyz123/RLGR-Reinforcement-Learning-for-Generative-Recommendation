@@ -95,3 +95,11 @@
 {"mode": "load", "tag": "grpo_b530_r2", "beam_width": 530, "offered_qps": 24.0, "requests": 1532, "completed": 1.0, "achieved_qps": 25.533333333333335, "p50_ms": 220.13119449547958, "p95_ms": 447.0342407046702, "p99_ms": 595.3073311576737}
 {"mode": "capacity", "tag": "grpo_b530_r2", "beam_width": 530, "slo_p95_ms": 100, "max_qps": 4.0}
 {"mode": "capacity", "tag": "grpo_b530_r2", "beam_width": 530, "slo_p95_ms": 300, "max_qps": 20.0}
+{"mode": "baseline_latency", "engine": "transformers", "tag": "sft", "beam_width": 256, "requests": 50, "p50_ms": 726.9733435241506, "p95_ms": 869.0986300352961, "target_in_beam": 20}
+{"mode": "baseline_throughput", "engine": "transformers", "tag": "sft", "beam_width": 256, "batch": 2, "requests": 2, "seconds": 1.7037097699940205, "requests_per_s": 1.1739088636012338}
+{"mode": "baseline_throughput", "engine": "transformers", "tag": "sft", "beam_width": 256, "batch": 4, "requests": 4, "seconds": 3.402271705039311, "requests_per_s": 1.1756850559804959}
+{"mode": "baseline_throughput", "engine": "transformers", "tag": "sft", "beam_width": 256, "batch": 8, "requests": 8, "seconds": 6.783978083985858, "requests_per_s": 1.1792490926355825}
+{"mode": "baseline_latency", "engine": "transformers", "tag": "sft", "beam_width": 256, "requests": 50, "p50_ms": 724.4725425262004, "p95_ms": 864.1516309580766, "target_in_beam": 20}
+{"mode": "baseline_throughput", "engine": "transformers", "tag": "sft", "beam_width": 256, "batch": 2, "requests": 2, "seconds": 1.7056086999946274, "requests_per_s": 1.172601898668962}
+{"mode": "baseline_throughput", "engine": "transformers", "tag": "sft", "beam_width": 256, "batch": 4, "requests": 4, "seconds": 3.4021374260191806, "requests_per_s": 1.1757314591140355}
+{"mode": "baseline_throughput", "engine": "transformers", "tag": "sft", "beam_width": 256, "batch": 8, "requests": 8, "seconds": 6.795659200986847, "requests_per_s": 1.1772220712360417}
