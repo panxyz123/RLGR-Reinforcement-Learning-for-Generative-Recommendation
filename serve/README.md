@@ -63,6 +63,26 @@ python serve/bench_gr.py load --ckpt /tmp/rlgr/serve_ckpt/sft_full --tag sft_sha
 
 Results go to `results/serve.jsonl`, the environment to `results/serve_env.txt`, server logs to `results/serve_server_*.log`.
 
+## Baselines: transformers and vLLM
+
+Same model, prompts, beam widths and GPU, without SGLang. Both use the original checkpoint (not the conversion) and
+measure single-request latency and batched throughput; results go to `results/serve.jsonl` with `engine` set.
+
+```bash
+# transformers, MiniOneRec's constrained beam search (training venv; stop the SGLang server first)
+source scripts/env.sh
+python serve/bench_hf.py --ckpt ckpt/sft_full --tag sft --beams 256 500
+
+# vLLM offline beam search with a choice grammar over all SIDs (its own venv)
+uv venv /tmp/rlgr-vllm/venv -p 3.12 && source /tmp/rlgr-vllm/venv/bin/activate
+uv pip install vllm pandas
+python serve/bench_vllm.py --ckpt ckpt/sft_full --tag sft --beams 256 500
+```
+
+`bench_hf.py` reuses MiniOneRec's `ConstrainedLogitsProcessor`: full-vocabulary log-softmax and a Python loop over beams
+at every step. `bench_vllm.py` records vLLM's error instead of a time if it refuses a setting (beam width, logprob count
+or grammar). Both stop after the three SID tokens, like the SGLang runs.
+
 ## Notes
 
 - `convert_for_sglang.py` moves the SID rows to the id layout SGLang requires (token_start + depth x 256 + code), writes
