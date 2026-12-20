@@ -1,5 +1,4 @@
 torch                          2.2.1+cu121
-torchaudio                     2.2.1+cu121
-torchvision                    0.17.1+cu121
 GPU 0: NVIDIA RTX PRO 6000 Blackwell Max-Q Workstation Edition (UUID: GPU-17ffd6d8-233e-600e-bac9-aa7ab70854e9)
   MIG 1g.24gb     Device  0: (UUID: MIG-6a229b6b-b6e4-5fc4-abf1-da6a0b413e0d)
+driver 580.126.20
