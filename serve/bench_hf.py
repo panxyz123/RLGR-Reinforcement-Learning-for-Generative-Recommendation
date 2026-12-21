@@ -90,7 +90,10 @@ def main():
                 t = time.perf_counter()
                 generate(batch, beam)
                 save(throughput_row(engine, a.tag, beam, bs, bs, time.perf_counter() - t))
-            except torch.OutOfMemoryError:
+            except (torch.OutOfMemoryError, RuntimeError) as e:
+                # On MIG slices an allocation failure can surface as an NVML assert instead of OutOfMemoryError
+                if not isinstance(e, torch.OutOfMemoryError) and "NVML" not in str(e):
+                    raise
                 torch.cuda.empty_cache()
                 save(throughput_row(engine, a.tag, beam, bs, bs, None, note="out of memory"))
                 break
