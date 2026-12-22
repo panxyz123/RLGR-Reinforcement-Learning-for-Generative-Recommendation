@@ -1,0 +1,14 @@
+
+test: change vs SFT in points, 95% paired interval; * = interval excludes 0
+SFT   NDCG@10 11.43  hit@10 15.84  hit@100 30.66  hit@500 51.25
+  692 NDCG@10 +0.08 ±0.30   hit@10 -0.04 ±0.56   hit@100 -1.05 ±0.75*  hit@500 -1.44 ±0.88*  entropy 4.83  match SFT hit@500 at K=548
+ 1384 NDCG@10 +0.44 ±0.32*  hit@10 +0.33 ±0.54   hit@100 -0.31 ±0.77   hit@500 -1.11 ±0.89*  entropy 4.36  match SFT hit@500 at K=530
+ 1728 NDCG@10 +0.47 ±0.33*  hit@10 +0.33 ±0.54   hit@100 -0.29 ±0.76   hit@500 -1.03 ±0.89*  entropy 4.33  match SFT hit@500 at K=531
+
+valid: change vs SFT in points, 95% paired interval; * = interval excludes 0
+SFT   NDCG@10 16.99  hit@10 21.27  hit@100 37.07  hit@500 57.54
+  692 NDCG@10 +0.45 ±0.35*  hit@10 +0.72 ±0.55*  hit@100 -0.88 ±0.77*  hit@500 -1.19 ±0.83*  entropy 4.53  match SFT hit@500 at K=537
+ 1384 NDCG@10 +0.67 ±0.36*  hit@10 +1.01 ±0.55*  hit@100 -0.21 ±0.77   hit@500 -1.36 ±0.84*  entropy 4.08  match SFT hit@500 at K=540
+ 1728 NDCG@10 +0.66 ±0.35*  hit@10 +0.99 ±0.54*  hit@100 -0.27 ±0.78   hit@500 -1.38 ±0.84*  entropy 4.06  match SFT hit@500 at K=537
+
+saved results/figures/curves_grpo_miss05.png

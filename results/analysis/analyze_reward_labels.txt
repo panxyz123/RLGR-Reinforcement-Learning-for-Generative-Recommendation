@@ -1,0 +1,31 @@
+1. One target per history
+  training rows rewarded against another target: 6265 of 38924 (16.1%)
+    of these, by another training row only: 3415; by a validation row: 2850
+    history is a single item: 4611 rows (74%); most rows sharing one history: 126
+  popularity of targets, rare / mid / popular: all rows 15 / 63 / 22, own targets of mislabeled rows 14 / 64 / 22, targets used instead 15 / 64 / 21
+
+2. Validation targets in the training reward
+  training histories that also occur in validation: 423; target changed: 364
+  validation sequences with such a history: 645 of 4866; their own target is the training label for 473 (leaked)
+  grpo_base_s1728: leaked NDCG@10  +3.19 ±1.39*  hit@500  -0.42 ±2.19  | the rest NDCG@10  +0.60 ±0.38*  hit@500  -0.48 ±0.93 
+  grpo_base_seed1_s1728: leaked NDCG@10  +2.74 ±1.52*  hit@500  -3.38 ±2.74* | the rest NDCG@10  +1.16 ±0.43*  hit@500  -2.89 ±1.05*
+
+3. Does either issue explain the recall loss on test?
+  grpo_base_s1728
+    history not in training                              n=4441  NDCG@10  +0.42 ±0.34*  hit@500  -0.63 ±0.93 
+      of which mid-popularity targets                    n=2520  NDCG@10  +0.06 ±0.45   hit@500  -2.38 ±1.39*
+    history in training, label used is the test target   n=  60  NDCG@10  +0.97 ±1.58   hit@500  +0.00 ±0.00 
+      of which mid-popularity targets                    n=  15  NDCG@10  +2.01 ±3.91   hit@500  +0.00 ±0.00 
+    history in training, test target overwritten         n=  44  NDCG@10  +6.23 ±5.83*  hit@500  +0.00 ±0.00 
+      of which mid-popularity targets                    n=  12  NDCG@10  +3.33 ±8.89   hit@500  +0.00 ±0.00 
+    history in training, test target never its label     n= 321  NDCG@10  +0.33 ±1.04   hit@500  -4.05 ±3.26*
+      of which mid-popularity targets                    n= 188  NDCG@10  -0.21 ±0.60   hit@500  -9.04 ±5.05*
+  grpo_base_seed1_s1728
+    history not in training                              n=4441  NDCG@10  +0.85 ±0.39*  hit@500  -3.11 ±1.11*
+      of which mid-popularity targets                    n=2520  NDCG@10  +0.72 ±0.52*  hit@500  -5.75 ±1.66*
+    history in training, label used is the test target   n=  60  NDCG@10  +3.47 ±4.40   hit@500  +0.00 ±0.00 
+      of which mid-popularity targets                    n=  15  NDCG@10  +2.87 ±5.59   hit@500  +0.00 ±0.00 
+    history in training, test target overwritten         n=  44  NDCG@10  +1.62 ±6.87   hit@500  -4.55 ±6.17 
+      of which mid-popularity targets                    n=  12  NDCG@10  +4.76 ±10.34   hit@500  -8.33 ±15.64 
+    history in training, test target never its label     n= 321  NDCG@10  +0.16 ±1.17   hit@500  -5.30 ±3.67*
+      of which mid-popularity targets                    n= 188  NDCG@10  -0.27 ±0.37   hit@500  -8.51 ±5.58*

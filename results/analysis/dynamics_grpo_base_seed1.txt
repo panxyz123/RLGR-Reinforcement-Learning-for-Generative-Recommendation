@@ -1,0 +1,28 @@
+4866 sequences from 2024 users; * = 95% interval clustered by user excludes 0
+all items, pooled step 1728: NDCG@10  +0.84 ±0.37*  hit@10  +0.72 ±0.63*  hit@100  -1.81 ±0.88*  hit@500  -3.23 ±1.05*
+all items, test   step 1728: NDCG@10  +0.84 ±0.37*  hit@10  +0.72 ±0.63*  hit@100  -1.81 ±0.88*  hit@500  -3.23 ±1.05*
+
+By popularity of the target item
+Rare (0 to 5): 26% of sequences; SFT NDCG@10 1.2  hit@10 2.3  hit@100 7.3  hit@500 18.3
+  step   346  NDCG@10  +0.08 ±0.35   hit@10  -0.08 ±0.66   hit@100  -0.47 ±1.01   hit@500  +0.23 ±1.52 
+  step  1038  NDCG@10  +0.40 ±0.43   hit@10  +0.39 ±0.82   hit@100  +0.78 ±1.20   hit@500  +2.33 ±1.67*
+  step  1728  NDCG@10  +0.39 ±0.46   hit@10  +0.31 ±0.78   hit@100  +0.47 ±1.10   hit@500  +1.94 ±1.60*
+  test  end  NDCG@10  +0.39 ±0.46   hit@10  +0.31 ±0.78   hit@100  +0.47 ±1.10   hit@500  +1.94 ±1.60*
+Mid (6 to 60): 56% of sequences; SFT NDCG@10 8.3  hit@10 11.9  hit@100 28.4  hit@500 54.8
+  step   346  NDCG@10  -0.08 ±0.42   hit@10  +0.15 ±0.76   hit@100  -2.52 ±1.18*  hit@500  -3.66 ±1.33*
+  step  1038  NDCG@10  +0.36 ±0.47   hit@10  +0.00 ±0.77   hit@100  -3.25 ±1.26*  hit@500  -6.29 ±1.57*
+  step  1728  NDCG@10  +0.68 ±0.48*  hit@10  +0.51 ±0.80   hit@100  -2.89 ±1.25*  hit@500  -5.92 ±1.58*
+  test  end  NDCG@10  +0.68 ±0.48*  hit@10  +0.51 ±0.80   hit@100  -2.89 ±1.25*  hit@500  -5.92 ±1.58*
+Popular (over 60): 17% of sequences; SFT NDCG@10 37.4  hit@10 49.3  hit@100 73.7  hit@500 89.9
+  step   346  NDCG@10  +1.95 ±1.31*  hit@10  +1.42 ±2.15   hit@100  +0.95 ±2.41   hit@500  +0.36 ±2.06 
+  step  1038  NDCG@10  +0.59 ±1.30   hit@10  -0.71 ±2.08   hit@100  -4.86 ±2.44*  hit@500  -4.50 ±1.92*
+  step  1728  NDCG@10  +2.06 ±1.28*  hit@10  +2.01 ±2.22   hit@100  -1.78 ±2.37   hit@500  -2.37 ±1.84*
+  test  end  NDCG@10  +2.06 ±1.28*  hit@10  +2.01 ±2.22   hit@100  -1.78 ±2.37   hit@500  -2.37 ±1.84*
+share of the total NDCG@10 gain from Rare (0 to 5): 12%
+share of the total NDCG@10 gain from Mid (6 to 60): 45%
+share of the total NDCG@10 gain from Popular (over 60): 42%
+
+share of training groups with a hit, per interval: 31.2 33.5 34.9 35.4 35.1 35.0 34.1 35.2 36.0 36.4
+held-out hit@16 at step 0 and each checkpoint:    17.8 17.1 18.2 17.7 17.3 17.9 17.7 18.3 18.4 18.4 18.3
+
+saved results/figures/dynamics_grpo_base_seed1.png

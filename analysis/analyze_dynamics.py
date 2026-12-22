@@ -116,7 +116,7 @@ def main():
     ax.legend(frameon=False, fontsize=9, labelcolor=MUTED, loc="upper left")
     style(ax, "Reward signal vs held-out accuracy", "Percentage points")
     ax.margins(y=0.25)
-    fig.text(0.008, 0.01, "Valid and test pooled, one training seed. Shaded: 95% interval clustered by user.", fontsize=8.5, color=MUTED)
+    fig.text(0.008, 0.01, f"Split: {a.splits}, one training seed. Shaded: 95% interval clustered by user.", fontsize=8.5, color=MUTED)
     fig.tight_layout(rect=(0, 0.04, 1, 1), w_pad=2.5)
     path = output(FIGURES, f"dynamics_{a.run}.png")
     fig.savefig(path)

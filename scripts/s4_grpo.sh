@@ -7,6 +7,8 @@
 # SEED=<n> RUN=<new name> repeats the run with another random seed (default 42).
 # POP=<alpha> RUN=<new name> weights next-item groups by target popularity (c + 1)^-alpha after group normalization.
 # MAIN_ONLY=1 RUN=<new name> trains on the next-item task only, without the auxiliary title prompts.
+# ANCHOR=0.1 RUN=<new name> adds the out-of-rollout anchor (train/anchor.py); SCOPE=mixed changes which items it holds.
+# STOP=<step> stops there for a short test; rerun without STOP to continue the same run.
 # SAVE sets the checkpoint interval: a fraction of the run if below 1, otherwise a number of steps.
 # BENCH=1 runs a few steps without saving or evaluating, to measure speed and memory.
 set -euo pipefail
@@ -46,6 +48,11 @@ if [ -n "${MISS:-}" ]; then
   [ "$RUN" != grpo_base ] || { echo "set RUN to a new name"; exit 1; }
   EXTRA+=(--miss_weight "$MISS")
 fi
+if [ -n "${ANCHOR:-}" ]; then
+  [ "$RUN" != grpo_base ] || { echo "set RUN to a new name"; exit 1; }
+  EXTRA+=(--anchor "$ANCHOR" --anchor_scope "${SCOPE:-near}")
+fi
+[ -n "${STOP:-}" ] && EXTRA+=(--stop_at "$STOP")
 OUT="$ROOT/out/$NAME"
 cd "$REPO"
 python "$ROOT/train/run_grpo.py" --model_path "$CKPT" --sample "${SAMPLE:--1}" \
@@ -58,6 +65,10 @@ python "$ROOT/train/run_grpo.py" --model_path "$CKPT" --sample "${SAMPLE:--1}" \
   --output_dir "$OUT" --log_jsonl "$RES_RUNS/$NAME.jsonl" "${EXTRA[@]}" 2>&1 | tee -a "$RES_RUNS/$NAME.log"
 python "$ROOT/analysis/summarize_grpo.py" "$RES_RUNS/$NAME.jsonl"
 [ "${BENCH:-0}" = 1 ] && exit 0
+if [ -n "${STOP:-}" ]; then
+  echo "stopped at step $STOP; resume state kept in $STATE"
+  exit 0
+fi
 
 rm -rf "$STATE" "$KEEP.tmp"            # training is done; free the optimizer state first
 python "$ROOT/train/shrink_ckpt.py" "$OUT/final_checkpoint" "$KEEP.tmp" && mv "$KEEP.tmp" "$KEEP"

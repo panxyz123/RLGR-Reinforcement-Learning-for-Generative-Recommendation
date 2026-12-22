@@ -1,0 +1,38 @@
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.1.1, pluggy-1.6.0 -- /usr/local/bin/python3
+cachedir: .pytest_cache
+rootdir: /tmp/reorg/new
+configfile: pytest.ini
+plugins: anyio-4.15.1, platformdirs-4.13.5
+collecting ... collected 10 items
+tests/test_anchor.py::test_draw[near] PASSED
+tests/test_anchor.py::test_draw[mixed] PASSED
+tests/test_anchor.py::test_scores[near] near: rollout log-probabilities change by at most 4.8e-07, anchor scores differ from one-by-one scoring by at most 3.8e-06
+PASSED
+tests/test_anchor.py::test_scores[mixed] mixed: rollout log-probabilities change by at most 4.8e-07, anchor scores differ from one-by-one scoring by at most 1.9e-06
+PASSED
+tests/test_anchor.py::test_loss PASSED
+tests/test_resume.py::test_resume[grpo] 19 steps, 2 with a reward signal
+PASSED
+tests/test_resume.py::test_resume[anchor] 19 steps, 2 with a reward signal
+PASSED
+tests/test_scoring.py::test_shared_prompt_scoring_equals_upstream largest log-probability difference 4.8e-07, relative gradient difference 1.7e-07
+PASSED
+tests/test_scoring.py::test_prefix_tree_scoring_equals_one_by_one largest score difference over 94 SIDs and 3 prompts 1.9e-06
+PASSED
+tests/test_scoring.py::test_sft_loss_equals_upstream loss 7.293587 vs 7.293588
+PASSED
+
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.1.1, pluggy-1.6.0 -- /usr/local/bin/python3
+cachedir: .pytest_cache
+rootdir: /tmp/reorg/new
+configfile: pytest.ini
+plugins: anyio-4.15.1, platformdirs-4.13.5
+collecting ... collected 5 items
+tests/test_no_penalty_rule.py::test_rule[1.5-0.6-1.0-main cause at this step] PASSED [ 20%]
+tests/test_no_penalty_rule.py::test_rule[0.7-0.6-1.0-part of the cause] PASSED [ 40%]
+tests/test_no_penalty_rule.py::test_rule[0.1-0.6-1.0-not the main cause] PASSED [ 60%]
+tests/test_no_penalty_rule.py::test_rule[0.5-0.6-1.0-undecided] PASSED   [ 80%]
+tests/test_no_penalty_rule.py::test_rule[1.5-0.6-0.3-check failed] PASSED [100%]
+============================== 5 passed in 4.12s ===============================

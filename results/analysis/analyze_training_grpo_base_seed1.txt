@@ -1,0 +1,10 @@
+gradient norm: median 2.71, 5th to 95th percentile 1.68 to 5.42; above 0.3 (clipped) in 100.0% of 1728 steps
+
+learning signal: 36.5% of 2000 groups have a hit
+  target Rare (0 to 5)     : 14.3% of prompts, 11.5% with a hit,  4.5% of the groups with a hit
+  target Mid (6 to 60)     : 62.7% of prompts, 27.4% with a hit, 47.0% of the groups with a hit
+  target Popular (over 60) : 22.9% of prompts, 77.1% with a hit, 48.5% of the groups with a hit
+
+top-1 calibration on test (renormalized over valid SIDs)
+  sft_full     mean confidence 0.156, accuracy 0.135, ECE 0.031; most confident 10%: confidence 0.67, accuracy 0.56
+  grpo_base_seed1 mean confidence 0.442, accuracy 0.148, ECE 0.294; most confident 10%: confidence 1.00, accuracy 0.57

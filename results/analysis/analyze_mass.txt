@@ -1,0 +1,29 @@
+sft_full: valid SID mass 0.613
+grpo_base: valid SID mass 0.656
+grpo_base_seed1: valid SID mass 0.509
+grpo_miss05: valid SID mass 0.564
+
+Share of probability mass by item popularity
+  sft_full    Rare (0 to 5) 0.175  Mid (6 to 60) 0.627  Popular (over 60) 0.197
+  grpo_base   Rare (0 to 5) 0.110  Mid (6 to 60) 0.525  Popular (over 60) 0.364
+  grpo_base_seed1Rare (0 to 5) 0.103  Mid (6 to 60) 0.498  Popular (over 60) 0.399
+  grpo_miss05 Rare (0 to 5) 0.115  Mid (6 to 60) 0.531  Popular (over 60) 0.354
+  shift grpo_baseRare (0 to 5) -0.0649 ±0.0040  Mid (6 to 60) -0.1022 ±0.0114  Popular (over 60) +0.1670 ±0.0119
+  shift grpo_base_seed1Rare (0 to 5) -0.0726 ±0.0056  Mid (6 to 60) -0.1291 ±0.0133  Popular (over 60) +0.2017 ±0.0139
+  shift grpo_miss05Rare (0 to 5) -0.0601 ±0.0042  Mid (6 to 60) -0.0962 ±0.0107  Popular (over 60) +0.1563 ±0.0111
+
+By popularity of the target item: change in log p(target), and mass moving to popular items
+  Rare (0 to 5)      n= 222 grpo_base    dlog p(target) -1.2188 ±0.2550  popular mass +0.1314 ±0.0223
+  Rare (0 to 5)      n= 222 grpo_base_seed1 dlog p(target) -2.2788 ±0.4789  popular mass +0.1760 ±0.0277
+  Rare (0 to 5)      n= 222 grpo_miss05  dlog p(target) -1.0797 ±0.2505  popular mass +0.1270 ±0.0209
+  Mid (6 to 60)      n= 549 grpo_base    dlog p(target) -1.0276 ±0.1539  popular mass +0.1419 ±0.0154
+  Mid (6 to 60)      n= 549 grpo_base_seed1 dlog p(target) -1.9591 ±0.2748  popular mass +0.1739 ±0.0178
+  Mid (6 to 60)      n= 549 grpo_miss05  dlog p(target) -0.8999 ±0.1511  popular mass +0.1315 ±0.0142
+  Popular (over 60)  n= 229 grpo_base    dlog p(target) +0.1250 ±0.2157  popular mass +0.2618 ±0.0261
+  Popular (over 60)  n= 229 grpo_base_seed1 dlog p(target) -0.5732 ±0.4133  popular mass +0.2934 ±0.0310
+  Popular (over 60)  n= 229 grpo_miss05  dlog p(target) +0.1601 ±0.1970  popular mass +0.2443 ±0.0252
+
+KL to SFT over the item distribution, and how many items move by more than 10x per sequence
+  grpo_base: KL 0.705 (popular 0.389, mid 0.295, rare 0.021); down >10x 1223 items, up >10x 11; mass in own top 10 0.589 (SFT 0.305)
+  grpo_base_seed1: KL 1.061 (popular 0.571, mid 0.427, rare 0.064); down >10x 1691 items, up >10x 17; mass in own top 10 0.654 (SFT 0.305)
+  grpo_miss05: KL 0.661 (popular 0.362, mid 0.275, rare 0.023); down >10x 1067 items, up >10x 11; mass in own top 10 0.568 (SFT 0.305)

@@ -1,0 +1,28 @@
+
+test: change vs SFT in points, 95% paired interval; * = interval excludes 0
+SFT   NDCG@10 11.43  hit@10 15.84  hit@100 30.66  hit@500 51.25
+  173 NDCG@10 -0.54 ±0.32*  hit@10 -0.82 ±0.57*  hit@100 -1.85 ±0.76*  hit@500 -2.24 ±0.89*  entropy 4.44  match SFT hit@500 at K=569
+  346 NDCG@10 +0.32 ±0.35   hit@10 +0.31 ±0.60   hit@100 -1.38 ±0.83*  hit@500 -1.93 ±0.93*  entropy 4.24  match SFT hit@500 at K=572
+  519 NDCG@10 +0.21 ±0.37   hit@10 +0.06 ±0.63   hit@100 -1.79 ±0.84*  hit@500 -2.55 ±0.96*  entropy 3.79  match SFT hit@500 at K=587
+  692 NDCG@10 +0.35 ±0.37   hit@10 -0.08 ±0.61   hit@100 -3.47 ±0.88*  hit@500 -4.83 ±1.06*  entropy 3.61  match SFT hit@500 at K=647
+  865 NDCG@10 +0.56 ±0.38*  hit@10 +0.06 ±0.60   hit@100 -2.49 ±0.84*  hit@500 -3.00 ±1.01*  entropy 3.64  match SFT hit@500 at K=608
+ 1038 NDCG@10 +0.41 ±0.37*  hit@10 -0.02 ±0.60   hit@100 -2.47 ±0.86*  hit@500 -3.70 ±1.03*  entropy 3.61  match SFT hit@500 at K=621
+ 1211 NDCG@10 +0.71 ±0.37*  hit@10 +0.51 ±0.61   hit@100 -1.71 ±0.85*  hit@500 -3.27 ±1.00*  entropy 3.60  match SFT hit@500 at K=599
+ 1384 NDCG@10 +0.80 ±0.37*  hit@10 +0.66 ±0.61*  hit@100 -1.75 ±0.87*  hit@500 -3.56 ±1.01*  entropy 3.61  match SFT hit@500 at K=602
+ 1557 NDCG@10 +0.87 ±0.37*  hit@10 +0.80 ±0.62*  hit@100 -1.79 ±0.87*  hit@500 -3.23 ±1.01*  entropy 3.64  match SFT hit@500 at K=601
+ 1728 NDCG@10 +0.84 ±0.38*  hit@10 +0.72 ±0.62*  hit@100 -1.81 ±0.87*  hit@500 -3.23 ±1.00*  entropy 3.62  match SFT hit@500 at K=595
+
+valid: change vs SFT in points, 95% paired interval; * = interval excludes 0
+SFT   NDCG@10 16.99  hit@10 21.27  hit@100 37.07  hit@500 57.54
+  173 NDCG@10 -0.19 ±0.33   hit@10 -0.16 ±0.52   hit@100 -2.14 ±0.78*  hit@500 -2.06 ±0.86*  entropy 4.22  match SFT hit@500 at K=566
+  346 NDCG@10 +0.58 ±0.37*  hit@10 +0.47 ±0.56   hit@100 -1.87 ±0.84*  hit@500 -2.26 ±0.91*  entropy 4.03  match SFT hit@500 at K=584
+  519 NDCG@10 +0.29 ±0.39   hit@10 +0.41 ±0.59   hit@100 -1.60 ±0.86*  hit@500 -2.71 ±0.97*  entropy 3.56  match SFT hit@500 at K=585
+  692 NDCG@10 +0.70 ±0.40*  hit@10 +0.51 ±0.59   hit@100 -1.93 ±0.90*  hit@500 -3.72 ±1.02*  entropy 3.39  match SFT hit@500 at K=632
+  865 NDCG@10 +1.01 ±0.39*  hit@10 +0.86 ±0.61*  hit@100 -1.44 ±0.87*  hit@500 -3.00 ±0.98*  entropy 3.39  match SFT hit@500 at K=601
+ 1038 NDCG@10 +0.93 ±0.40*  hit@10 +0.99 ±0.62*  hit@100 -2.08 ±0.89*  hit@500 -3.45 ±1.00*  entropy 3.36  match SFT hit@500 at K=617
+ 1211 NDCG@10 +1.08 ±0.39*  hit@10 +1.21 ±0.61*  hit@100 -1.38 ±0.89*  hit@500 -2.42 ±0.98*  entropy 3.33  match SFT hit@500 at K=581
+ 1384 NDCG@10 +1.22 ±0.40*  hit@10 +1.48 ±0.63*  hit@100 -1.27 ±0.90*  hit@500 -3.08 ±1.00*  entropy 3.33  match SFT hit@500 at K=605
+ 1557 NDCG@10 +1.25 ±0.40*  hit@10 +1.40 ±0.62*  hit@100 -1.38 ±0.89*  hit@500 -2.98 ±0.99*  entropy 3.36  match SFT hit@500 at K=601
+ 1728 NDCG@10 +1.32 ±0.40*  hit@10 +1.50 ±0.62*  hit@100 -1.36 ±0.89*  hit@500 -2.94 ±1.00*  entropy 3.34  match SFT hit@500 at K=601
+
+saved results/figures/curves_grpo_base_seed1.png

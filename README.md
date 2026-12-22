@@ -21,6 +21,8 @@ A generative recommender writes the next item as a short sequence of Semantic ID
 
 ## Results so far
 
+Every section names the files its numbers come from. `scripts/run_analysis.sh` regenerates all of them on a CPU in about a minute.
+
 SFT baseline on the full Office test set (4,866 sequences from 2,024 users), scored over the full catalogue:
 
 | Model | NDCG@10 | hit@10 | hit@100 | hit@500 | Entropy (nats) | Valid SID mass |
@@ -44,6 +46,8 @@ One epoch of GRPO from this baseline, change in percentage points on the test sp
 
 ![GRPO vs SFT over training](results/figures/curves_grpo_base.png)
 
+*Source: `results/analysis/curves_grpo_base.txt`, `results/analysis/curves_grpo_base_seed1.txt`; seed difference: `results/analysis/compare_runs.txt`; step times: `results/analysis/analyze_run_logs.txt`; SFT entropy and SID mass: `results/eval/eval.jsonl`.*
+
 ### Where the change comes from
 
 The small net change in hit@500 hides larger movements in opposite directions. Change at the end of training by popularity of the target item, on test (intervals clustered by user), for the two seeds. Validation is left out because part of it leaks into the RL reward (see [Reward labels](#reward-labels-in-the-upstream-rl-code)).
@@ -58,7 +62,9 @@ Consistent in both seeds: popular targets gain about 2 to 2.5 points of NDCG@10,
 
 ![Dynamics by popularity](results/figures/dynamics_grpo_base.png)
 
-### Why: the reward pushes popularity groups in different directions
+*Source: `results/analysis/compare_runs.txt`, `results/analysis/dynamics_grpo_base.txt`, `results/analysis/dynamics_grpo_base_seed1.txt`.*
+
+### What the reward does to each popularity group at the start
 
 The top 16 of the SFT model on 2,000 training sequences approximates a GRPO rollout at step 0. Only groups with a hit produce advantages:
 
@@ -71,27 +77,31 @@ The top 16 of the SFT model on 2,000 training sequences approximates a GRPO roll
 - **Exposure moves the same way.** On the test split, popular items go from 34% to 42% of the top 10, and mid-popularity items from 59% to 52%.
 - **Some penalties hit plausible items.** Another user bought 16% of the penalized items right after the same last item, against 2.4% for items drawn by popularity.
 
-This matched the pattern of gains and losses, so we tested it with a control run that halves the penalty on misses (P2-11). Mid-popularity hit@500 did not recover (change vs standard GRPO at the end: -0.64 ±0.74 points), and overall metrics were unchanged within the intervals. With one seed per arm and seed-to-seed differences of about 2.4 points, this rules out a large effect only.
+A control run halves the penalty on misses (P2-11). At the end, mid-popularity hit@500 differs from standard GRPO by -0.11 ±1.09 points, and the overall metrics are unchanged within the intervals. With one seed per arm and seed-to-seed differences of about 2.4 points, this rules out a large effect only.
 
 ![Exposure and net advantage by popularity](results/figures/exposure_grpo_base.png)
+
+*Source: `results/analysis/analyze_exposure.txt`; half-penalty run: `results/analysis/compare_runs.txt`.*
 
 ### Where probability mass goes
 
 Full item distributions of 1,000 test sequences (`eval/dump_logp.py`, `analysis/analyze_mass.py`), renormalized over valid SIDs:
 
-| Items (training purchases) | Share of the catalogue | SFT | GRPO | Change | GRPO, half penalty |
+| Items (training purchases) | Share of the catalogue | SFT | GRPO, seed 42 | Change | Change, half penalty |
 |---|---|---|---|---|---|
 | Popular (over 60) | 2% | 19.7% | 36.4% | +16.7 ±1.2 | +15.6 |
 | Mid (6 to 60) | 53% | 62.7% | 52.5% | -10.2 ±1.1 | -9.6 |
 | Rare (0 to 5) | 45% | 17.5% | 11.0% | -6.5 ±0.4 | -6.0 |
 
-- **73 popular items nearly double their share of probability**, whatever the user actually buys next. The probability of mid and rare targets falls by about 2.8 times; popular targets are unchanged.
-- **The shift is broad, not a few collapses.** Per sequence, about 1,200 items lose more than 10x probability and about 11 gain more than 10x. Mass in the model's own top 10 rises from 0.31 to 0.59.
-- **Halving the penalty leaves the shift almost unchanged** (one seed each; seed variation of this measure is not yet measured), so it is unlikely to be driven by the penalty strength. A likely source is the positive push on popular hits, which takes mass from all other items; this is an inference, not yet tested directly.
+- **73 popular items nearly double their share of probability**, whatever the user actually buys next, in both seeds (+16.7 ±1.2 and +20.2 ±1.4 points). The typical probability of mid targets falls 2.8 times (seed 42) and 7.1 times (seed 1), that of rare targets 3.4 and 9.8 times; that of popular targets is unchanged in seed 42 and falls 1.8 times in seed 1.
+- **The shift is broad, not a few collapses.** In seed 42, about 1,200 items per sequence lose more than 10x probability and about 11 gain more than 10x; mass in the model's own top 10 rises from 0.31 to 0.59.
+- **Halving the penalty changes the shift by less than changing the seed does** (+15.6 with half the penalty, against +16.7 and +20.2).
+
+*Source: `results/analysis/analyze_mass.txt`.*
 
 ### Is it reward hacking?
 
-On the next-item task, a training sample (2,000 sequences) and held-out data move alike: hit@16 +1.3 ±1.0 points on training data, +0.6 on test. So the model is not exploiting the training prompts. The larger rise in the training reward log (+6.3 points in groups with a hit) does not come from this task; it comes from the auxiliary prompts, which are about 30% of RL prompts and are not evaluated. Exact hit@16 on 500 training prompts per type (`eval/eval_tasks.py`, 278 and 222 for the two item-text templates):
+On the next-item task, a training sample (2,000 sequences) and held-out data move alike: hit@16 +1.3 ±1.0 points on training data, +0.6 on test. So the model is not exploiting the training prompts. The larger rise in the training reward log (+6.2 points in groups with a hit) does not come from this task; it comes from the auxiliary prompts, which are about 30% of RL prompts and are not evaluated. Exact hit@16 on 500 training prompts per type (`eval/eval_tasks.py`, 278 and 222 for the two item-text templates):
 
 | RL prompt type | Share of RL prompts | SFT | GRPO | Change |
 |---|---|---|---|---|
@@ -100,7 +110,9 @@ On the next-item task, a training sample (2,000 sequences) and held-out data mov
 | Item description to SID | | 6.8 | 44.1 | +37.4 |
 | Next item, title history | 18% | 8.8 | 22.4 | +13.6 |
 
-Weighted by their shares, these changes predict a rise of about 5.8 points in groups with a hit, close to the 6.3 in the training log. **The training reward curve mostly tracks the auxiliary tasks**, so it says little about the task that is evaluated. This is not reward hacking: the auxiliary gains are real on those prompts. Whether they hold on held-out sequences is not measured.
+Weighted by their shares, these changes predict a rise of 5.7 points in groups with a hit, close to the 6.2 in the training log. **The training reward curve mostly tracks the auxiliary tasks**, so it says little about the task that is evaluated. This is not reward hacking: the auxiliary gains are real on those prompts. Whether they hold on held-out sequences is not measured.
+
+*Source: `results/analysis/analyze_run_logs.txt`, `results/analysis/dynamics_grpo_base.txt`; hit rates by prompt type: `results/eval/tasks.jsonl`.*
 
 ### What the auxiliary prompts do: a control run
 
@@ -113,21 +125,25 @@ Same training with the next-item task only (P3-11, `MAIN_ONLY=1`), one pass over
 | Mid (6 to 60) | +0.22 ±0.33 | +0.11 ±0.63 | +0.11 ±1.23 |
 | Popular (over 60) | +0.08 ±0.99 | +0.36 ±1.63 | -1.42 ±1.22 |
 
-- **The auxiliary prompts do not help the head, and may protect recall of rare items.** Without them, the rare-item hit@500 gain over SFT, present in both standard seeds, disappears; the difference (-2.49 ±1.40) is about the size of the seed-to-seed variation, so this needs a second seed. The item-text prompts cover every catalogue item once, whatever its popularity, which may counter the pull toward popular items; this is an inference.
+- **The auxiliary prompts do not help the head, and may protect recall of rare items.** Without them, the rare-item hit@500 gain over SFT, present in both standard seeds, disappears; the difference (-2.49 ±1.40) is about the size of the seed-to-seed variation, so this needs a second seed.
 - **They do not explain the mid-popularity loss**, which appears with or without them (-2.71 ±1.27 points vs SFT on test without them).
-- **Without them the model drifts further, not less.** KL to SFT over the last 200 steps is 33.8 vs 21.4, and valid SID mass falls from 0.57 to 0.39 (0.62 with them). So the smaller number of steps does not explain the recall loss.
+- **Without them the model drifts further, not less.** KL to SFT over the last 200 steps is 33.9, against 21.8 and 27.2 for the two standard seeds; valid SID mass ends at 0.39, against 0.62 and 0.45 (SFT 0.57).
 - Steps take 2.1 s instead of 4.0 s, because the title prompts are long.
+
+*Source: `results/analysis/compare_runs.txt`, `results/analysis/analyze_run_logs.txt`.*
 
 ### Reward labels in the upstream RL code
 
 Two issues in how MiniOneRec `rl.py` maps a prompt to its target (code reading, sizes measured):
 
 - **One target per history.** The reward looks up the target through a dict keyed by the purchase history, so rows with the same history keep only the last target written. 16.1% of training rows (6,265) are rewarded against another user's next item, and their own next item is penalized when sampled. Most of these histories are a single item bought by many users (up to 126), so this is normal data, not duplication.
-- **Validation targets in the training reward.** The dict is also updated with the validation set, so 423 training histories take their target from validation (364 of them change). The 473 validation sequences with these histories gain +1.99 NDCG@10 vs +0.44 for the rest. Test is not affected.
+- **Validation targets in the training reward.** The dict is also updated with the validation set, so 423 training histories take their target from validation (364 of them change). For 473 validation sequences the label used in training is their own target; they gain +3.19 ±1.39 and +2.74 ±1.52 points of NDCG@10 (seeds 42 and 1), against +0.60 ±0.38 and +1.16 ±0.43 for the rest of validation. Test targets are not used.
 
-Neither explains the mid-popularity recall loss. The mislabeled targets have the same popularity mix as all training rows (rare/mid/popular 14/64/22 vs 15/63/22), and only 104 test sequences have a history whose target the reward rewarded or penalized, with no hit@500 change. Most of the mid-popularity loss is on test sequences whose history never appears in training (-2.42 ±1.38). Where the history does appear but with other next items, mid-popularity targets lose more (-9.0 ±5.1, 188 sequences), consistent with the model locking onto the trained answers.
+Neither explains the mid-popularity recall loss. The mislabeled targets have the same popularity mix as all training rows (rare/mid/popular 14/64/22 vs 15/63/22), and only 104 test sequences have a training history for which their own target was ever the label (hit@500 change 0.0 in seed 42; in seed 1, two of them drop out). On test sequences whose history never appears in training, mid-popularity targets still lose -2.4 ±1.4 and -5.8 ±1.7 points. Where the history does appear but with other next items, they lose -9.0 ±5.1 and -8.5 ±5.6 (188 sequences).
 
 All runs so far share both issues, so comparisons between runs are fair. Results are reported on test.
+
+*Source: `results/analysis/analyze_reward_labels.txt`.*
 
 ### Rebalancing the learning signal does not restore recall (P3-10)
 
@@ -137,28 +153,33 @@ Popular targets get 41% of the next-item groups that carry a learning signal. To
 |---|---|---|---|---|
 | Standard GRPO, seed 42 | +0.17 | -2.89 | +2.47 | 18.7 |
 | Standard GRPO, seed 1 | +0.56 | -5.48 | +1.65 | 24.5 |
-| Popularity-weighted | +0.01 | -5.08 | **-2.01** | 11.2 |
+| Popularity-weighted, seed 42 | +0.01 | -5.08 | **-2.01** | 12.2 |
 
-- **The cost is clear:** popular-target NDCG@10 is 3.7 ±1.4 and 4.5 ±1.5 points below the two standard seeds, and the overall NDCG gain is gone.
-- **The benefit does not appear:** mid-popularity hit@500 stays within the range of the standard seeds (+0.4 ±1.5 vs seed 1), although the model drifts half as far from SFT.
+- **The cost is clear:** popular-target NDCG@10 is 4.5 ±1.5 and 3.7 ±1.4 points below standard seeds 42 and 1, and the overall NDCG gain is gone.
+- **The benefit does not appear:** mid-popularity hit@500 is 2.2 ±1.4 points lower than in standard seed 42 and level with seed 1 (+0.4 ±1.5), although KL to SFT is lower than in both.
 
-Lowering the weight of popular targets removes the head gain but does not bring mid-popularity recall back, so another cause is needed; the next section narrows it down. One seed, stopped early: this rules out a large benefit only.
+Lowering the weight of popular targets removes the head gain but does not bring mid-popularity recall back, so this allocation is not shown to be the cause. One seed, stopped early: this rules out a large benefit only.
 
-### Where the tail reorders (P2-15)
+*Source: `results/analysis/compare_runs.txt`, `results/analysis/analyze_run_logs.txt`.*
 
-Hit@500 depends on ranks, so mass moving to the head does not lower it by itself: the order of the tail has to change. `analysis/analyze_tail.py` looks at who fills the top 500 on test, per query:
+### What causes the recall loss: a planned experiment (P2-15, P2-16)
 
-| Slots in the top 500 | Rare | Mid | Popular |
-|---|---|---|---|
-| SFT | 99.9 | 364.5 | 35.6 |
-| GRPO, seed 42 | 113.9 | 348.8 | 37.3 |
-| GRPO, seed 1 | 127.0 | 339.9 | 33.2 |
+NDCG@10 depends on the first 10 ranks and hit@500 on who crosses rank 500, so one can rise while the other falls. **Why recall falls is not established here yet.** Better Rankers attributes it to the penalty: for each training prompt GRPO samples 16 items, and when the target is among them, the other 15 get a negative advantage.
 
-- **Popular items do not displace mid-popularity items at 500.** They are only 3% of the items that enter. The slots go to rare items, and mid-popularity items also swap among themselves (seed 42: 210 mid targets drop out, 133 come in; seed 1: 310 and 148). In the top 10 popular items do take slots from mid ones, but NDCG@10 of mid targets does not fall.
-- **The reordering is mostly at the first SID level.** Taking only the first-level probabilities from GRPO and the rest from SFT reproduces 83% and 87% of the slots that mid items lose (first 1,000 test rows, two seeds); the first two levels together give 93% and 95%.
-- **GRPO concentrates on few first-level codes.** The effective number of first codes per query (exponential of the entropy, median) falls from 32 to 10 and 7. Items share first codes, so whole groups of items move together, whatever their own relevance.
+The deciding experiment sets these penalties to 0 (`MISS=0`) and changes nothing else. The design and the rule below were fixed before any of the runs existed (`analysis/analyze_no_penalty.py`):
 
-This locates the loss; it does not prove a cause. Why the codes that move up hold more rare items, and whether keeping the first level closer to SFT restores recall, are open.
+- **Runs:** without penalties, seeds 42 and 1, stopped at step 346 and compared with the standard runs at the same step.
+- **Outcome D:** hit@500 without penalties minus standard, on all 4,866 test sequences, averaged over the two seeds. Standard GRPO loses 1.83 ±0.76 points at this step.
+- **Check:** mean KL to SFT over the last 100 steps must be at least half that of the standard runs. A model that has not learned cannot lose recall.
+
+| 95% interval of D | D | Reading |
+|---|---|---|
+| above 0 | at least 0.9 (half the loss) | Penalties are the main cause at this step |
+| above 0 | below 0.9 | Penalties are part of the cause |
+| reaches 0, upper end below 0.9 | | Penalties are not the main cause |
+| reaches 0, upper end 0.9 or more | | Undecided; the runs are continued |
+
+*Source of the reference loss: `results/analysis/compare_runs.txt`.*
 
 ### Keeping both: candidate merging (P3-02)
 
@@ -172,13 +193,44 @@ Without further training, the GRPO model can fill the first k slots and the SFT 
 
 The merged list keeps all of GRPO's NDCG@10 gain and is at least as good as SFT on recall, in both seeds and for every k from 10 to 50. The head is GRPO's by construction; what the merge adds is that the two models' lists complement each other below the head (hit@100 above both). k was not tuned on validation, so no single k is claimed. The cost is a second model online, to be measured with the serving benchmark.
 
+*Source: `results/analysis/candidate_merge.txt`.*
+
+### One model instead of two: weight interpolation (P3-03, in progress)
+
+Averaging the weights of the SFT and GRPO models keeps serving at the cost of one model (`train/interpolate.py`). First point, 25% GRPO, seed 42, on test:
+
+| | NDCG@10 | hit@100 | hit@500 |
+|---|---|---|---|
+| vs SFT | +0.20 ±0.14 | +0.27 ±0.40 | +0.14 ±0.44 |
+| vs GRPO | -0.27 ±0.28 | +0.49 ±0.66 | +0.99 ±0.82 |
+
+It keeps part of the NDCG@10 gain at SFT-level recall. More ratios and the second seed are needed before a ratio can be chosen on validation.
+
+*Source: `results/analysis/compare_runs.txt`.*
+
+### Holding the tail during training: out-of-rollout anchor (P3-06, implemented)
+
+The anchor of Better Rankers adds one loss term on items GRPO did not sample. For each prompt, 16 unsampled items are drawn at every step, and their scores are compared with the SFT model after a softmax over those 16 only:
+
+```
+loss = GRPO loss + 0.1 * KL( softmax(SFT scores) || softmax(policy scores) )
+```
+
+Adding a constant to all 16 scores costs nothing, so probability can still move to the head; the order and gaps among unsampled items are held. The existing KL term covers only sampled tokens. `train/anchor.py` is written from the paper, which released no code; anchors are scored in the same forward pass as the rollouts, with rollout log-probabilities unchanged within 5e-7.
+
+The paper draws anchors that share the first SID code with a rollout candidate. `SCOPE=mixed` instead draws half of the anchors from the whole catalogue (P3-13, not run).
+
+*Not trained yet. Code checks: `results/analysis/tests.txt`.*
+
 ### Training signal and calibration
 
 From `analysis/analyze_training.py`:
 
-- **Every update is clipped.** The gradient norm has a median of 2.3 to 2.7, against a limit of 0.3, in all 1,728 steps of both seeds. The step size is set by the clip, so a weaker or stronger penalty mostly changes the direction of an update, not its size. This may be one reason the half-penalty run changed so little.
+- **Every update is clipped.** The gradient norm has a median of 2.3 to 2.7, against a limit of 0.3, in all 1,728 steps of both seeds. So the clip sets the size of the gradient, and a weaker or stronger penalty can only change its direction.
 - **The learning signal goes mostly to popular targets.** Groups with a hit are 77% of prompts whose target is popular, 27% for mid and 12% for rare. Popular targets are 23% of training prompts but 48% of the groups that produce a signal.
-- **GRPO makes the model overconfident.** Mean top-1 probability rises from 0.16 to 0.38 while top-1 accuracy stays at about 0.14; expected calibration error rises from 0.03 to 0.24. For the most confident 10% of test sequences the model gives 0.99 and is right 60% of the time. Scores that feed a downstream ranker or a blend of retrieval channels would need recalibration.
+- **GRPO makes the model overconfident.** Mean top-1 probability rises from 0.16 to 0.38 (seed 42) and 0.44 (seed 1) while top-1 accuracy stays at about 0.14; expected calibration error rises from 0.03 to 0.24 and 0.29. For the most confident 10% of test sequences the models give 0.99 or more and are right 60% and 57% of the time. Scores that feed a downstream ranker or a blend of retrieval channels would need recalibration.
+
+*Source: `results/analysis/analyze_training_grpo_base.txt`, `results/analysis/analyze_training_grpo_base_seed1.txt`.*
 
 ## Task
 
@@ -249,7 +301,8 @@ Mechanism:
 - [x] **P2-10** Locate the KL growth and where probability mass moves
 - [ ] **P2-11** Control runs, one factor at a time: penalty on misses x0.5 (done, no large effect), KL coefficient, group size, rank-aware term of the reward
 - [x] **P2-14** Second seed of standard GRPO: which findings hold across seeds
-- [x] **P2-15** Locate the recall loss: the top 500 reorders mostly at the first SID level
+- [ ] **P2-15** Establish the cause of the recall loss; decided by P2-16
+- [ ] **P2-16** Experiment without penalties (`MISS=0`), two seeds, compared at step 346 under a rule fixed in advance
 - [x] **P2-13** Audit the reward labels: one target per history, and validation targets in the training reward; neither explains the recall loss
 - [ ] **P2-12** (optional) Control run with Qwen2.5-Instruct generation defaults in the rollouts (temperature 0.7, repetition penalty 1.1)
 
@@ -263,15 +316,16 @@ Established practices, applied first:
 
 - [ ] **P3-01** Guardrail checkpoint selection: best hit@10 subject to a limit on hit@500 loss (early checkpoints are unlikely to help: recall falls first and recovers later)
 - [x] **P3-02** Candidate merging: GRPO for the first 10 to 50 slots, then SFT; keeps GRPO's NDCG@10 gain with SFT-level recall in both seeds
-- [ ] **P3-03** Weight interpolation between the SFT and GRPO models
+- [ ] **P3-03** Weight interpolation between the SFT and GRPO models: 25% GRPO keeps SFT recall with part of the NDCG@10 gain (one seed); other ratios and seed 1 open
 - [ ] **P3-04** Stronger KL regularization toward the SFT model
 - [ ] **P3-05** Ground-truth injection into each rollout group
 - [x] **P3-10** Popularity-debiased advantages (inverse propensity weighting, `POP=0.5`): loses the head gain without restoring mid-popularity recall
-- [x] **P3-11** GRPO on the next-item task only, without the auxiliary title prompts: same head metrics, lower recall of rare items
+- [x] **P3-11** GRPO on the next-item task only, without the auxiliary title prompts: same head metrics, lower recall of rare items (one seed)
 
 Project-specific methods to explore:
 
-- [ ] **P3-06** Reproduce out-of-rollout anchoring from Better Rankers as the reference method
+- [ ] **P3-06** Out-of-rollout anchor from Better Rankers, reimplemented as the reference method (`ANCHOR=0.1`): code done and tested; next, 346 steps to check recall, then the full epoch to check NDCG@10
+- [ ] **P3-13** Anchor variant that also covers first SID codes the rollout never visits (`SCOPE=mixed`)
 - [ ] **P3-07** Lighter penalty on misses: a constant weight first, then weights from popularity or from what similar users buy next
 - [ ] **P3-08** Ablate P3-07 against full penalty, no penalty, and random down-weighting at the same rate
 - [ ] **P3-09** Compare all methods on a hit@10 vs hit@500 trade-off plot
@@ -283,14 +337,14 @@ Project-specific methods to explore:
 
 The GRPO trainer is MiniOneRec's subclass of the TRL `GRPOTrainer` on one GPU; rollouts are sampled constrained beam search with `transformers` `generate` inside the training process. DeepSpeed ZeRO or FSDP would not help: they shard a model across GPUs, and the 0.5B model already fits on one.
 
-Verified speed-ups, each checked against the upstream computation:
+Verified speed-ups, each checked against the upstream computation (tests: `tests/`, output: `results/analysis/tests.txt`; times: `results/analysis/analyze_run_logs.txt`):
 
 - [x] **P4-01** Faster GRPO steps within TRL: score each group's shared prompt once with a block-diagonal 4D mask (log-probabilities equal to upstream within 5e-7), compute logits only where needed, re-enable flash and memory-efficient attention; 12.7 to 4.2 s per step on the same A5000 (-67%), with the update part from 9.5 to 1.3 s
 - [x] **P4-02** Faster SFT: logits only at labeled positions (loss equal to upstream up to float error)
 - [x] **P4-03** Exact evaluation in one forward pass: all SIDs scored through a prefix tree and a 4D mask (equal to scoring each SID separately within 2e-6), so every checkpoint is evaluated during training without beam search
 - [x] **P4-04** Fault tolerance on preemptible GPU sessions: SFT and GRPO resume from the last persisted checkpoint; a resumed run is byte-identical to an uninterrupted one (P2-01)
 - [x] **P4-05** Profile the step: rollout generation takes 69% to 72% of step time (median 2.7 s rollout vs 1.2 s update on the A5000)
-  - Within the rollout, MiniOneRec's constrained logits processor takes only 7% (0.13 of 1.8 s for 32 prompts x 16 sampled beams on an RTX PRO 6000 MIG slice, `train/profile_rollout.py`), so optimizing it is ruled out. The rest is the model's own generation, likely dominated by each group's 16 separate copies of the prompt; sharing it is what an inference engine offers (P4-06)
+  - Open: save a breakdown of the rollout itself (`train/profile_rollout.py`: constrained logits processor vs model), which decides whether an inference engine is worth it (P4-06)
 - [ ] **P4-06** Rollouts on an inference engine (SGLang, colocated on the same GPU): sync weights after each update, match the current sampled constrained beam search, and check that training curves are unchanged; measure step time and peak memory
 
 **Exit:** a faster step with the same training curves, or a measured reason why the engine does not pay off at this scale.
@@ -325,14 +379,16 @@ scripts/        entry points: setup, environment, S0 to S4
 train/          SFT and GRPO wrappers, checkpoint tools, rollout benchmarks
 eval/           exact evaluation and dumps (GPU)
 analysis/       figures and tables from saved results (CPU)
+tests/          CPU tests on tiny random models
 serve/          SGLang serving and baselines, see serve/README.md
-results/        runs/  eval/  dumps/  figures/  serve/  env/
+results/        runs/  eval/  dumps/  figures/  serve/  env/  analysis/
 ```
 
 | Path | Purpose |
 |---|---|
 | `train/run_sft.py` | SFT wrapper: resumable, computes logits only where there are labels |
 | `train/run_grpo.py` | GRPO wrapper: resumable, shared prompts, per-step logging, evaluates every checkpoint |
+| `train/anchor.py` | Out-of-rollout anchor: which items are drawn, and the loss |
 | `train/ckpt_state.py` | Saves and restores training state outside pod-local disk |
 | `train/shrink_ckpt.py` | Stores a checkpoint in bfloat16 |
 | `train/interpolate.py` | Interpolates the weights of two checkpoints |
@@ -341,22 +397,26 @@ results/        runs/  eval/  dumps/  figures/  serve/  env/
 | `eval/dump_logp.py`, `analysis/analyze_mass.py` | Full item distributions, and where probability mass moves |
 | `eval/eval_tasks.py` | Hit rates per RL prompt type |
 | `eval/dump_topk.py` | Saves the top-K recommended items of a checkpoint |
+| `analysis/compare_runs.py` | Paired difference between any two checkpoints, overall and by popularity |
+| `analysis/analyze_run_logs.py` | Drift, step times and reward signal from the training logs |
+| `analysis/analyze_reward_labels.py` | Size and effect of the reward label issues |
 | `analysis/plot_curves.py` | Curves and paired comparisons from per-user ranks |
 | `analysis/analyze_dynamics.py` | Gains and losses by item popularity; reward signal vs held-out accuracy |
 | `analysis/analyze_exposure.py` | Exposure by popularity, and an audit of what the reward penalizes |
 | `analysis/analyze_training.py` | Gradient clipping, who gets a learning signal, calibration |
-| `analysis/analyze_tail.py` | Who fills the top 500, and which SID level reorders it |
+| `analysis/analyze_no_penalty.py` | Decision rule and results of the experiment without penalties (P2-16) |
 | `analysis/summarize_grpo.py` | Log summary and full-epoch time estimate |
 | `analysis/candidate_merge.py` | Merges GRPO and SFT candidate lists |
 | `rlgr_paths.py` | All input and output locations; every script imports it |
-| `scripts/` | Environment setup, smoke tests (`s0` to `s2`), full SFT (`s3`) and full GRPO (`s4`) |
+| `tests/` | Scoring, anchor and resume, each against a reference (`python -m pytest tests`, about 5 minutes) |
+| `scripts/` | Environment setup, smoke tests (`s0` to `s2`), full SFT (`s3`), full GRPO (`s4`), all CPU analyses (`run_analysis.sh`) |
 
 ## Current status and limitations
 
 - P0-03 is a pipeline check on 50 test sequences, not a benchmark: official beam search and exact scoring both gave hit@10 = 0.16, with no invalid SIDs.
 - Better Rankers uses Qwen2.5-1.5B-Instruct, so its numbers are a reference point, not a like-for-like comparison.
 - GRPO hyperparameters follow the published configuration (one epoch, learning rate 1e-5, 32 prompts per step, 16 candidates, KL coefficient 1e-3, gradient clipping at 0.3) and were not tuned for the 0.5B model. Held-out metrics plateau by mid-training while KL keeps rising, so training length is not the limit. The clip is active at every step, so it, rather than the learning rate, sets the update size. Methods are compared with baselines under the same configuration.
-- The end-of-training hit@500 change is within the interval, and is much smaller than the -5.14 points published for Qwen2.5-1.5B-Instruct. The cause is open: model size, base vs Instruct weights, and rollout sampling settings all differ or may differ. P2-12 would test the last one.
+- The end-of-training hit@500 change is -0.84 ±0.88 (seed 42) and -3.23 ±1.00 (seed 1), smaller than the loss of about 5.1 points published for Qwen2.5-1.5B-Instruct. The reason for the difference is open: model size, base vs Instruct weights, and rollout sampling settings all differ or may differ. P2-12 would test the last one.
 - 15 pairs of items share a SID in the released data. They are kept as is and counted as one SID.
 - The evaluation prompt follows the official script, whose wording differs from the SFT training prompt.
 

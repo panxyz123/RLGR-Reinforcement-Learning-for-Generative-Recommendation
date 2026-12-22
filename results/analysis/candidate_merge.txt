@@ -1,0 +1,11 @@
+test, change vs SFT in points (95% interval); merged = GRPO for the first k slots, then SFT
+  grpo_base                    NDCG@10 +0.47 ±0.32  hit@10 +0.43 ±0.54  hit@100 -0.23 ±0.77  hit@500 -0.84 ±0.88
+  grpo_base + SFT, k=10        NDCG@10 +0.47 ±0.32  hit@10 +0.43 ±0.54  hit@100 +0.21 ±0.13  hit@500 +0.00 ±0.00
+  grpo_base + SFT, k=20        NDCG@10 +0.47 ±0.32  hit@10 +0.43 ±0.54  hit@100 +0.35 ±0.18  hit@500 +0.06 ±0.07
+  grpo_base + SFT, k=50        NDCG@10 +0.47 ±0.32  hit@10 +0.43 ±0.54  hit@100 +0.68 ±0.40  hit@500 +0.10 ±0.13
+  grpo_base + SFT, k=100       NDCG@10 +0.47 ±0.32  hit@10 +0.43 ±0.54  hit@100 -0.23 ±0.77  hit@500 +0.16 ±0.18
+  grpo_base_seed1              NDCG@10 +0.84 ±0.38  hit@10 +0.72 ±0.62  hit@100 -1.81 ±0.87  hit@500 -3.23 ±1.00
+  grpo_base_seed1 + SFT, k=10  NDCG@10 +0.84 ±0.38  hit@10 +0.72 ±0.62  hit@100 +0.37 ±0.17  hit@500 +0.00 ±0.00
+  grpo_base_seed1 + SFT, k=20  NDCG@10 +0.84 ±0.38  hit@10 +0.72 ±0.62  hit@100 +0.51 ±0.23  hit@500 +0.02 ±0.04
+  grpo_base_seed1 + SFT, k=50  NDCG@10 +0.84 ±0.38  hit@10 +0.72 ±0.62  hit@100 +0.58 ±0.48  hit@500 +0.04 ±0.11
+  grpo_base_seed1 + SFT, k=100 NDCG@10 +0.84 ±0.38  hit@10 +0.72 ±0.62  hit@100 -1.81 ±0.87  hit@500 +0.04 ±0.21

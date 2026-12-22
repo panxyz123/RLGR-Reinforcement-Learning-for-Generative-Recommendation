@@ -19,6 +19,10 @@ Run from the MiniOneRec directory. Apart from the flags below, all arguments are
   --pop_alpha  popularity-debiased advantages: each next-item group is weighted by (c + 1)^-alpha, where c counts the
                target as a next item in the training file, normalized to mean 1 over the next-item prompts. The weight
                is applied after group normalization (a scaled hit reward would cancel there). Auxiliary prompts keep 1.
+  --anchor     weight of the out-of-rollout anchor (train/anchor.py), 0.1 in the paper; 0 switches it off
+  --anchor_scope  near (as in the paper) or mixed (half of the anchors from the whole catalogue)
+  --stop_at    save, evaluate and stop after this step without changing the learning-rate schedule, unlike --max_steps;
+               rerunning without it continues the same run
   --share_prompt False falls back to the upstream log-probability code
 Single GPU only.
 """
@@ -40,6 +44,7 @@ from trl.trainer.utils import selective_log_softmax
 
 import rl
 from rlgr_paths import EVAL, ROOT
+from train.anchor import Anchors, anchor_kl
 from train.ckpt_state import Persist, restore, step_of
 
 # https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct/blob/main/generation_config.json
@@ -61,6 +66,7 @@ FIELDS = {  # output field -> name in the Trainer logs
     "lr": "learning_rate",
     "diversity": "categorical_diversity",
     "pop_weight_mean": "pop_weight_mean",
+    "anchor_kl": "anchor_kl",
     **{f"{k}_{g}": f"{k}_{g}" for k in ("groups", "signal", "signal_w") for g in ("rare", "mid", "popular")},
 }
 
@@ -119,6 +125,17 @@ class Evaluate(TrainerCallback):
         self.run(os.path.join(args.output_dir, f"checkpoint-{state.global_step}"))
 
 
+class StopAt(TrainerCallback):
+    """Save and stop after a given step. The schedule still covers the full run, so the run can be continued."""
+
+    def __init__(self, step):
+        self.step = step
+
+    def on_step_end(self, args, state, control, **kw):
+        if state.global_step >= self.step:
+            control.should_save = control.should_training_stop = True
+
+
 def shared_prompt_logps(model, input_ids, attention_mask, logits_to_keep, G):
     """Same values and gradients as the upstream function, with each group's prompt processed once instead of G times.
 
@@ -155,7 +172,7 @@ def shared_prompt_logps(model, input_ids, attention_mask, logits_to_keep, G):
 
 
 def make_trainer(upstream, log_path, resume=None, callbacks=(), share_prompt=True, rollout_defaults=None, miss_weight=1.0,
-                 target_weight=None, main_prompts=(), target_count=None):
+                 target_weight=None, main_prompts=(), target_count=None, anchor=None):
     class LoggedTrainer(upstream):
         def __init__(self, *a, **kw):
             self.clock = StepClock(log_path)
@@ -186,6 +203,7 @@ def make_trainer(upstream, log_path, resume=None, callbacks=(), share_prompt=Tru
                 return out
 
             self.model.generate = timed
+            self.anchors = Anchors(self.processing_class, **anchor) if anchor else None
 
         def train(self, *a, **kw):
             return super().train(resume_from_checkpoint=resume)
@@ -193,7 +211,30 @@ def make_trainer(upstream, log_path, resume=None, callbacks=(), share_prompt=Tru
         def _get_per_token_logps(self, model, input_ids, attention_mask, logits_to_keep):
             if not share_prompt:
                 return super()._get_per_token_logps(model, input_ids, attention_mask, logits_to_keep)
-            return shared_prompt_logps(model, input_ids, attention_mask, logits_to_keep, self.num_generations)
+            G, A = self.num_generations, self.anchors
+            if A is None:
+                return shared_prompt_logps(model, input_ids, attention_mask, logits_to_keep, G)
+            # Upstream scores each batch twice: the SFT model in inference mode, then the policy. The first call draws the
+            # anchors, both score them in the same forward pass as the rollouts, and compute_loss compares the two.
+            is_ref = torch.is_inference_mode_enabled()
+            if is_ref:
+                self.anchor_rows = A.draw(input_ids[:, -logits_to_keep:], G, self.state.global_step)
+            ids, mask = A.append(input_ids, attention_mask, logits_to_keep, G, self.anchor_rows, self.processing_class.pad_token_id)
+            logps, scores = A.split(shared_prompt_logps(model, ids, mask, logits_to_keep, G + A.size), G)
+            if is_ref:
+                self.anchor_ref = scores
+            else:
+                self.anchor_policy = scores
+            return logps
+
+        def compute_loss(self, model, inputs, *a, **kw):
+            loss = super().compute_loss(model, inputs, *a, **kw)
+            if self.anchors is None:
+                return loss
+            kl = anchor_kl(self.anchor_ref.clone(), self.anchor_policy)
+            self.anchor_ref = self.anchor_policy = None  # each pair is used once; also frees the graph
+            self._metrics["anchor_kl"].append(kl.item())
+            return loss + self.anchors.weight * kl
 
         def _prepare_inputs(self, inputs):
             out = super()._prepare_inputs(inputs)
@@ -302,10 +343,12 @@ class DeviceOnly:
 
 def main(
     log_jsonl, output_dir, max_steps=-1, save_steps=0.1, optim=None, state_dir=None, run_name=None, eval_splits="",
-    eval_limit=0, share_prompt=True, rollout_defaults=None, miss_weight=1.0, main_task_only=False, pop_alpha=0.0, **kw
+    eval_limit=0, share_prompt=True, rollout_defaults=None, miss_weight=1.0, main_task_only=False, pop_alpha=0.0,
+    anchor=0.0, anchor_scope="near", stop_at=0, **kw
 ):
     assert kw.get("reward_type", "rule") in {"rule", "ranking", "ranking_only"}
-    assert 0 <= miss_weight <= 1 and pop_alpha >= 0
+    assert 0 <= miss_weight <= 1 and pop_alpha >= 0 and anchor >= 0
+    assert share_prompt or not anchor, "the anchor needs the shared-prompt code"
     assert kw.get("sync_ref_model", False) is False, "the reference model must stay fixed at SFT, or kl_to_sft is meaningless"
     log_jsonl, output_dir = os.path.abspath(log_jsonl), os.path.abspath(output_dir)
     os.makedirs(os.path.dirname(log_jsonl), exist_ok=True)
@@ -318,6 +361,9 @@ def main(
         resume = restore(output_dir, state_dir)
         callbacks.append(Persist(state_dir))  # before Evaluate: the checkpoint is safe before the slow part
     print(f"[persist] resume from: {resume}", flush=True)
+    if stop_at:
+        assert not resume or step_of(resume) < stop_at, f"already at step {step_of(resume)}"
+        callbacks.append(StopAt(stop_at))
     if eval_splits:
         splits = eval_splits if isinstance(eval_splits, (list, tuple)) else str(eval_splits).split(",")
         evaluate = Evaluate(run_name, list(splits), eval_limit)
@@ -358,7 +404,8 @@ def main(
         rl.SidDataset = recording(rl.SidDataset, main_prompts)  # the next-item task (the eval copy adds unused prompts)
         print(f"[pop_alpha] {pop_alpha}: weights {min(target_weight.values()):.2f} to {max(target_weight.values()):.2f}", flush=True)
     rl.ReReTrainer = make_trainer(rl.ReReTrainer, log_jsonl, resume, callbacks, share_prompt, rollout_defaults, miss_weight,
-                                  target_weight, main_prompts, count)
+                                  target_weight, main_prompts, count,
+                                  dict(info_file=kw["info_file"], weight=anchor, scope=anchor_scope, seed=kw.get("seed", 42)) if anchor else None)
     rl.AutoModelForCausalLM = DeviceOnly
     if main_task_only:
         rl.RLTitle2SidDataset = rl.RLSeqTitle2SidDataset = NoPrompts

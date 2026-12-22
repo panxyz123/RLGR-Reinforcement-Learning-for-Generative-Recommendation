@@ -1,0 +1,18 @@
+catalogue      Rare (0 to 5)  44.9%  Mid (6 to 60)  53.0%  Popular (over 60)   2.1%
+test targets   Rare (0 to 5)  26.4%  Mid (6 to 60)  56.2%  Popular (over 60)  17.3%
+top  10 sft_full   Rare (0 to 5)   7.3%  Mid (6 to 60)  58.5%  Popular (over 60)  34.2%  coverage 2146/3444  Gini 0.854
+top  10 grpo_base  Rare (0 to 5)   6.3%  Mid (6 to 60)  51.8%  Popular (over 60)  41.9%  coverage 2109/3444  Gini 0.868
+top  16 sft_full   Rare (0 to 5)   7.8%  Mid (6 to 60)  60.4%  Popular (over 60)  31.8%  coverage 2445/3444  Gini 0.841
+top  16 grpo_base  Rare (0 to 5)   7.6%  Mid (6 to 60)  54.7%  Popular (over 60)  37.8%  coverage 2479/3444  Gini 0.840
+top 100 sft_full   Rare (0 to 5)  11.6%  Mid (6 to 60)  70.4%  Popular (over 60)  18.0%  coverage 3209/3444  Gini 0.765
+top 100 grpo_base  Rare (0 to 5)  14.0%  Mid (6 to 60)  66.7%  Popular (over 60)  19.3%  coverage 3310/3444  Gini 0.707
+top 500 sft_full   Rare (0 to 5)  20.0%  Mid (6 to 60)  72.9%  Popular (over 60)   7.1%  coverage 3385/3444  Gini 0.625
+top 500 grpo_base  Rare (0 to 5)  22.8%  Mid (6 to 60)  69.8%  Popular (over 60)   7.5%  coverage 3430/3444  Gini 0.551
+
+penalty audit: 2000 training sequences, 36.5% of groups have a hit
+Rare (0 to 5): 9% of slots, hit rate per slot 3.3%, 9% of penalties, 5% of rewards, net advantage -108 (-0.108 per slot)
+Mid (6 to 60): 61% of slots, hit rate per slot 4.8%, 62% of penalties, 47% of rewards, net advantage -377 (-0.053 per slot)
+Popular (over 60): 30% of slots, hit rate per slot 10.0%, 29% of penalties, 48% of rewards, net advantage +485 (+0.138 per slot)
+penalized items that another user bought right after the same last item: 16.1% (items drawn by popularity: 2.4%)
+
+saved results/figures/exposure_grpo_base.png
