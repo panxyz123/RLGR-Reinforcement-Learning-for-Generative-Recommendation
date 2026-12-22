@@ -3,7 +3,7 @@
 A no-training way to keep GRPO's head ranking and SFT's recall, like merging two retrieval channels. Uses the top-500
 lists from dump_topk.py on test. The cost is running both models online.
 
-Usage: python candidate_merge.py [--runs grpo_base grpo_base_seed1] [--heads 10 20 50 100] [--repo <MiniOneRec>]
+Usage: python analysis/candidate_merge.py [--runs grpo_base grpo_base_seed1] [--heads 10 20 50 100] [--repo <MiniOneRec>]
 With --repo, intervals are clustered by user and results are also split by target popularity; without it, intervals
 treat sequences as independent (slightly narrower).
 """
@@ -11,18 +11,20 @@ import argparse
 import csv
 import json
 import os
+import sys
 from collections import Counter
 
 import numpy as np
 
-ROOT = os.path.dirname(os.path.abspath(__file__))
-RESULTS = os.path.join(ROOT, "results")
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from rlgr_paths import DUMPS, EVAL, output  # noqa: E402
+
 NAME = "Office_Products_5_2016-10-2018-11"
 GROUPS = [("rare", 0, 5), ("mid", 6, 60), ("popular", 61, 10**9)]
 
 
 def load(tag):
-    z = np.load(os.path.join(RESULTS, f"topk_{tag}_test_4866.npz"))
+    z = np.load(os.path.join(DUMPS, f"topk_{tag}_test_4866.npz"))
     order = np.argsort(z["row"])
     return z["items"][order], z["target"][order], z["sids"]
 
@@ -102,7 +104,7 @@ def main():
             rows.append(row)
             print(f"  {name:28} " + "  ".join(f"{m} {row[m]:+.2f} ±{row[m + '_ci']:.2f}" for m in METRICS)
                   + ("  | hit@500 rare/mid/popular " + " ".join(f"{row[f'hit@500_{g}']:+.2f}" for g, *_ in GROUPS) if group else ""))
-    with open(os.path.join(RESULTS, "candidate_merge.json"), "w") as f:
+    with open(output(EVAL, "candidate_merge.json"), "w") as f:
         json.dump(rows, f, indent=1)
 
 

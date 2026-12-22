@@ -1,10 +1,10 @@
 """What does GRPO promote, and what does it penalize? CPU only, uses the dumps written by dump_topk.py.
 
-Usage: python analyze_exposure.py [--run grpo_base]
+Usage: python analysis/analyze_exposure.py [--run grpo_base]
 1. Exposure: share of the top-K slots by item popularity, catalogue coverage and Gini, SFT vs the run (test split).
 2. Penalty audit: the top 16 of the SFT model on a sample of training sequences stands in for a GRPO rollout at step 0.
    Rewards and advantages follow the "ranking" reward in MiniOneRec rl.py. Real rollouts sample their beams, so this is
-   an approximation. Writes results/exposure_<run>.png.
+   an approximation. Writes results/figures/exposure_<run>.png.
 """
 import argparse
 import ast
@@ -12,6 +12,7 @@ import collections
 import csv
 import glob
 import os
+import sys
 
 import matplotlib
 
@@ -19,14 +20,16 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 
-from analyze_dynamics import BINS, ROOT
-from plot_curves import AXIS, BLUE, INK, MUTED, RESULTS, style
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from analysis.analyze_dynamics import BINS  # noqa: E402
+from analysis.plot_curves import AXIS, BLUE, INK, MUTED, style  # noqa: E402
+from rlgr_paths import DUMPS, FIGURES, REPO, output  # noqa: E402
 
 NAMES = [b[0] for b in BINS]
 
 
 def dump(tag, split):
-    files = glob.glob(os.path.join(RESULTS, f"topk_{tag}_{split}_*.npz"))
+    files = glob.glob(os.path.join(DUMPS, f"topk_{tag}_{split}_*.npz"))
     assert files, f"run dump_topk.py for {tag} on {split} first"
     return dict(np.load(max(files, key=lambda p: int(p.rsplit("_", 1)[1][:-4]))))
 
@@ -50,7 +53,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--run", default="grpo_base")
     ap.add_argument("--base", default="sft_full")
-    ap.add_argument("--repo", default=os.path.join(ROOT, "third_party", "MiniOneRec"))
+    ap.add_argument("--repo", default=REPO)
     a = ap.parse_args()
     lists = {a.base: dump(a.base, "test"), a.run: dump(a.run, "test")}
     sids = lists[a.base]["sids"]
@@ -117,7 +120,7 @@ def main():
         ax.set_xticks(x, NAMES)
         ax.set_xlabel("Item popularity (training purchases)", fontsize=9, color=MUTED)
     fig.tight_layout(w_pad=2.5)
-    path = os.path.join(RESULTS, f"exposure_{a.run}.png")
+    path = output(FIGURES, f"exposure_{a.run}.png")
     fig.savefig(path)
     print(f"\nsaved {path}")
 

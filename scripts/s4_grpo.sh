@@ -48,17 +48,17 @@ if [ -n "${MISS:-}" ]; then
 fi
 OUT="$ROOT/out/$NAME"
 cd "$REPO"
-python "$ROOT/run_grpo.py" --model_path "$CKPT" --sample "${SAMPLE:--1}" \
+python "$ROOT/train/run_grpo.py" --model_path "$CKPT" --sample "${SAMPLE:--1}" \
   --train_batch_size "$TB" --gradient_accumulation_steps $((512 / TB)) --optim adamw_torch \
   --num_generations 16 --beam_search True --reward_type ranking \
   --sync_ref_model False --test_during_training False \
   --learning_rate 1e-5 --beta "$BETA" --category "$C" \
   --train_file "$D/train/$F.csv" --eval_file "$D/valid/$F.csv" --info_file "$D/info/$F.txt" \
   --sid_index_path "$D/index/$C.index.json" --item_meta_path "$D/index/$C.item.json" \
-  --output_dir "$OUT" --log_jsonl "$ROOT/results/$NAME.jsonl" "${EXTRA[@]}" 2>&1 | tee -a "$ROOT/results/$NAME.log"
-python "$ROOT/summarize_grpo.py" "$ROOT/results/$NAME.jsonl"
+  --output_dir "$OUT" --log_jsonl "$RES_RUNS/$NAME.jsonl" "${EXTRA[@]}" 2>&1 | tee -a "$RES_RUNS/$NAME.log"
+python "$ROOT/analysis/summarize_grpo.py" "$RES_RUNS/$NAME.jsonl"
 [ "${BENCH:-0}" = 1 ] && exit 0
 
 rm -rf "$STATE" "$KEEP.tmp"            # training is done; free the optimizer state first
-python "$ROOT/shrink_ckpt.py" "$OUT/final_checkpoint" "$KEEP.tmp" && mv "$KEEP.tmp" "$KEEP"
+python "$ROOT/train/shrink_ckpt.py" "$OUT/final_checkpoint" "$KEEP.tmp" && mv "$KEEP.tmp" "$KEEP"
 echo "saved to $KEEP"

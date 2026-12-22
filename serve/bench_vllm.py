@@ -9,9 +9,12 @@ Usage: python serve/bench_vllm.py --ckpt ckpt/sft_full --tag sft --beams 256 500
 """
 import argparse
 import os
+import sys
 import time
 
-from bench_baselines_common import ROOT, latency_row, load_prompts, save, sid_strings, throughput_row
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from rlgr_paths import REPO  # noqa: E402
+from serve.bench_baselines_common import latency_row, load_prompts, save, sid_strings, throughput_row  # noqa: E402
 
 
 def generated(tokens, prompt):
@@ -24,7 +27,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--ckpt", required=True, help="original checkpoint (not the SGLang conversion)")
     ap.add_argument("--tag", required=True)
-    ap.add_argument("--repo", default=os.path.join(ROOT, "third_party", "MiniOneRec"))
+    ap.add_argument("--repo", default=REPO)
     ap.add_argument("--beams", type=int, nargs="+", default=[256, 500])
     ap.add_argument("--n", type=int, default=50)
     ap.add_argument("--batches", type=int, nargs="+", default=[2, 4, 8, 16])

@@ -20,6 +20,9 @@ import numpy as np
 import torch
 from transformers import AutoModelForCausalLM, AutoTokenizer
 
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from rlgr_paths import EVAL, REPO  # noqa: E402
+
 KS = [1, 5, 10, 16, 50, 100, 200, 500]
 
 
@@ -84,14 +87,13 @@ def score(model, trie, prompts, pad_id, device, chunk=512):
 
 def main():
     ap = argparse.ArgumentParser()
-    root = os.path.dirname(os.path.abspath(__file__))
     ap.add_argument("--ckpt", required=True)
     ap.add_argument("--tag", required=True, help="name recorded in the results")
-    ap.add_argument("--repo", default=os.path.join(root, "third_party", "MiniOneRec"))
+    ap.add_argument("--repo", default=REPO)
     ap.add_argument("--split", default="test", choices=["test", "valid"])
     ap.add_argument("--limit", type=int, default=0, help="evaluate only the first N rows; 0 means all")
     ap.add_argument("--batch_size", type=int, default=4)
-    ap.add_argument("--out", default=os.path.join(root, "results"))
+    ap.add_argument("--out", default=EVAL)
     a = ap.parse_args()
 
     sys.path.insert(0, a.repo)

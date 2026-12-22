@@ -4,9 +4,9 @@ import os
 import statistics
 import sys
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-sys.path.insert(0, os.path.join(ROOT, "serve"))
-from bench_gr import load_prompts  # noqa: E402
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from rlgr_paths import SERVE, output  # noqa: E402
+from serve.bench_gr import load_prompts  # noqa: E402, F401
 
 NAME = "Office_Products_5_2016-10-2018-11"
 
@@ -18,8 +18,7 @@ def sid_strings(repo):
 
 
 def save(row):
-    os.makedirs(os.path.join(ROOT, "results"), exist_ok=True)
-    with open(os.path.join(ROOT, "results", "serve.jsonl"), "a") as f:
+    with open(output(SERVE, "serve.jsonl"), "a") as f:
         f.write(json.dumps(row) + "\n")
     print(json.dumps(row), flush=True)
 

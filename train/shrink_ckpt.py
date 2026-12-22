@@ -1,6 +1,6 @@
 """Write a bfloat16 copy of a checkpoint, half the size. eval_exact.py loads bfloat16 anyway, so scores do not change.
 
-Usage: python shrink_ckpt.py SRC DST      (runs on CPU)
+Usage: python train/shrink_ckpt.py SRC DST      (runs on CPU)
 """
 import os
 import sys

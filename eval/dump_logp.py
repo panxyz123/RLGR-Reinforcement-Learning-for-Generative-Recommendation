@@ -1,7 +1,7 @@
 """Save the full item distribution of a checkpoint for a sample of sequences, to see where probability mass moves.
 
-Usage: python dump_logp.py --ckpt ckpt/sft_full --tag sft_full [--split test] [--limit 1000]
-Writes results/logp_<tag>_<split>_<n>.npz: logp (n, items) in float16, over all SIDs and unnormalized (the
+Usage: python eval/dump_logp.py --ckpt ckpt/sft_full --tag sft_full [--split test] [--limit 1000]
+Writes results/dumps/logp_<tag>_<split>_<n>.npz: logp (n, items) in float16, over all SIDs and unnormalized (the
 unconstrained model may also put mass on invalid SIDs), plus target and the row numbers used. Rows are the first n of
 the split, the same for every checkpoint.
 """
@@ -14,18 +14,19 @@ import numpy as np
 import torch
 from transformers import AutoModelForCausalLM, AutoTokenizer
 
-from eval_exact import Trie, score
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from eval.eval_exact import Trie, score  # noqa: E402
+from rlgr_paths import DUMPS, REPO, output  # noqa: E402
 
 
 def main():
     ap = argparse.ArgumentParser()
-    root = os.path.dirname(os.path.abspath(__file__))
     ap.add_argument("--ckpt", required=True)
     ap.add_argument("--tag", required=True)
     ap.add_argument("--split", default="test", choices=["valid", "test"])
     ap.add_argument("--limit", type=int, default=1000)
     ap.add_argument("--batch_size", type=int, default=4)
-    ap.add_argument("--repo", default=os.path.join(root, "third_party", "MiniOneRec"))
+    ap.add_argument("--repo", default=REPO)
     a = ap.parse_args()
     sys.path.insert(0, a.repo)
     from data import EvalSidDataset
@@ -51,7 +52,7 @@ def main():
         out[idx] = score(model, trie, [prompts[i] for i in idx], tok.eos_token_id, device).float().cpu().numpy()
         if (s // a.batch_size) % 50 == 0:
             print(f"{idx[-1] + 1}/{n}  {time.time() - t0:.0f}s", flush=True)
-    path = os.path.join(root, "results", f"logp_{a.tag}_{a.split}_{n}.npz")
+    path = output(DUMPS, f"logp_{a.tag}_{a.split}_{n}.npz")
     np.savez_compressed(path, logp=out, target=target, sids=np.array(list(trie.row)))
     print(f"saved {path}")
 

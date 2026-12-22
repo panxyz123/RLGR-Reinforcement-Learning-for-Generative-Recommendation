@@ -13,4 +13,7 @@ export F="${C}_5_2016-10-2018-11"
 export D="$REPO/data/Amazon"
 [ -f "$RLGR_SCRATCH/venv/bin/activate" ] && source "$RLGR_SCRATCH/venv/bin/activate"
 # out/ may be a symlink into $RLGR_SCRATCH, which is wiped on pod restart; recreate its target.
-mkdir -p "$(readlink -m "$ROOT/out")" "$ROOT/results"
+mkdir -p "$(readlink -m "$ROOT/out")"
+# Result folders, the same as in rlgr_paths.py
+export RES_RUNS="$ROOT/results/runs" RES_ENV="$ROOT/results/env"
+mkdir -p "$RES_RUNS" "$RES_ENV"

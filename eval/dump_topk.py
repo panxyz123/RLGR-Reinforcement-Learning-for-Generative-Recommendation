@@ -1,7 +1,7 @@
 """Save the top-K items that a checkpoint recommends, to study what it exposes and what GRPO would penalize.
 
-Usage: python dump_topk.py --ckpt ckpt/sft_full --tag sft_full [--split test] [--limit 0] [--k 500]
-Writes results/topk_<tag>_<split>_<n>.npz: items (n, K) as row numbers of the unique SIDs, best first; target (n,).
+Usage: python eval/dump_topk.py --ckpt ckpt/sft_full --tag sft_full [--split test] [--limit 0] [--k 500]
+Writes results/dumps/topk_<tag>_<split>_<n>.npz: items (n, K) as row numbers of the unique SIDs, best first; target (n,).
 With --split train, rows are a fixed random sample and the top 16 approximate a GRPO rollout, which samples its beams.
 """
 import argparse
@@ -13,19 +13,20 @@ import numpy as np
 import torch
 from transformers import AutoModelForCausalLM, AutoTokenizer
 
-from eval_exact import Trie, score
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from eval.eval_exact import Trie, score  # noqa: E402
+from rlgr_paths import DUMPS, REPO, output  # noqa: E402
 
 
 def main():
     ap = argparse.ArgumentParser()
-    root = os.path.dirname(os.path.abspath(__file__))
     ap.add_argument("--ckpt", required=True)
     ap.add_argument("--tag", required=True)
     ap.add_argument("--split", default="test", choices=["train", "valid", "test"])
     ap.add_argument("--limit", type=int, default=0)
     ap.add_argument("--k", type=int, default=500)
     ap.add_argument("--batch_size", type=int, default=4)
-    ap.add_argument("--repo", default=os.path.join(root, "third_party", "MiniOneRec"))
+    ap.add_argument("--repo", default=REPO)
     a = ap.parse_args()
     sys.path.insert(0, a.repo)
     from data import EvalSidDataset
@@ -54,8 +55,7 @@ def main():
         items[idx] = score(model, trie, [prompts[i] for i in idx], tok.eos_token_id, device).topk(a.k).indices.cpu().numpy()
         if (s // a.batch_size) % 100 == 0:
             print(f"{s + len(idx)}/{n}  {time.time() - t0:.0f}s", flush=True)
-    path = os.path.join(root, "results", f"topk_{a.tag}_{a.split}_{n}.npz")
-    os.makedirs(os.path.dirname(path), exist_ok=True)
+    path = output(DUMPS, f"topk_{a.tag}_{a.split}_{n}.npz")
     np.savez_compressed(path, items=items, target=target, row=pick, sids=np.array(list(trie.row)))
     print(f"hit@16 {(items[:, :16] == target[:, None]).any(1).mean():.4f}  saved {path}")
 

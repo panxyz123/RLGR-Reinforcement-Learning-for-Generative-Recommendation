@@ -1,16 +1,17 @@
-"""Where do the gains and losses of a GRPO run come from? CPU only, uses the per-sequence ranks in results/.
+"""Where do the gains and losses of a GRPO run come from? CPU only, uses the per-sequence ranks in results/eval/.
 
-Usage: python analyze_dynamics.py [--run grpo_base]
+Usage: python analysis/analyze_dynamics.py [--run grpo_base]
 1. Change vs SFT by popularity of the target item (its count as a next item in the training split).
 2. Training reward signal vs held-out accuracy.
-Valid and test are pooled. Intervals are 95% and clustered by user, because users appear in several sequences; they do
-not cover the variation between training seeds. Writes results/dynamics_<run>.png.
+Test only by default (--splits), because validation partly leaks into the RL reward. Intervals are 95% and clustered by user, because users appear in several sequences; they do
+not cover the variation between training seeds. Writes results/figures/dynamics_<run>.png.
 """
 import argparse
 import collections
 import csv
 import json
 import os
+import sys
 
 import matplotlib
 
@@ -18,10 +19,11 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 
-from plot_curves import AXIS, BLUE, INK, METRICS, MUTED, ORANGE, RESULTS, curves, load, style
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from analysis.plot_curves import AXIS, BLUE, INK, METRICS, MUTED, ORANGE, curves, load, style  # noqa: E402
+from rlgr_paths import FIGURES, REPO, RUNS, output  # noqa: E402
 
 AQUA, YELLOW = "#00b894", "#f2a600"
-ROOT = os.path.dirname(os.path.abspath(__file__))
 BINS = [("Rare (0 to 5)", 0, 5, AQUA), ("Mid (6 to 60)", 6, 60, ORANGE), ("Popular (over 60)", 61, 10**9, BLUE)]
 
 
@@ -48,7 +50,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--run", default="grpo_base")
     ap.add_argument("--base", default="sft_full")
-    ap.add_argument("--repo", default=os.path.join(ROOT, "third_party", "MiniOneRec"))
+    ap.add_argument("--repo", default=REPO)
     ap.add_argument("--splits", default="test", help="held-out splits to pool; validation partly leaks into the RL reward")
     a = ap.parse_args()
 
@@ -84,7 +86,7 @@ def main():
         part = (METRICS["NDCG@10"](ranks[last]) - METRICS["NDCG@10"](base))[m].sum()
         print(f"share of the total NDCG@10 gain from {name}: {100 * part / total:.0f}%")
 
-    with open(os.path.join(RESULTS, f"{a.run}.jsonl")) as f:
+    with open(os.path.join(RUNS, f"{a.run}.jsonl")) as f:
         log = [json.loads(x) for x in f]
     edges = [0] + steps
     hit = 100 * (1 - np.array([r["frac_groups_zero_variance"] for r in log]))
@@ -116,7 +118,7 @@ def main():
     ax.margins(y=0.25)
     fig.text(0.008, 0.01, "Valid and test pooled, one training seed. Shaded: 95% interval clustered by user.", fontsize=8.5, color=MUTED)
     fig.tight_layout(rect=(0, 0.04, 1, 1), w_pad=2.5)
-    path = os.path.join(RESULTS, f"dynamics_{a.run}.png")
+    path = output(FIGURES, f"dynamics_{a.run}.png")
     fig.savefig(path)
     print(f"\nsaved {path}")
 

@@ -21,9 +21,9 @@ import time
 
 import aiohttp
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-sys.path.insert(0, os.path.join(ROOT, "serve"))
-from bench_gr import load_prompts, post  # noqa: E402
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from rlgr_paths import REPO, RUNS, output  # noqa: E402
+from serve.bench_gr import load_prompts, post  # noqa: E402
 
 
 async def one_step(session, url, prompts, group):
@@ -54,7 +54,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--ckpt", required=True, help="converted checkpoint the server runs; also reloaded to time a sync")
     ap.add_argument("--url", default="http://127.0.0.1:30000")
-    ap.add_argument("--repo", default=os.path.join(ROOT, "third_party", "MiniOneRec"))
+    ap.add_argument("--repo", default=REPO)
     ap.add_argument("--prompts", type=int, default=32, help="prompts per GRPO step")
     ap.add_argument("--group", type=int, default=16, help="candidates per prompt")
     ap.add_argument("--steps", type=int, default=8)
@@ -66,8 +66,7 @@ def main():
     row = {"mode": "rollout", "prompts": a.prompts, "group": a.group, "steps": a.steps,
            "rollout_median_s": statistics.median(r["rollout_s"]), "rollout_s": r["rollout_s"],
            "weight_sync_median_s": statistics.median(r["weight_sync_s"]), "weight_sync_s": r["weight_sync_s"]}
-    os.makedirs(os.path.join(ROOT, "results"), exist_ok=True)
-    with open(os.path.join(ROOT, "results", "rollout_bench.jsonl"), "a") as f:
+    with open(output(RUNS, "rollout_bench.jsonl"), "a") as f:
         f.write(json.dumps(row) + "\n")
     print(json.dumps({k: v for k, v in row.items() if not k.endswith("_s") or "median" in k}))
 

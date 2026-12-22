@@ -9,5 +9,5 @@ python sft.py --base_model "$BASE" --sample "${SAMPLE:-2000}" --num_epochs 1 \
   --batch_size 128 --micro_batch_size "${MICRO:-16}" --category "$C" \
   --train_file "$D/train/$F.csv" --eval_file "$D/valid/$F.csv" \
   --sid_index_path "$D/index/$C.index.json" --item_meta_path "$D/index/$C.item.json" \
-  --output_dir "$OUT" 2>&1 | tee "$ROOT/results/s1_sft_smoke.log"
-python "$ROOT/eval_exact.py" --ckpt "$OUT/final_checkpoint" --tag sft_smoke --limit 200
+  --output_dir "$OUT" 2>&1 | tee "$RES_RUNS/s1_sft_smoke.log"
+python "$ROOT/eval/eval_exact.py" --ckpt "$OUT/final_checkpoint" --tag sft_smoke --limit 200

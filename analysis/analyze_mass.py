@@ -1,16 +1,18 @@
 """Where does GRPO move probability mass? CPU only, uses the distributions written by dump_logp.py.
 
-Usage: python analyze_mass.py [--runs grpo_base grpo_miss05]
+Usage: python analysis/analyze_mass.py [--runs grpo_base grpo_miss05]
 Probabilities are renormalized over valid SIDs. Intervals are 95% over sequences, one training seed.
 """
 import argparse
 import csv
 import os
+import sys
 
 import numpy as np
 
-from analyze_dynamics import BINS, ROOT
-from plot_curves import RESULTS
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from analysis.analyze_dynamics import BINS  # noqa: E402
+from rlgr_paths import DUMPS, REPO  # noqa: E402
 
 NAMES = [b[0] for b in BINS]
 
@@ -24,9 +26,9 @@ def main():
     ap.add_argument("--base", default="sft_full")
     ap.add_argument("--runs", nargs="+", default=["grpo_base", "grpo_miss05"])
     ap.add_argument("--n", type=int, default=1000)
-    ap.add_argument("--repo", default=os.path.join(ROOT, "third_party", "MiniOneRec"))
+    ap.add_argument("--repo", default=REPO)
     a = ap.parse_args()
-    z = {t: np.load(os.path.join(RESULTS, f"logp_{t}_test_{a.n}.npz")) for t in [a.base] + a.runs}
+    z = {t: np.load(os.path.join(DUMPS, f"logp_{t}_test_{a.n}.npz")) for t in [a.base] + a.runs}
     sids, target = z[a.base]["sids"], z[a.base]["target"].astype(int)
     row = {s: i for i, s in enumerate(sids)}
     with open(os.path.join(a.repo, "data", "Amazon", "train", "Office_Products_5_2016-10-2018-11.csv"), newline="") as f:

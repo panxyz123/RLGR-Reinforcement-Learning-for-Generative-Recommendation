@@ -13,4 +13,4 @@ python evaluate.py --base_model "$CK/Office_ckpt" --info_file "$D/info/$F.txt" -
   --batch_size 4 --num_beams 50 --max_new_tokens 16 --length_penalty 0.0
 python calc.py --path "$RLGR_SCRATCH/beam_$N.json" --item_path "$D/info/$F.txt"
 # Exact full-catalogue scoring on the same N rows; hit@10 should be close to the result above
-python "$ROOT/eval_exact.py" --ckpt "$CK/Office_ckpt" --tag official_office --limit "$N"
+python "$ROOT/eval/eval_exact.py" --ckpt "$CK/Office_ckpt" --tag official_office --limit "$N"

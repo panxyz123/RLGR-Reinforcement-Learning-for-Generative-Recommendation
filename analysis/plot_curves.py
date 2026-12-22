@@ -1,14 +1,15 @@
-"""Plot and tabulate a GRPO run against the SFT baseline, from the per-user ranks in results/.
+"""Plot and tabulate a GRPO run against the SFT baseline, from the per-user ranks in results/eval/.
 
-Usage: python plot_curves.py [--run grpo_base] [--versus other_run]      (CPU only; needs numpy and matplotlib)
+Usage: python analysis/plot_curves.py [--run grpo_base] [--versus other_run]      (CPU only; needs numpy and matplotlib)
 --versus also prints run minus other_run at the steps both have, paired by user.
-Writes results/curves_<run>.png. Intervals are 95% paired intervals over sequences: they do not cover the
+Writes results/figures/curves_<run>.png. Intervals are 95% paired intervals over sequences: they do not cover the
 variation between training seeds. analyze_dynamics.py clusters by user, which changes them very little.
 """
 import argparse
 import glob
 import os
 import re
+import sys
 
 import matplotlib
 
@@ -16,7 +17,9 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 
-RESULTS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "results")
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from rlgr_paths import EVAL, FIGURES, output  # noqa: E402
+
 BLUE, ORANGE, INK, MUTED, GRID, AXIS = "#257de0", "#f47230", "#191919", "#666666", "#e7e7e7", "#c2c2c2"
 
 
@@ -28,7 +31,7 @@ METRICS = {"NDCG@10": ndcg10, **{f"hit@{k}": (lambda r, k=k: (r <= k).astype(flo
 
 
 def load(tag, split):
-    files = glob.glob(os.path.join(RESULTS, f"ranks_{tag}_{split}_*.npz"))
+    files = glob.glob(os.path.join(EVAL, f"ranks_{tag}_{split}_*.npz"))
     assert files, f"no ranks for {tag} {split}"
     path = max(files, key=lambda p: int(re.search(r"_(\d+)\.npz$", p)[1]))  # the fullest evaluation
     with np.load(path) as z:
@@ -37,7 +40,7 @@ def load(tag, split):
 
 def curves(run, base, split):
     pattern = re.compile(rf"ranks_{re.escape(run)}_s(\d+)_{split}_\d+\.npz$")
-    steps = sorted({int(m[1]) for m in map(pattern.search, os.listdir(RESULTS)) if m})
+    steps = sorted({int(m[1]) for m in map(pattern.search, os.listdir(EVAL)) if m})
     assert steps, f"no checkpoints of {run} on {split}"
     rank0, ent0 = load(base, split)
     need = lambda r: int(np.sort(r)[int((rank0 <= 500).sum()) - 1])  # candidates to match SFT hit@500
@@ -122,7 +125,7 @@ def main():
         style(ax, title, ylabel)
     fig.text(0.01, 0.005, "Shaded: 95% paired interval, one training seed.", fontsize=8.5, color=MUTED)
     fig.tight_layout(rect=(0, 0.02, 1, 1), h_pad=2.5, w_pad=2.5)
-    path = os.path.join(RESULTS, f"curves_{a.run}.png")
+    path = output(FIGURES, f"curves_{a.run}.png")
     fig.savefig(path)
     print(f"\nsaved {path}")
 

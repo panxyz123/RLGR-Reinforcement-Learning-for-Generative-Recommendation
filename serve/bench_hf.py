@@ -4,7 +4,7 @@
 Runs in the training venv on the original (unconverted) checkpoint. Two measurements per beam width:
   latency     one request at a time, p50 and p95 over --n requests
   throughput  batches of --batches requests, requests per second; stops at the first out-of-memory batch size
-Generation stops after the three SID tokens, as in the SGLang runs. Results go to results/serve.jsonl.
+Generation stops after the three SID tokens, as in the SGLang runs. Results go to results/serve/serve.jsonl.
 
 Usage: python serve/bench_hf.py --ckpt ckpt/sft_full --tag sft --beams 256 500
 """
@@ -16,7 +16,9 @@ import time
 import torch
 from transformers import AutoModelForCausalLM, AutoTokenizer, LogitsProcessorList
 
-from bench_baselines_common import ROOT, latency_row, load_prompts, save, sid_strings, throughput_row
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from rlgr_paths import REPO  # noqa: E402
+from serve.bench_baselines_common import latency_row, load_prompts, save, sid_strings, throughput_row  # noqa: E402
 
 PREFIX_INDEX = 3  # MiniOneRec keys the first step on the last 3 prompt tokens ("### Response:\n")
 
@@ -60,7 +62,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--ckpt", required=True, help="original checkpoint (not the SGLang conversion)")
     ap.add_argument("--tag", required=True)
-    ap.add_argument("--repo", default=os.path.join(ROOT, "third_party", "MiniOneRec"))
+    ap.add_argument("--repo", default=REPO)
     ap.add_argument("--beams", type=int, nargs="+", default=[256, 500])
     ap.add_argument("--n", type=int, default=50, help="requests for the latency measurement")
     ap.add_argument("--batches", type=int, nargs="+", default=[2, 4, 8, 16])

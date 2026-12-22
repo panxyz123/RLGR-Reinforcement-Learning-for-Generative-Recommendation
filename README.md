@@ -14,9 +14,9 @@ A generative recommender writes the next item as a short sequence of Semantic ID
 
 ## Highlights
 
-- **Exact full-catalogue evaluation.** `eval_exact.py` scores every valid SID in one forward pass per batch, using a prefix tree and a 4D attention mask. hit@K is free of beam-pruning effects, so K = 500 can be compared across checkpoints.
+- **Exact full-catalogue evaluation.** `eval/eval_exact.py` scores every valid SID in one forward pass per batch, using a prefix tree and a 4D attention mask. hit@K is free of beam-pruning effects, so K = 500 can be compared across checkpoints.
 - **Shared-prompt GRPO.** All 16 candidates of a user share one prompt. The wrapper processes it once per group instead of 16 times, with the same loss and gradients as upstream.
-- **Instrumented GRPO.** `run_grpo.py` wraps the upstream trainer without modifying it. It logs the zero-variance group fraction, KL to the SFT model, rollout and training time, and peak GPU memory at every step.
+- **Instrumented GRPO.** `train/run_grpo.py` wraps the upstream trainer without modifying it. It logs the zero-variance group fraction, KL to the SFT model, rollout and training time, and peak GPU memory at every step.
 - **Pinned rollout sampling.** Recent `transformers` versions can silently replace rollout temperature and repetition penalty with the model's own defaults. The wrapper resets them to neutral values.
 
 ## Results so far
@@ -42,7 +42,7 @@ One epoch of GRPO from this baseline, change in percentage points on the test sp
 - **Recall falls early in both seeds.** Seed 42 then recovers most of it; seed 1 does not (hit@500 -4.8 points at its lowest). The two seeds differ by 2.4 ±1.0 points in final hit@500, so a single run cannot resolve smaller effects.
 - **GRPO steps take 67% less time** than with the upstream code on the same RTX A5000 (12.7 s to 4.2 s per step in short benchmarks).
 
-![GRPO vs SFT over training](results/curves_grpo_base.png)
+![GRPO vs SFT over training](results/figures/curves_grpo_base.png)
 
 ### Where the change comes from
 
@@ -56,7 +56,7 @@ The small net change in hit@500 hides larger movements in opposite directions. C
 
 Consistent in both seeds: popular targets gain about 2 to 2.5 points of NDCG@10, mid-popularity targets lose recall (already by step 346: -3.5 and -3.7), and rare targets gain recall. The share of the NDCG@10 gain from popular targets varies between seeds (91% and 42%), as does their hit@500. The popularity groups were chosen after a first look at the data.
 
-![Dynamics by popularity](results/dynamics_grpo_base.png)
+![Dynamics by popularity](results/figures/dynamics_grpo_base.png)
 
 ### Why: the reward pushes popularity groups in different directions
 
@@ -73,11 +73,11 @@ The top 16 of the SFT model on 2,000 training sequences approximates a GRPO roll
 
 This matched the pattern of gains and losses, so we tested it with a control run that halves the penalty on misses (P2-11). Mid-popularity hit@500 did not recover (change vs standard GRPO at the end: -0.64 ±0.74 points), and overall metrics were unchanged within the intervals. With one seed per arm and seed-to-seed differences of about 2.4 points, this rules out a large effect only.
 
-![Exposure and net advantage by popularity](results/exposure_grpo_base.png)
+![Exposure and net advantage by popularity](results/figures/exposure_grpo_base.png)
 
 ### Where probability mass goes
 
-Full item distributions of 1,000 test sequences (`dump_logp.py`, `analyze_mass.py`), renormalized over valid SIDs:
+Full item distributions of 1,000 test sequences (`eval/dump_logp.py`, `analysis/analyze_mass.py`), renormalized over valid SIDs:
 
 | Items (training purchases) | Share of the catalogue | SFT | GRPO | Change | GRPO, half penalty |
 |---|---|---|---|---|---|
@@ -91,7 +91,7 @@ Full item distributions of 1,000 test sequences (`dump_logp.py`, `analyze_mass.p
 
 ### Is it reward hacking?
 
-On the next-item task, a training sample (2,000 sequences) and held-out data move alike: hit@16 +1.3 ±1.0 points on training data, +0.6 on test. So the model is not exploiting the training prompts. The larger rise in the training reward log (+6.3 points in groups with a hit) does not come from this task; it comes from the auxiliary prompts, which are about 30% of RL prompts and are not evaluated. Exact hit@16 on 500 training prompts per type (`eval_tasks.py`, 278 and 222 for the two item-text templates):
+On the next-item task, a training sample (2,000 sequences) and held-out data move alike: hit@16 +1.3 ±1.0 points on training data, +0.6 on test. So the model is not exploiting the training prompts. The larger rise in the training reward log (+6.3 points in groups with a hit) does not come from this task; it comes from the auxiliary prompts, which are about 30% of RL prompts and are not evaluated. Exact hit@16 on 500 training prompts per type (`eval/eval_tasks.py`, 278 and 222 for the two item-text templates):
 
 | RL prompt type | Share of RL prompts | SFT | GRPO | Change |
 |---|---|---|---|---|
@@ -142,11 +142,27 @@ Popular targets get 41% of the next-item groups that carry a learning signal. To
 - **The cost is clear:** popular-target NDCG@10 is 3.7 ±1.4 and 4.5 ±1.5 points below the two standard seeds, and the overall NDCG gain is gone.
 - **The benefit does not appear:** mid-popularity hit@500 stays within the range of the standard seeds (+0.4 ±1.5 vs seed 1), although the model drifts half as far from SFT.
 
-So the head gain does come from the signal on popular targets, but the mid-popularity recall loss has another cause. A remaining candidate is that raising the probability of the few rewarded items takes mass from every other item through the softmax, whether or not it was penalized; this is an inference. One seed, stopped early: this rules out a large benefit only.
+Lowering the weight of popular targets removes the head gain but does not bring mid-popularity recall back, so another cause is needed; the next section narrows it down. One seed, stopped early: this rules out a large benefit only.
+
+### Where the tail reorders (P2-15)
+
+Hit@500 depends on ranks, so mass moving to the head does not lower it by itself: the order of the tail has to change. `analysis/analyze_tail.py` looks at who fills the top 500 on test, per query:
+
+| Slots in the top 500 | Rare | Mid | Popular |
+|---|---|---|---|
+| SFT | 99.9 | 364.5 | 35.6 |
+| GRPO, seed 42 | 113.9 | 348.8 | 37.3 |
+| GRPO, seed 1 | 127.0 | 339.9 | 33.2 |
+
+- **Popular items do not displace mid-popularity items at 500.** They are only 3% of the items that enter. The slots go to rare items, and mid-popularity items also swap among themselves (seed 42: 210 mid targets drop out, 133 come in; seed 1: 310 and 148). In the top 10 popular items do take slots from mid ones, but NDCG@10 of mid targets does not fall.
+- **The reordering is mostly at the first SID level.** Taking only the first-level probabilities from GRPO and the rest from SFT reproduces 83% and 87% of the slots that mid items lose (first 1,000 test rows, two seeds); the first two levels together give 93% and 95%.
+- **GRPO concentrates on few first-level codes.** The effective number of first codes per query (exponential of the entropy, median) falls from 32 to 10 and 7. Items share first codes, so whole groups of items move together, whatever their own relevance.
+
+This locates the loss; it does not prove a cause. Why the codes that move up hold more rare items, and whether keeping the first level closer to SFT restores recall, are open.
 
 ### Keeping both: candidate merging (P3-02)
 
-Without further training, the GRPO model can fill the first k slots and the SFT model the rest, as two retrieval channels are merged in production (`candidate_merge.py`, from the top-500 lists on test). Change vs SFT:
+Without further training, the GRPO model can fill the first k slots and the SFT model the rest, as two retrieval channels are merged in production (`analysis/candidate_merge.py`, from the top-500 lists on test). Change vs SFT:
 
 | Candidates | NDCG@10, seed 42 | hit@100, seed 42 | hit@500, seed 42 | NDCG@10, seed 1 | hit@100, seed 1 | hit@500, seed 1 |
 |---|---|---|---|---|---|---|
@@ -158,7 +174,7 @@ The merged list keeps all of GRPO's NDCG@10 gain and is at least as good as SFT 
 
 ### Training signal and calibration
 
-From `analyze_training.py`:
+From `analysis/analyze_training.py`:
 
 - **Every update is clipped.** The gradient norm has a median of 2.3 to 2.7, against a limit of 0.3, in all 1,728 steps of both seeds. The step size is set by the clip, so a weaker or stronger penalty mostly changes the direction of an update, not its size. This may be one reason the half-penalty run changed so little.
 - **The learning signal goes mostly to popular targets.** Groups with a hit are 77% of prompts whose target is popular, 27% for mid and 12% for rare. Popular targets are 23% of training prompts but 48% of the groups that produce a signal.
@@ -192,9 +208,9 @@ Status: `[x]` done, `[ ]` open. Each phase starts only after the previous exit c
 
 - [x] **P0-01** Pin the MiniOneRec commit and dependencies; one setup script for the GPU pod
 - [x] **P0-02** Build the exact full-catalogue evaluator and check it against direct per-item scoring
-- [x] **P0-03** Validate the evaluation pipeline on the official Office checkpoint (`s0_eval_official.sh`)
-- [x] **P0-04** SFT smoke test: loss drops, checkpoint saves and reloads (`s1_sft_smoke.sh`)
-- [x] **P0-05** GRPO smoke test: non-zero advantages, peak memory and seconds per step recorded (`s2_grpo_smoke.sh`)
+- [x] **P0-03** Validate the evaluation pipeline on the official Office checkpoint (`scripts/s0_eval_official.sh`)
+- [x] **P0-04** SFT smoke test: loss drops, checkpoint saves and reloads (`scripts/s1_sft_smoke.sh`)
+- [x] **P0-05** GRPO smoke test: non-zero advantages, peak memory and seconds per step recorded (`scripts/s2_grpo_smoke.sh`)
 
 **Exit:** all three scripts run end to end on the target GPU.
 
@@ -233,6 +249,7 @@ Mechanism:
 - [x] **P2-10** Locate the KL growth and where probability mass moves
 - [ ] **P2-11** Control runs, one factor at a time: penalty on misses x0.5 (done, no large effect), KL coefficient, group size, rank-aware term of the reward
 - [x] **P2-14** Second seed of standard GRPO: which findings hold across seeds
+- [x] **P2-15** Locate the recall loss: the top 500 reorders mostly at the first SID level
 - [x] **P2-13** Audit the reward labels: one target per history, and validation targets in the training reward; neither explains the recall loss
 - [ ] **P2-12** (optional) Control run with Qwen2.5-Instruct generation defaults in the rollouts (temperature 0.7, repetition penalty 1.1)
 
@@ -273,6 +290,7 @@ Verified speed-ups, each checked against the upstream computation:
 - [x] **P4-03** Exact evaluation in one forward pass: all SIDs scored through a prefix tree and a 4D mask (equal to scoring each SID separately within 2e-6), so every checkpoint is evaluated during training without beam search
 - [x] **P4-04** Fault tolerance on preemptible GPU sessions: SFT and GRPO resume from the last persisted checkpoint; a resumed run is byte-identical to an uninterrupted one (P2-01)
 - [x] **P4-05** Profile the step: rollout generation takes 69% to 72% of step time (median 2.7 s rollout vs 1.2 s update on the A5000)
+  - Within the rollout, MiniOneRec's constrained logits processor takes only 7% (0.13 of 1.8 s for 32 prompts x 16 sampled beams on an RTX PRO 6000 MIG slice, `train/profile_rollout.py`), so optimizing it is ruled out. The rest is the model's own generation, likely dominated by each group's 16 separate copies of the prompt; sharing it is what an inference engine offers (P4-06)
 - [ ] **P4-06** Rollouts on an inference engine (SGLang, colocated on the same GPU): sync weights after each update, match the current sampled constrained beam search, and check that training curves are unchanged; measure step time and peak memory
 
 **Exit:** a faster step with the same training curves, or a measured reason why the engine does not pay off at this scale.
@@ -295,23 +313,42 @@ bash scripts/s1_sft_smoke.sh
 bash scripts/s2_grpo_smoke.sh
 ```
 
-See [RUNBOOK.md](RUNBOOK.md) for pass conditions and troubleshooting.
+The venv, HF cache and official checkpoint live in `/tmp/rlgr` (set `RLGR_SCRATCH` to change it), so rerun `setup.sh` after a pod restart. The smoke tests pass when:
+
+- **S0:** the last line of `calc.py` (invalid SID count) is 0, and exact hit@10 is close to beam hit@10.
+- **S1:** loss drops and `valid_sid_mass` is clearly above 0. If out of memory, set `MICRO=8`.
+- **S2:** `frac_groups_zero_variance` is not 1 at every step; if it is, rerun S1 with `SAMPLE=8000`. If out of memory, set `TB=32 ACC=16`, which keeps 32 prompts per step.
+
+```
+rlgr_paths.py   where everything is read and written
+scripts/        entry points: setup, environment, S0 to S4
+train/          SFT and GRPO wrappers, checkpoint tools, rollout benchmarks
+eval/           exact evaluation and dumps (GPU)
+analysis/       figures and tables from saved results (CPU)
+serve/          SGLang serving and baselines, see serve/README.md
+results/        runs/  eval/  dumps/  figures/  serve/  env/
+```
 
 | Path | Purpose |
 |---|---|
-| `eval_exact.py` | Exact hit@K, NDCG@10, entropy and valid SID mass |
-| `run_sft.py` | SFT wrapper: resumable, computes logits only where there are labels |
-| `run_grpo.py` | GRPO wrapper: resumable, shared prompts, per-step logging, evaluates every checkpoint |
-| `ckpt_state.py` | Saves and restores training state outside pod-local disk |
-| `plot_curves.py` | Curves and paired comparisons from per-user ranks |
-| `analyze_dynamics.py` | Gains and losses by item popularity; reward signal vs held-out accuracy |
-| `analyze_exposure.py` | Exposure by popularity, and an audit of what the reward penalizes |
-| `dump_logp.py`, `analyze_mass.py` | Full item distributions, and where probability mass moves |
-| `analyze_training.py` | Gradient clipping, who gets a learning signal, calibration |
-| `eval_tasks.py` | Hit rates per RL prompt type |
-| `dump_topk.py` | Saves the top-K recommended items of a checkpoint |
-| `shrink_ckpt.py` | Stores a checkpoint in bfloat16 |
-| `summarize_grpo.py` | Log summary and full-epoch time estimate |
+| `train/run_sft.py` | SFT wrapper: resumable, computes logits only where there are labels |
+| `train/run_grpo.py` | GRPO wrapper: resumable, shared prompts, per-step logging, evaluates every checkpoint |
+| `train/ckpt_state.py` | Saves and restores training state outside pod-local disk |
+| `train/shrink_ckpt.py` | Stores a checkpoint in bfloat16 |
+| `train/interpolate.py` | Interpolates the weights of two checkpoints |
+| `train/profile_rollout.py`, `train/bench_rollout.py` | Where rollout time goes; rollout cost on SGLang |
+| `eval/eval_exact.py` | Exact hit@K, NDCG@10, entropy and valid SID mass |
+| `eval/dump_logp.py`, `analysis/analyze_mass.py` | Full item distributions, and where probability mass moves |
+| `eval/eval_tasks.py` | Hit rates per RL prompt type |
+| `eval/dump_topk.py` | Saves the top-K recommended items of a checkpoint |
+| `analysis/plot_curves.py` | Curves and paired comparisons from per-user ranks |
+| `analysis/analyze_dynamics.py` | Gains and losses by item popularity; reward signal vs held-out accuracy |
+| `analysis/analyze_exposure.py` | Exposure by popularity, and an audit of what the reward penalizes |
+| `analysis/analyze_training.py` | Gradient clipping, who gets a learning signal, calibration |
+| `analysis/analyze_tail.py` | Who fills the top 500, and which SID level reorders it |
+| `analysis/summarize_grpo.py` | Log summary and full-epoch time estimate |
+| `analysis/candidate_merge.py` | Merges GRPO and SFT candidate lists |
+| `rlgr_paths.py` | All input and output locations; every script imports it |
 | `scripts/` | Environment setup, smoke tests (`s0` to `s2`), full SFT (`s3`) and full GRPO (`s4`) |
 
 ## Current status and limitations

@@ -13,17 +13,17 @@ import time
 import torch
 from transformers import AutoModelForCausalLM, AutoTokenizer, LogitsProcessorList
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-sys.path.insert(0, os.path.join(ROOT, "serve"))
-from bench_baselines_common import load_prompts, sid_strings  # noqa: E402
-from bench_hf import build_constraint  # noqa: E402
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from rlgr_paths import REPO  # noqa: E402
+from serve.bench_baselines_common import load_prompts, sid_strings  # noqa: E402
+from serve.bench_hf import build_constraint  # noqa: E402
 
 
 @torch.inference_mode()
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--ckpt", required=True)
-    ap.add_argument("--repo", default=os.path.join(ROOT, "third_party", "MiniOneRec"))
+    ap.add_argument("--repo", default=REPO)
     ap.add_argument("--prompts", type=int, default=32)
     ap.add_argument("--group", type=int, default=16)
     ap.add_argument("--repeats", type=int, default=5)

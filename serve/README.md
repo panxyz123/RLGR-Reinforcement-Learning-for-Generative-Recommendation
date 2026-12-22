@@ -3,7 +3,7 @@
 Serves the SFT and GRPO checkpoints with SGLang's native generative-retrieval beam search (SGLang >= 1.0.0: `beam_width`
 request parameter, catalogue trie on the GPU, prompt KV shared across beams). Questions:
 
-1. Does SGLang's beam search return what the exact full-catalogue ranking (`eval_exact.py`) says, and how much recall does
+1. Does SGLang's beam search return what the exact full-catalogue ranking (`eval/eval_exact.py`) says, and how much recall does
    each beam width keep?
 2. How much traffic does each beam width sustain under a p95 latency target?
 3. What does GRPO's recall loss cost in serving: how much wider must the beam be to match SFT recall, and how much
@@ -36,10 +36,10 @@ The first server start compiles FlashInfer kernels for several minutes; the comp
 
 ```bash
 source scripts/env.sh
-python eval_exact.py --ckpt /tmp/rlgr/serve_ckpt/sft_full --tag sft_full_sglang --limit 500 --out /tmp/rlgr/conv_check
+python eval/eval_exact.py --ckpt /tmp/rlgr/serve_ckpt/sft_full --tag sft_full_sglang --limit 500 --out /tmp/rlgr/conv_check
 python - <<'P'
 import numpy as np
-a = np.load("results/ranks_sft_full_test_4866.npz")["rank"][:500]
+a = np.load("results/eval/ranks_sft_full_test_4866.npz")["rank"][:500]
 b = np.load("/tmp/rlgr/conv_check/ranks_sft_full_sglang_test_500.npz")["rank"]
 print("identical ranks", (a == b).mean(), "same hit@10", ((a <= 10) == (b <= 10)).mean(), "same hit@500", ((a <= 500) == (b <= 500)).mean())
 P
@@ -56,17 +56,17 @@ bash serve/start_server.sh /tmp/rlgr/serve_ckpt/sft_full sft_shared 1
 python serve/bench_gr.py probe --ckpt /tmp/rlgr/serve_ckpt/sft_full --tag sft
 for B in 64 128 256 512; do
   python serve/bench_gr.py quality --ckpt /tmp/rlgr/serve_ckpt/sft_full --tag sft --beam $B --n 500 \
-    --exact results/ranks_sft_full_test_4866.npz
+    --exact results/eval/ranks_sft_full_test_4866.npz
 done
 python serve/bench_gr.py load --ckpt /tmp/rlgr/serve_ckpt/sft_full --tag sft_shared --beam 256 --qps 1 2 4 8 16 32 64
 ```
 
-Results go to `results/serve.jsonl`, the environment to `results/serve_env.txt`, server logs to `results/serve_server_*.log`.
+Results go to `results/serve/serve.jsonl`, the environment to `results/serve/serve_env.txt`, server logs to `results/serve/serve_server_*.log`.
 
 ## Baselines: transformers and vLLM
 
 Same model, prompts, beam widths and GPU, without SGLang. Both use the original checkpoint (not the conversion) and
-measure single-request latency and batched throughput; results go to `results/serve.jsonl` with `engine` set.
+measure single-request latency and batched throughput; results go to `results/serve/serve.jsonl` with `engine` set.
 
 ```bash
 # transformers, MiniOneRec's constrained beam search (training venv; stop the SGLang server first)

@@ -1,6 +1,6 @@
 """Training-signal diagnostics for a GRPO run. CPU only.
 
-Usage: python analyze_training.py [--run grpo_base]
+Usage: python analysis/analyze_training.py [--run grpo_base]
 1. Gradient clipping: how often the logged gradient norm exceeds max_grad_norm (0.3 in MiniOneRec rl.py).
 2. Who gets a learning signal: share of rollout groups with a hit, by popularity of the target (SFT top 16 on training
    sequences stands in for the first rollouts; needs dump_topk.py --split train for the base model).
@@ -10,12 +10,14 @@ import argparse
 import csv
 import json
 import os
+import sys
 
 import numpy as np
 
-from analyze_dynamics import BINS, ROOT
-from analyze_exposure import dump
-from plot_curves import RESULTS
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from analysis.analyze_dynamics import BINS  # noqa: E402
+from analysis.analyze_exposure import dump  # noqa: E402
+from rlgr_paths import DUMPS, REPO, RUNS  # noqa: E402
 
 NAMES = [b[0] for b in BINS]
 
@@ -36,10 +38,10 @@ def main():
     ap.add_argument("--run", default="grpo_base")
     ap.add_argument("--base", default="sft_full")
     ap.add_argument("--max_grad_norm", type=float, default=0.3)
-    ap.add_argument("--repo", default=os.path.join(ROOT, "third_party", "MiniOneRec"))
+    ap.add_argument("--repo", default=REPO)
     a = ap.parse_args()
 
-    with open(os.path.join(RESULTS, f"{a.run}.jsonl")) as f:
+    with open(os.path.join(RUNS, f"{a.run}.jsonl")) as f:
         g = np.array([json.loads(x)["grad_norm"] for x in f])
     print(f"gradient norm: median {np.median(g):.2f}, 5th to 95th percentile {np.percentile(g, 5):.2f} to "
           f"{np.percentile(g, 95):.2f}; above {a.max_grad_norm} (clipped) in {100 * (g > a.max_grad_norm).mean():.1f}% of {len(g)} steps")
@@ -60,7 +62,7 @@ def main():
 
     print("\ntop-1 calibration on test (renormalized over valid SIDs)")
     for tag in (a.base, a.run):
-        c, acc, ece, c10, a10 = calibration(os.path.join(RESULTS, f"logp_{tag}_test_1000.npz"))
+        c, acc, ece, c10, a10 = calibration(os.path.join(DUMPS, f"logp_{tag}_test_1000.npz"))
         print(f"  {tag:12} mean confidence {c:.3f}, accuracy {acc:.3f}, ECE {ece:.3f}; most confident 10%: confidence {c10:.2f}, accuracy {a10:.2f}")
 
 

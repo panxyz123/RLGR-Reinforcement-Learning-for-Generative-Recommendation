@@ -7,7 +7,7 @@ Modes:
   load     open-loop Poisson arrivals at each --qps for --duration seconds; latency percentiles and completion rate;
            capacity = highest QPS whose p95 latency is within each --slo_ms and at least 98% of requests complete
 
-Prompts are the evaluation prompts of eval_exact.py, sent as token ids. Results are appended to results/serve.jsonl.
+Prompts are the evaluation prompts of eval_exact.py, sent as token ids. Results are appended to results/serve/serve.jsonl.
 """
 import argparse
 import asyncio
@@ -19,9 +19,9 @@ import time
 import aiohttp
 import numpy as np
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-sys.path.insert(0, ROOT)
-from eval_exact import Trie  # noqa: E402
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from eval.eval_exact import Trie  # noqa: E402
+from rlgr_paths import REPO, SERVE, output  # noqa: E402
 
 NAME = "Office_Products_5_2016-10-2018-11"
 
@@ -43,8 +43,7 @@ def load_prompts(ckpt, repo, split, n):
 
 
 def save(rows):
-    os.makedirs(os.path.join(ROOT, "results"), exist_ok=True)
-    with open(os.path.join(ROOT, "results", "serve.jsonl"), "a") as f:
+    with open(output(SERVE, "serve.jsonl"), "a") as f:
         for r in rows:
             f.write(json.dumps(r) + "\n")
             print(json.dumps(r), flush=True)
@@ -141,7 +140,7 @@ def main():
     ap.add_argument("--ckpt", required=True, help="the converted checkpoint the server runs (for its tokenizer)")
     ap.add_argument("--tag", required=True)
     ap.add_argument("--url", default="http://127.0.0.1:30000")
-    ap.add_argument("--repo", default=os.path.join(ROOT, "third_party", "MiniOneRec"))
+    ap.add_argument("--repo", default=REPO)
     ap.add_argument("--split", default="test")
     ap.add_argument("--n", type=int, default=500)
     ap.add_argument("--beam", type=int, default=256)

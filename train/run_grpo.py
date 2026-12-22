@@ -30,7 +30,8 @@ import subprocess
 import sys
 import time
 
-sys.path.insert(0, os.getcwd())
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+sys.path.insert(0, os.getcwd())  # the MiniOneRec directory
 
 import fire
 import torch
@@ -38,9 +39,9 @@ from transformers import GenerationConfig, TrainerCallback
 from trl.trainer.utils import selective_log_softmax
 
 import rl
-from ckpt_state import Persist, restore, step_of
+from rlgr_paths import EVAL, ROOT
+from train.ckpt_state import Persist, restore, step_of
 
-ROOT = os.path.dirname(os.path.abspath(__file__))
 # https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct/blob/main/generation_config.json
 MODEL_DEFAULTS = {
     None: {},
@@ -96,7 +97,7 @@ class Evaluate(TrainerCallback):
 
     def __init__(self, run_name, splits, limit):
         self.run_name, self.splits, self.limit = run_name, splits, limit
-        self.results = os.path.join(ROOT, "results", "eval.jsonl")
+        self.results = os.path.join(EVAL, "eval.jsonl")
 
     def run(self, ckpt):
         tag = f"{self.run_name}_s{step_of(ckpt)}"
@@ -109,7 +110,7 @@ class Evaluate(TrainerCallback):
         for split in self.splits:
             if (tag, split) in done:
                 continue
-            cmd = [sys.executable, os.path.join(ROOT, "eval_exact.py"), "--ckpt", ckpt, "--tag", tag]
+            cmd = [sys.executable, os.path.join(ROOT, "eval", "eval_exact.py"), "--ckpt", ckpt, "--tag", tag]
             code = subprocess.run(cmd + ["--split", split, "--limit", str(self.limit)]).returncode
             if code:  # keep training; the missing row is visible in eval.jsonl
                 print(f"[eval] WARNING: {tag} {split} failed with exit code {code}", flush=True)

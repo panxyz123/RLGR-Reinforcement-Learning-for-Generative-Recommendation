@@ -9,13 +9,14 @@ The loss is identical to upstream: logits are computed only for the positions th
 import os
 import sys
 
-sys.path.insert(0, os.getcwd())
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+sys.path.insert(0, os.getcwd())  # the MiniOneRec directory
 
 import fire
 import transformers
 
 import sft
-from ckpt_state import Persist, restore
+from train.ckpt_state import Persist, restore
 
 
 def make_trainer(upstream, state_dir):

@@ -13,8 +13,8 @@ source "$RLGR_SCRATCH/venv/bin/activate"
 # Do not use the upstream requirements.txt: it mixes cu118 and cu12 packages.
 pip install -q torch==2.8.0 transformers==4.57.1 trl==0.24.0 accelerate==1.10.1 \
   datasets==4.2.0 bitsandbytes==0.48.1 "huggingface-hub==0.35.3" \
-  "numpy<2.3" pandas scikit-learn fire wandb tqdm
-{ date; nvidia-smi; df -h "$ROOT" "$RLGR_SCRATCH"; pip freeze; } > "$ROOT/results/env_$(date +%m%d_%H%M).txt"
+  "numpy<2.3" pandas scikit-learn fire wandb tqdm matplotlib
+{ date; nvidia-smi; df -h "$ROOT" "$RLGR_SCRATCH"; pip freeze; } > "$RES_ENV/env_$(date +%m%d_%H%M).txt"
 python - <<'P'
 import torch
 print("torch", torch.__version__, "cuda", torch.cuda.is_available())

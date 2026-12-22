@@ -1,9 +1,9 @@
 """Exact hit rates of a checkpoint on each kind of RL training prompt, to see which tasks the reward gains come from.
 
-Usage: python eval_tasks.py --ckpt ckpt/sft_full --tag sft_full [--limit 500]
+Usage: python eval/eval_tasks.py --ckpt ckpt/sft_full --tag sft_full [--limit 500]
 Builds the prompts exactly as MiniOneRec rl.py does: the next-item task with SID histories (SidDataset), item title or
 description to SID (RLTitle2SidDataset), and the next-item task with title histories (RLSeqTitle2SidDataset). A fixed
-sample of each is scored over the full catalogue. Appends rows to results/tasks.jsonl.
+sample of each is scored over the full catalogue. Appends rows to results/eval/tasks.jsonl.
 """
 import argparse
 import json
@@ -16,19 +16,20 @@ import numpy as np
 import torch
 from transformers import AutoModelForCausalLM, AutoTokenizer
 
-from eval_exact import Trie, score
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from eval.eval_exact import Trie, score  # noqa: E402
+from rlgr_paths import EVAL, REPO, output  # noqa: E402
 
 KS = [1, 10, 16, 100, 500]
 
 
 def main():
     ap = argparse.ArgumentParser()
-    root = os.path.dirname(os.path.abspath(__file__))
     ap.add_argument("--ckpt", required=True)
     ap.add_argument("--tag", required=True)
     ap.add_argument("--limit", type=int, default=500, help="prompts per task")
     ap.add_argument("--batch_size", type=int, default=4)
-    ap.add_argument("--repo", default=os.path.join(root, "third_party", "MiniOneRec"))
+    ap.add_argument("--repo", default=REPO)
     a = ap.parse_args()
     sys.path.insert(0, a.repo)
     from data import RLSeqTitle2SidDataset, RLTitle2SidDataset, SidDataset
@@ -58,7 +59,7 @@ def main():
     dtype = torch.bfloat16 if device == "cuda" else torch.float32
     model = AutoModelForCausalLM.from_pretrained(a.ckpt, dtype=dtype, attn_implementation="sdpa").to(device).eval()
     trie = Trie(tok, os.path.join(base, "info", name + ".txt"))
-    out = os.path.join(root, "results", "tasks.jsonl")
+    out = output(EVAL, "tasks.jsonl")
     for task, items in pairs.items():
         prompts = [tok(p, add_special_tokens=False).input_ids for p, _ in items]  # as the GRPO trainer tokenizes them
         target = torch.tensor([trie.row[c.strip().strip('"')] for _, c in items])

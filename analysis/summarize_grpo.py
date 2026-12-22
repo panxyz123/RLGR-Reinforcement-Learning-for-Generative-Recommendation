@@ -1,4 +1,4 @@
-"""Summarize a GRPO log and extrapolate the time for one full epoch. Usage: python summarize_grpo.py log.jsonl"""
+"""Summarize a GRPO log and extrapolate the time for one full epoch. Usage: python analysis/summarize_grpo.py log.jsonl"""
 import json
 import sys
 
