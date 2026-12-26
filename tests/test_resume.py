@@ -50,7 +50,8 @@ def result(out):
         return log, f.read()
 
 
-@pytest.mark.parametrize("extra", [(), ("--anchor", "0.1"), ("--fix_labels", "own"), ("--fix_labels", "all")], ids=["grpo", "anchor", "own", "all"])
+@pytest.mark.parametrize("extra", [(), ("--anchor", "0.1"), ("--fix_labels", "own"), ("--fix_labels", "all"),
+                                   ("--fix_labels", "own", "--sdpo", "True")], ids=["grpo", "anchor", "own", "all", "sdpo"])
 def test_resume(tmp_path, extra):
     tok = tokenizer()
     ckpt = str(tmp_path / "ckpt")
@@ -61,7 +62,7 @@ def test_resume(tmp_path, extra):
     train(ckpt, parts, *extra, "--stop_at", "7")
     train(ckpt, parts, *extra)
     (log, weights), (log2, weights2) = result(whole), result(parts)
-    hits = sum(r["reward_std"] > 0 for r in log)
+    hits = sum(r.get("reward_std", r.get("sdpo_margin", 0)) != 0 for r in log)
     print(f"{len(log)} steps, {hits} with a reward signal")
     assert hits > 0, "without any reward the test would show nothing"
     assert log == log2 and weights == weights2

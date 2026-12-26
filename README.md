@@ -299,12 +299,11 @@ Mechanism:
 
 - [x] **P2-09** Penalty audit: which items receive negative advantages, by popularity and SFT rank, and how often they are the right answer for other users
 - [x] **P2-10** Locate the KL growth and where probability mass moves
-- [ ] **P2-11** Control runs, one factor at a time: penalty on misses x0.5 (done, no large effect), KL coefficient, group size, rank-aware term of the reward
+- [x] **P2-11** Control run: penalty on misses x0.5, no large effect. The other factors are under "Not planned for now" in P3
 - [x] **P2-14** Second seed of standard GRPO: which findings hold across seeds
 - [ ] **P2-15** Establish the cause of the recall loss; decided by P2-16
 - [ ] **P2-16** Experiment without penalties (`MISS=0`), two seeds, compared at step 346 under a rule fixed in advance
 - [x] **P2-13** Audit the reward labels: one target per history, and validation targets in the training reward; neither explains the recall loss
-- [ ] **P2-12** (optional) Control run with Qwen2.5-Instruct generation defaults in the rollouts (temperature 0.7, repetition penalty 1.1)
 
 **Exit:** an explanation of who gains and who loses that is supported by at least one control run.
 
@@ -312,19 +311,22 @@ Mechanism:
 
 Target: keep the NDCG@10 gain of GRPO with hit@500 no lower than SFT.
 
-Next:
+Next, all on corrected reward labels (`FIX_LABELS=own`) and in this order:
 
-- [ ] **P3-14** Two-stage traditional recommender on the same data (item CF, SASRec, text and popularity channels, LightGBM ranker), compared with SFT, GRPO and the anchor model (`scripts/s5_traditional.sh`)
-- [ ] **P3-12** Corrected reward labels: every training row is rewarded against its own target (`FIX_LABELS=own`). Upstream rewards 8,127 of 55,290 prompts against another item. The corrected version becomes the GRPO baseline; counting every next item seen after the same history as a hit (`FIX_LABELS=all`) is a separate method on top of it
-- [ ] **P3-03** Weight interpolation between the SFT and GRPO models: 25% GRPO keeps SFT recall with part of the NDCG@10 gain (one seed); other ratios and seed 1 open. Needs evaluation only, no training
+- [ ] **P3-12** Corrected reward labels as the GRPO baseline: every training row is rewarded against its own target. Upstream rewards 8,127 of 55,290 prompts against another item. Seed 1 trained; seed 42 open
+- [ ] **P3-15** Softmax DPO (`SDPO=1`) with 15 random negatives per target, as the reference without rollouts: is GRPO worth its cost when the reward is only hit or miss?
+- [ ] **P3-17** Partial credit in the reward: candidates close to the target earn part of the hit reward, by shared SID prefix or text similarity, so that groups without a hit still carry a signal
+- [ ] **P3-18** (`scripts/s6_fifth_channel.sh`) Generative model as a fifth retrieval channel next to the traditional four, 500 candidates after removing duplicates
+- [ ] **P3-03** Weight interpolation between the SFT and GRPO models: 25% GRPO keeps SFT recall with part of the NDCG@10 gain (one seed, upstream labels). Needs evaluation only, no training
 - [ ] **P3-09** Compare all methods on an NDCG@10 vs hit@500 trade-off plot, from saved results
 
-Done:
+Done, with the upstream labels:
 
 - [x] **P3-02** Candidate merging: GRPO for the first 10 to 50 slots, then SFT; keeps GRPO's NDCG@10 gain with SFT-level recall in both seeds
-- [x] **P3-06** Out-of-rollout anchor from Better Rankers, reimplemented (`ANCHOR=0.1`), full epoch, two seeds: SFT-level hit@500 with NDCG@10 above SFT, from one model
+- [x] **P3-06** Out-of-rollout anchor from Better Rankers, reimplemented (`ANCHOR=0.1`), full epoch, two seeds: SFT-level hit@500 with NDCG@10 above SFT, from one model. To be repeated on corrected labels
 - [x] **P3-10** Popularity-debiased advantages (inverse propensity weighting, `POP=0.5`): loses the head gain without restoring mid-popularity recall
 - [x] **P3-11** GRPO on the next-item task only, without the auxiliary title prompts: same head metrics, lower recall of rare items (one seed)
+- [x] **P3-14** Two-stage traditional recommender on the same data (item CF, SASRec, text and popularity channels, LightGBM ranker), compared with SFT, GRPO and the anchor model (`scripts/s5_traditional.sh`)
 
 Not planned for now:
 
@@ -332,9 +334,13 @@ Not planned for now:
 |---|---|
 | **P3-01** Checkpoint selection under a limit on hit@500 loss | No step works in both seeds: at step 692, seed 42 has NDCG@10 +0.48 with hit@500 -0.47, while seed 1 is at its lowest hit@500 (-4.8) |
 | **P3-04** Stronger KL regularization toward SFT | The KL term covers sampled tokens only, while the recall loss is among items that are not sampled; the anchor constrains those directly |
-| **P3-05** Ground-truth injection into each rollout group | Changes which prompts give a signal, and so overlaps with P3-12; it would be tested on top of corrected labels, not mixed with them |
+| **P3-05** Ground-truth injection into each rollout group | Not a standard part of GRPO; P3-15 tests a method that always contains the target by design |
 | **P3-07, P3-08** Lighter penalties on misses, and their ablations | Half the penalty changes nothing measurable, and no penalty removes the NDCG@10 gain together with the recall loss (full run on seed 1), so a weight in between is unlikely to give both |
 | **P3-13** Anchors from the whole catalogue (`SCOPE=mixed`) | The published version already brings hit@500 back to SFT level, so there is little left for the variant to recover |
+| **P3-16** GRPO with a reward model, the ranker of the traditional recommender | The generative model is meant to complement the other channels; rewarding it with their scores would make it more like them. MiniOneRec also reports reward hacking with a SASRec reward |
+| **P3-19** Every next item seen after the same history counts as a hit (`FIX_LABELS=all`) | Estimated to remove only 2.8% of the penalties, while halving all of them had no measurable effect |
+| **P3-20** An LLM as judge of the candidates | About 885,000 candidates to score per epoch; similarity to the target is already available from the item text embeddings (P3-17) |
+| Rest of **P2-11** (KL coefficient, group size, rank-aware term) and **P2-12** (Qwen2.5-Instruct generation defaults in the rollouts) | Tuning runs that do not address the missing signal: doubling the group raises the share of prompts with a hit from about 37% to 42% |
 
 **Exit:** at least one method shows a measured improvement over GRPO. Methods are selected on validation data only, without the 473 sequences whose targets leak into the reward.
 
@@ -397,6 +403,8 @@ results/        runs/  eval/  dumps/  figures/  serve/  env/  analysis/  traditi
 | `train/anchor.py` | Out-of-rollout anchor: which items are drawn, and the loss |
 | `train/labels.py` | Corrected reward labels (`FIX_LABELS=own` or `all`) |
 | `baselines/run_traditional.py`, `analysis/compare_traditional.py` | Traditional two-stage recommender, and its comparison with the generative models |
+| `train/sdpo.py` | Softmax DPO: random negatives and the loss (`SDPO=1`) |
+| `baselines/fifth_channel.py` | Four traditional channels against the same plus a generative one |
 | `train/ckpt_state.py` | Saves and restores training state outside pod-local disk |
 | `train/shrink_ckpt.py` | Stores a checkpoint in bfloat16 |
 | `train/interpolate.py` | Interpolates the weights of two checkpoints |
@@ -417,14 +425,14 @@ results/        runs/  eval/  dumps/  figures/  serve/  env/  analysis/  traditi
 | `analysis/candidate_merge.py` | Merges GRPO and SFT candidate lists |
 | `rlgr_paths.py` | All input and output locations; every script imports it |
 | `tests/` | Scoring, anchor and resume, each against a reference (`python -m pytest tests`, about 5 minutes) |
-| `scripts/` | Environment setup, smoke tests (`s0` to `s2`), full SFT (`s3`), full GRPO (`s4`), traditional baseline (`s5`), all CPU analyses (`run_analysis.sh`) |
+| `scripts/` | Environment setup, smoke tests (`s0` to `s2`), full SFT (`s3`), full GRPO (`s4`), traditional baseline (`s5`), fifth channel (`s6`), all CPU analyses (`run_analysis.sh`) |
 
 ## Current status and limitations
 
 - P0-03 is a pipeline check on 50 test sequences, not a benchmark: official beam search and exact scoring both gave hit@10 = 0.16, with no invalid SIDs.
 - Better Rankers uses Qwen2.5-1.5B-Instruct, so its numbers are a reference point, not a like-for-like comparison.
 - GRPO hyperparameters follow the published configuration (one epoch, learning rate 1e-5, 32 prompts per step, 16 candidates, KL coefficient 1e-3, gradient clipping at 0.3) and were not tuned for the 0.5B model. Held-out metrics plateau by mid-training while KL keeps rising, so training length is not the limit. The clip is active at every step, so it, rather than the learning rate, sets the update size. Methods are compared with baselines under the same configuration.
-- The end-of-training hit@500 change is -0.84 ±0.88 (seed 42) and -3.23 ±1.00 (seed 1), smaller than the loss of about 5.1 points published for Qwen2.5-1.5B-Instruct. The reason for the difference is open: model size, base vs Instruct weights, and rollout sampling settings all differ or may differ. P2-12 would test the last one.
+- The end-of-training hit@500 change is -0.84 ±0.88 (seed 42) and -3.23 ±1.00 (seed 1), smaller than the loss of about 5.1 points published for Qwen2.5-1.5B-Instruct. The reason for the difference is open: model size, base vs Instruct weights, and rollout sampling settings all differ or may differ. The last one was not tested.
 - 15 pairs of items share a SID in the released data. They are kept as is and counted as one SID.
 - The evaluation prompt follows the official script, whose wording differs from the SFT training prompt.
 

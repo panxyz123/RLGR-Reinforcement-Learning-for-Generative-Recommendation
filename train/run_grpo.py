@@ -21,6 +21,8 @@ Run from the MiniOneRec directory. Apart from the flags below, all arguments are
                is applied after group normalization (a scaled hit reward would cancel there). Auxiliary prompts keep 1.
   --fix_labels corrected reward labels (train/labels.py). own: every row is rewarded against its own target; all: in
                addition, every next item seen after the same prompt in training counts as a hit
+  --sdpo       replace GRPO by softmax DPO (train/sdpo.py): the row's own target against 15 random items, no rollouts;
+               needs --fix_labels own. --sdpo_beta is its beta, default 1
   --anchor     weight of the out-of-rollout anchor (train/anchor.py), 0.1 in the paper; 0 switches it off
   --anchor_scope  near (as in the paper) or mixed (half of the anchors from the whole catalogue)
   --stop_at    save, evaluate and stop after this step without changing the learning-rate schedule, unlike --max_steps;
@@ -41,14 +43,15 @@ sys.path.insert(0, os.getcwd())  # the MiniOneRec directory
 
 import fire
 import torch
-from transformers import GenerationConfig, TrainerCallback
+from transformers import GenerationConfig, Trainer, TrainerCallback
 from trl.trainer.utils import selective_log_softmax
 
 import rl
 from rlgr_paths import EVAL, ROOT
 from train.anchor import Anchors, anchor_kl
 from train.ckpt_state import Persist, restore, step_of
-from train.labels import Answers
+from train.labels import COLUMN, Answers
+from train.sdpo import Pairs, sdpo_loss
 
 # https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct/blob/main/generation_config.json
 MODEL_DEFAULTS = {
@@ -70,6 +73,8 @@ FIELDS = {  # output field -> name in the Trainer logs
     "diversity": "categorical_diversity",
     "pop_weight_mean": "pop_weight_mean",
     "anchor_kl": "anchor_kl",
+    "sdpo_win": "sdpo_win",
+    "sdpo_margin": "sdpo_margin",
     **{f"{k}_{g}": f"{k}_{g}" for k in ("groups", "signal", "signal_w") for g in ("rare", "mid", "popular")},
 }
 
@@ -175,7 +180,7 @@ def shared_prompt_logps(model, input_ids, attention_mask, logits_to_keep, G):
 
 
 def make_trainer(upstream, log_path, resume=None, callbacks=(), share_prompt=True, rollout_defaults=None, miss_weight=1.0,
-                 target_weight=None, main_prompts=(), target_count=None, anchor=None, answers=None):
+                 target_weight=None, main_prompts=(), target_count=None, anchor=None, answers=None, sdpo=None):
     class LoggedTrainer(upstream):
         def __init__(self, *a, **kw):
             self.clock = StepClock(log_path)
@@ -210,6 +215,8 @@ def make_trainer(upstream, log_path, resume=None, callbacks=(), share_prompt=Tru
 
             self.model.generate = timed
             self.anchors = Anchors(self.processing_class, **anchor) if anchor else None
+            if sdpo:
+                self.pairs, self.sdpo_beta = Pairs(self.processing_class, sdpo["info_file"], self.num_generations - 1, sdpo["seed"]), sdpo["beta"]
 
         def train(self, *a, **kw):
             return super().train(resume_from_checkpoint=resume)
@@ -233,7 +240,36 @@ def make_trainer(upstream, log_path, resume=None, callbacks=(), share_prompt=Tru
                 self.anchor_policy = scores
             return logps
 
+        def sdpo_inputs(self, inputs):
+            G = self.num_generations
+            rows = inputs[::G]  # the sampler repeats every prompt G times
+            assert all(x["prompt"] == rows[i // G]["prompt"] for i, x in enumerate(inputs))
+            enc = self.processing_class([x["prompt"] for x in rows], return_tensors="pt", padding=True, padding_side="left", add_special_tokens=False)
+            items = self.pairs.draw([x[COLUMN] for x in rows], self.state.global_step)
+            prompt, mask = enc["input_ids"], enc["attention_mask"]
+            if self.max_prompt_length is not None:
+                prompt, mask = prompt[:, -self.max_prompt_length:], mask[:, -self.max_prompt_length:]
+            comp = self.pairs.tokens[items].flatten(0, 1)
+            batch = Trainer._prepare_inputs(self, {
+                "input_ids": torch.cat([prompt.repeat_interleave(G, 0), comp], 1),
+                "attention_mask": torch.cat([mask.repeat_interleave(G, 0), torch.ones_like(comp)], 1)})
+            with torch.inference_mode():
+                batch["ref"] = shared_prompt_logps(self.ref_model, batch["input_ids"], batch["attention_mask"], 3, G)
+            return batch
+
+        def sdpo_step(self, model, batch):
+            G, ref = self.num_generations, batch["ref"].clone()
+            logps = shared_prompt_logps(model, batch["input_ids"], batch["attention_mask"], 3, G)
+            policy, ref_sum = logps.sum(1).view(-1, G), ref.sum(1).view(-1, G)
+            with torch.no_grad():
+                d = policy - ref_sum
+                self._metrics["sdpo_margin"].append((d[:, 0] - d[:, 1:].mean(1)).mean().item())
+                self._metrics["sdpo_win"].append((policy[:, 0] > policy[:, 1:].max(1).values).float().mean().item())
+            return sdpo_loss(policy, ref_sum, self.sdpo_beta)
+
         def compute_loss(self, model, inputs, *a, **kw):
+            if sdpo:
+                return self.sdpo_step(model, inputs)
             loss = super().compute_loss(model, inputs, *a, **kw)
             if self.anchors is None:
                 return loss
@@ -243,6 +279,8 @@ def make_trainer(upstream, log_path, resume=None, callbacks=(), share_prompt=Tru
             return loss + self.anchors.weight * kl
 
         def _prepare_inputs(self, inputs):
+            if sdpo:
+                return self.sdpo_inputs(inputs)
             out = super()._prepare_inputs(inputs)
             # The advantage is exactly 0 when all rewards in a group are equal
             adv = out["advantages"].view(-1, self.num_generations)
@@ -350,11 +388,12 @@ class DeviceOnly:
 def main(
     log_jsonl, output_dir, max_steps=-1, save_steps=0.1, optim=None, state_dir=None, run_name=None, eval_splits="",
     eval_limit=0, share_prompt=True, rollout_defaults=None, miss_weight=1.0, main_task_only=False, pop_alpha=0.0,
-    anchor=0.0, anchor_scope="near", stop_at=0, fix_labels=None, **kw
+    anchor=0.0, anchor_scope="near", stop_at=0, fix_labels=None, sdpo=False, sdpo_beta=1.0, **kw
 ):
     assert kw.get("reward_type", "rule") in {"rule", "ranking", "ranking_only"}
     assert 0 <= miss_weight <= 1 and pop_alpha >= 0 and anchor >= 0
     assert share_prompt or not anchor, "the anchor needs the shared-prompt code"
+    assert not sdpo or (fix_labels == "own" and share_prompt and not anchor and miss_weight == 1), "S-DPO needs --fix_labels own and no GRPO options"
     assert not fix_labels or (kw.get("reward_type") == "ranking" and not pop_alpha and not main_task_only), "not supported together"
     assert kw.get("sync_ref_model", False) is False, "the reference model must stay fixed at SFT, or kl_to_sft is meaningless"
     log_jsonl, output_dir = os.path.abspath(log_jsonl), os.path.abspath(output_dir)
@@ -418,7 +457,8 @@ def main(
         rl.RLTitle2SidDataset = answers.watch(rl.RLTitle2SidDataset, full_file=True)
     rl.ReReTrainer = make_trainer(rl.ReReTrainer, log_jsonl, resume, callbacks, share_prompt, rollout_defaults, miss_weight,
                                   target_weight, main_prompts, count,
-                                  dict(info_file=kw["info_file"], weight=anchor, scope=anchor_scope, seed=kw.get("seed", 42)) if anchor else None, answers)
+                                  dict(info_file=kw["info_file"], weight=anchor, scope=anchor_scope, seed=kw.get("seed", 42)) if anchor else None, answers,
+                                  dict(info_file=kw["info_file"], beta=sdpo_beta, seed=kw.get("seed", 42)) if sdpo else None)
     rl.AutoModelForCausalLM = DeviceOnly
     if main_task_only:
         rl.RLTitle2SidDataset = rl.RLSeqTitle2SidDataset = NoPrompts
