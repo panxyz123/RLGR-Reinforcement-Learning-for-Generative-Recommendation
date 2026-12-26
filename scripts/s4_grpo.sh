@@ -8,6 +8,7 @@
 # POP=<alpha> RUN=<new name> weights next-item groups by target popularity (c + 1)^-alpha after group normalization.
 # MAIN_ONLY=1 RUN=<new name> trains on the next-item task only, without the auxiliary title prompts.
 # ANCHOR=0.1 RUN=<new name> adds the out-of-rollout anchor (train/anchor.py); SCOPE=mixed changes which items it holds.
+# FIX_LABELS=1 RUN=<new name> uses corrected reward labels (train/labels.py).
 # STOP=<step> stops there for a short test; rerun without STOP to continue the same run.
 # SAVE sets the checkpoint interval: a fraction of the run if below 1, otherwise a number of steps.
 # BENCH=1 runs a few steps without saving or evaluating, to measure speed and memory.
@@ -51,6 +52,10 @@ fi
 if [ -n "${ANCHOR:-}" ]; then
   [ "$RUN" != grpo_base ] || { echo "set RUN to a new name"; exit 1; }
   EXTRA+=(--anchor "$ANCHOR" --anchor_scope "${SCOPE:-near}")
+fi
+if [ "${FIX_LABELS:-0}" = 1 ]; then
+  [ "$RUN" != grpo_base ] || { echo "set RUN to a new name"; exit 1; }
+  EXTRA+=(--fix_labels True)
 fi
 [ -n "${STOP:-}" ] && EXTRA+=(--stop_at "$STOP")
 OUT="$ROOT/out/$NAME"

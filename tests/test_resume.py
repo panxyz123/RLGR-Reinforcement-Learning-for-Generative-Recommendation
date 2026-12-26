@@ -1,6 +1,6 @@
 """A GRPO run that is stopped and resumed ends with the same log and weights as an uninterrupted one, byte for byte.
 
-Runs scripts/s4_grpo.sh logic on a tiny random model on the CPU, about 20 steps, with and without the anchor.
+Runs scripts/s4_grpo.sh logic on a tiny random model on the CPU, about 20 steps, with and without the anchor, and with corrected labels.
 """
 import json
 import os
@@ -39,6 +39,7 @@ def train(ckpt, out, *extra):
     env = {**os.environ, "CUDA_VISIBLE_DEVICES": "", "WANDB_MODE": "disabled", "TOKENIZERS_PARALLELISM": "false"}
     p = subprocess.run(cmd, cwd=REPO, env=env, capture_output=True, text=True)
     assert p.returncode == 0, p.stderr[-3000:]
+    return p.stdout
 
 
 def result(out):
@@ -49,7 +50,7 @@ def result(out):
         return log, f.read()
 
 
-@pytest.mark.parametrize("extra", [(), ("--anchor", "0.1")], ids=["grpo", "anchor"])
+@pytest.mark.parametrize("extra", [(), ("--anchor", "0.1"), ("--fix_labels", "True")], ids=["grpo", "anchor", "fix_labels"])
 def test_resume(tmp_path, extra):
     tok = tokenizer()
     ckpt = str(tmp_path / "ckpt")

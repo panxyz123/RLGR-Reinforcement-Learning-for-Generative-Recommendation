@@ -1,0 +1,6 @@
+next item, SID history: 38924 prompts, 8317 with several correct items; upstream rewards 6265 against another item than their own answer, 2545 against an item that is no correct answer
+title or description to SID: 6366 prompts, 0 with several correct items; upstream rewards 934 against another item than their own answer, 934 against an item that is no correct answer
+  of these, 934 title prompts take the next item of a one-item title history
+next item, title history: 10000 prompts, 2119 with several correct items; upstream rewards 928 against another item than their own answer, 0 against an item that is no correct answer
+.......
+7 passed in 16.75s

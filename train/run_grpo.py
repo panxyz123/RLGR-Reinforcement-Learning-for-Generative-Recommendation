@@ -19,6 +19,8 @@ Run from the MiniOneRec directory. Apart from the flags below, all arguments are
   --pop_alpha  popularity-debiased advantages: each next-item group is weighted by (c + 1)^-alpha, where c counts the
                target as a next item in the training file, normalized to mean 1 over the next-item prompts. The weight
                is applied after group normalization (a scaled hit reward would cancel there). Auxiliary prompts keep 1.
+  --fix_labels corrected reward labels (train/labels.py): all next items seen after the same prompt in training are hits,
+               and validation targets stay out of the reward
   --anchor     weight of the out-of-rollout anchor (train/anchor.py), 0.1 in the paper; 0 switches it off
   --anchor_scope  near (as in the paper) or mixed (half of the anchors from the whole catalogue)
   --stop_at    save, evaluate and stop after this step without changing the learning-rate schedule, unlike --max_steps;
@@ -46,6 +48,7 @@ import rl
 from rlgr_paths import EVAL, ROOT
 from train.anchor import Anchors, anchor_kl
 from train.ckpt_state import Persist, restore, step_of
+from train.labels import Answers
 
 # https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct/blob/main/generation_config.json
 MODEL_DEFAULTS = {
@@ -172,10 +175,13 @@ def shared_prompt_logps(model, input_ids, attention_mask, logits_to_keep, G):
 
 
 def make_trainer(upstream, log_path, resume=None, callbacks=(), share_prompt=True, rollout_defaults=None, miss_weight=1.0,
-                 target_weight=None, main_prompts=(), target_count=None, anchor=None):
+                 target_weight=None, main_prompts=(), target_count=None, anchor=None, answers=None):
     class LoggedTrainer(upstream):
         def __init__(self, *a, **kw):
             self.clock = StepClock(log_path)
+            if answers is not None:
+                answers.report(kw["train_dataset"]["prompt"], kw["prompt2history"], kw["history2target"])
+                kw["reward_funcs"] = answers.rewards(kw["args"].num_generations)
             super().__init__(*a, **kw)
             assert self.accelerator.num_processes == 1, "run_grpo.py supports a single GPU only"
             self.add_callback(self.clock)
@@ -344,11 +350,12 @@ class DeviceOnly:
 def main(
     log_jsonl, output_dir, max_steps=-1, save_steps=0.1, optim=None, state_dir=None, run_name=None, eval_splits="",
     eval_limit=0, share_prompt=True, rollout_defaults=None, miss_weight=1.0, main_task_only=False, pop_alpha=0.0,
-    anchor=0.0, anchor_scope="near", stop_at=0, **kw
+    anchor=0.0, anchor_scope="near", stop_at=0, fix_labels=False, **kw
 ):
     assert kw.get("reward_type", "rule") in {"rule", "ranking", "ranking_only"}
     assert 0 <= miss_weight <= 1 and pop_alpha >= 0 and anchor >= 0
     assert share_prompt or not anchor, "the anchor needs the shared-prompt code"
+    assert not fix_labels or (kw.get("reward_type") == "ranking" and not pop_alpha and not main_task_only), "not supported together"
     assert kw.get("sync_ref_model", False) is False, "the reference model must stay fixed at SFT, or kl_to_sft is meaningless"
     log_jsonl, output_dir = os.path.abspath(log_jsonl), os.path.abspath(output_dir)
     os.makedirs(os.path.dirname(log_jsonl), exist_ok=True)
@@ -403,9 +410,15 @@ def main(
         target_weight = popularity_weights(count, pop_alpha)
         rl.SidDataset = recording(rl.SidDataset, main_prompts)  # the next-item task (the eval copy adds unused prompts)
         print(f"[pop_alpha] {pop_alpha}: weights {min(target_weight.values()):.2f} to {max(target_weight.values()):.2f}", flush=True)
+    answers = None
+    if fix_labels:
+        answers = Answers(kw["train_file"])
+        rl.SidDataset = answers.watch(rl.SidDataset)
+        rl.RLSeqTitle2SidDataset = answers.watch(rl.RLSeqTitle2SidDataset)
+        rl.RLTitle2SidDataset = answers.watch(rl.RLTitle2SidDataset, full_file=True)
     rl.ReReTrainer = make_trainer(rl.ReReTrainer, log_jsonl, resume, callbacks, share_prompt, rollout_defaults, miss_weight,
                                   target_weight, main_prompts, count,
-                                  dict(info_file=kw["info_file"], weight=anchor, scope=anchor_scope, seed=kw.get("seed", 42)) if anchor else None)
+                                  dict(info_file=kw["info_file"], weight=anchor, scope=anchor_scope, seed=kw.get("seed", 42)) if anchor else None, answers)
     rl.AutoModelForCausalLM = DeviceOnly
     if main_task_only:
         rl.RLTitle2SidDataset = rl.RLSeqTitle2SidDataset = NoPrompts

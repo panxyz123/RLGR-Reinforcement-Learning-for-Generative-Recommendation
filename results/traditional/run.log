@@ -1,0 +1,229 @@
+[item_cf] {'decay': 0.5, 'damp': 0.0, 'backward': 0.0} {'hit@500': 0.5672009864364982, 'NDCG@10': 0.18247608669146959} (3 s)
+[item_cf] {'decay': 0.5, 'damp': 0.0, 'backward': 0.5} {'hit@500': 0.5721331689272503, 'NDCG@10': 0.1817945228401207} (3 s)
+[item_cf] {'decay': 0.5, 'damp': 0.0, 'backward': 1.0} {'hit@500': 0.5713111385121249, 'NDCG@10': 0.17468295013841506} (2 s)
+[item_cf] {'decay': 0.5, 'damp': 0.25, 'backward': 0.0} {'hit@500': 0.5665844636251541, 'NDCG@10': 0.17938162683568415} (4 s)
+[item_cf] {'decay': 0.5, 'damp': 0.25, 'backward': 0.5} {'hit@500': 0.5682285244554048, 'NDCG@10': 0.18215782848108003} (3 s)
+[item_cf] {'decay': 0.5, 'damp': 0.25, 'backward': 1.0} {'hit@500': 0.5694615700780928, 'NDCG@10': 0.1746795603429652} (3 s)
+[item_cf] {'decay': 0.5, 'damp': 0.5, 'backward': 0.0} {'hit@500': 0.5661734484175914, 'NDCG@10': 0.1708771681718727} (3 s)
+[item_cf] {'decay': 0.5, 'damp': 0.5, 'backward': 0.5} {'hit@500': 0.5661734484175914, 'NDCG@10': 0.17259448581627856} (3 s)
+[item_cf] {'decay': 0.5, 'damp': 0.5, 'backward': 1.0} {'hit@500': 0.5643238799835594, 'NDCG@10': 0.16809884445517684} (3 s)
+[item_cf] {'decay': 0.8, 'damp': 0.0, 'backward': 0.0} {'hit@500': 0.5678175092478421, 'NDCG@10': 0.17874069467834428} (3 s)
+[item_cf] {'decay': 0.8, 'damp': 0.0, 'backward': 0.5} {'hit@500': 0.5727496917385944, 'NDCG@10': 0.17705796664141743} (3 s)
+[item_cf] {'decay': 0.8, 'damp': 0.0, 'backward': 1.0} {'hit@500': 0.5727496917385944, 'NDCG@10': 0.17192639165206028} (3 s)
+[item_cf] {'decay': 0.8, 'damp': 0.25, 'backward': 0.0} {'hit@500': 0.5669954788327168, 'NDCG@10': 0.17668320273111285} (3 s)
+[item_cf] {'decay': 0.8, 'damp': 0.25, 'backward': 0.5} {'hit@500': 0.5690505548705302, 'NDCG@10': 0.1795110705575697} (3 s)
+[item_cf] {'decay': 0.8, 'damp': 0.25, 'backward': 1.0} {'hit@500': 0.5678175092478421, 'NDCG@10': 0.17429833906631212} (3 s)
+[item_cf] {'decay': 0.8, 'damp': 0.5, 'backward': 0.0} {'hit@500': 0.5655569256062475, 'NDCG@10': 0.1686639753764728} (3 s)
+[item_cf] {'decay': 0.8, 'damp': 0.5, 'backward': 0.5} {'hit@500': 0.564118372379778, 'NDCG@10': 0.1726001718527457} (3 s)
+[item_cf] {'decay': 0.8, 'damp': 0.5, 'backward': 1.0} {'hit@500': 0.5608302507192766, 'NDCG@10': 0.17059110354160195} (3 s)
+[item_cf] {'decay': 1.0, 'damp': 0.0, 'backward': 0.0} {'hit@500': 0.5676120016440608, 'NDCG@10': 0.1663908885914264} (3 s)
+[item_cf] {'decay': 1.0, 'damp': 0.0, 'backward': 0.5} {'hit@500': 0.5760378133990958, 'NDCG@10': 0.16590150050189897} (3 s)
+[item_cf] {'decay': 1.0, 'damp': 0.0, 'backward': 1.0} {'hit@500': 0.5760378133990958, 'NDCG@10': 0.1613409745066243} (3 s)
+[item_cf] {'decay': 1.0, 'damp': 0.25, 'backward': 0.0} {'hit@500': 0.5661734484175914, 'NDCG@10': 0.16593258565910832} (4 s)
+[item_cf] {'decay': 1.0, 'damp': 0.25, 'backward': 0.5} {'hit@500': 0.5676120016440608, 'NDCG@10': 0.16819726720486392} (4 s)
+[item_cf] {'decay': 1.0, 'damp': 0.25, 'backward': 1.0} {'hit@500': 0.5639128647759967, 'NDCG@10': 0.16527995676113408} (3 s)
+[item_cf] {'decay': 1.0, 'damp': 0.5, 'backward': 0.0} {'hit@500': 0.561035758323058, 'NDCG@10': 0.1539495451851182} (3 s)
+[item_cf] {'decay': 1.0, 'damp': 0.5, 'backward': 0.5} {'hit@500': 0.55980271270037, 'NDCG@10': 0.15977442531293742} (4 s)
+[item_cf] {'decay': 1.0, 'damp': 0.5, 'backward': 1.0} {'hit@500': 0.5571311138512125, 'NDCG@10': 0.15903116524871527} (3 s)
+[item_cf] chosen by hit@500: {'decay': 1.0, 'damp': 0.0, 'backward': 0.5} {'hit@500': 0.5760378133990958, 'NDCG@10': 0.16590150050189897}
+[content] {'decay': 0.3} {'hit@500': 0.4422523633374435, 'NDCG@10': 0.10601838792786826} (4 s)
+[content] {'decay': 0.5} {'hit@500': 0.4545828195643239, 'NDCG@10': 0.10611894674504792} (4 s)
+[content] {'decay': 0.8} {'hit@500': 0.46280312371557747, 'NDCG@10': 0.08032684747241123} (4 s)
+[content] {'decay': 1.0} {'hit@500': 0.448623099054665, 'NDCG@10': 0.06465099970459162} (4 s)
+[content] chosen by hit@500: {'decay': 0.8} {'hit@500': 0.46280312371557747, 'NDCG@10': 0.08032684747241123}
+/opt/conda/lib/python3.11/site-packages/torch/cuda/__init__.py:218: UserWarning: 
+NVIDIA RTX PRO 6000 Blackwell Max-Q Workstation Edition MIG 1g.24gb with CUDA capability sm_120 is not compatible with the current PyTorch installation.
+The current PyTorch install supports CUDA capabilities sm_50 sm_60 sm_70 sm_75 sm_80 sm_86 sm_90.
+If you want to use the NVIDIA RTX PRO 6000 Blackwell Max-Q Workstation Edition MIG 1g.24gb GPU with PyTorch, please check the instructions at https://pytorch.org/get-started/locally/
+
+  warnings.warn(
+Traceback (most recent call last):
+  File "/home/yup031/RLGR/baselines/run_traditional.py", line 293, in <module>
+    Runner(a).run()
+  File "/home/yup031/RLGR/baselines/run_traditional.py", line 239, in run
+    self.choose_channels()
+  File "/home/yup031/RLGR/baselines/run_traditional.py", line 135, in choose_channels
+    s, r = self.tune("sasrec", grid[:2] if self.a.smoke else grid, sasrec, key)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/yup031/RLGR/baselines/run_traditional.py", line 91, in tune
+    self.done[k] = run(**setting)
+                   ^^^^^^^^^^^^^^
+  File "/home/yup031/RLGR/baselines/run_traditional.py", line 129, in sasrec
+    ch.train_sasrec(tr, d.n_items, dim, dropout, lr, SEEDS[0], 3 if self.a.smoke else 200, on_epoch)
+  File "/home/yup031/RLGR/baselines/channels.py", line 131, in train_sasrec
+    loss = F.cross_entropy(model(hist[idx]), item[idx])
+                                 ~~~~^^^^^
+RuntimeError: CUDA error: no kernel image is available for execution on the device
+CUDA kernel errors might be asynchronously reported at some other API call, so the stacktrace below might be incorrect.
+For debugging consider passing CUDA_LAUNCH_BLOCKING=1.
+Compile with `TORCH_USE_CUDA_DSA` to enable device-side assertions.
+
+[item_cf] chosen by hit@500: {'decay': 1.0, 'damp': 0.0, 'backward': 0.5} {'hit@500': 0.5760378133990958, 'NDCG@10': 0.16590150050189897}
+[content] chosen by hit@500: {'decay': 0.8} {'hit@500': 0.46280312371557747, 'NDCG@10': 0.08032684747241123}
+[sasrec] {'dim': 64, 'dropout': 0.2, 'lr': 0.001} {'hit@500': 0.5817920263049733, 'NDCG@10': 0.180808820610195, 'epoch_hit@500': 8, 'epoch_NDCG@10': 12} (37 s)
+[sasrec] {'dim': 64, 'dropout': 0.2, 'lr': 0.0003} {'hit@500': 0.5752157829839704, 'NDCG@10': 0.17569725538295022, 'epoch_hit@500': 13, 'epoch_NDCG@10': 51} (66 s)
+[sasrec] {'dim': 64, 'dropout': 0.5, 'lr': 0.001} {'hit@500': 0.5826140567200987, 'NDCG@10': 0.17928361754089564, 'epoch_hit@500': 65, 'epoch_NDCG@10': 65} (81 s)
+[sasrec] {'dim': 64, 'dropout': 0.5, 'lr': 0.0003} {'hit@500': 0.5826140567200987, 'NDCG@10': 0.17610191850551432, 'epoch_hit@500': 106, 'epoch_NDCG@10': 111} (139 s)
+[sasrec] {'dim': 128, 'dropout': 0.2, 'lr': 0.001} {'hit@500': 0.583436087135224, 'NDCG@10': 0.18320975987046892, 'epoch_hit@500': 4, 'epoch_NDCG@10': 6} (19 s)
+[sasrec] {'dim': 128, 'dropout': 0.2, 'lr': 0.0003} {'hit@500': 0.5875462392108508, 'NDCG@10': 0.18238315936069785, 'epoch_hit@500': 9, 'epoch_NDCG@10': 13} (28 s)
+[sasrec] {'dim': 128, 'dropout': 0.5, 'lr': 0.001} {'hit@500': 0.5793259350595972, 'NDCG@10': 0.18015699734163176, 'epoch_hit@500': 10, 'epoch_NDCG@10': 15} (35 s)
+[sasrec] {'dim': 128, 'dropout': 0.5, 'lr': 0.0003} {'hit@500': 0.5832305795314426, 'NDCG@10': 0.17909826785205696, 'epoch_hit@500': 14, 'epoch_NDCG@10': 51} (69 s)
+[sasrec] chosen by hit@500: {'dim': 128, 'dropout': 0.2, 'lr': 0.0003} {'hit@500': 0.5875462392108508, 'NDCG@10': 0.18238315936069785, 'epoch_hit@500': 9, 'epoch_NDCG@10': 13}
+[sasrec] chosen by NDCG@10: {'dim': 128, 'dropout': 0.2, 'lr': 0.001} {'hit@500': 0.583436087135224, 'NDCG@10': 0.18320975987046892, 'epoch_hit@500': 4, 'epoch_NDCG@10': 6}
+[fusion] {'k': 10, 'item_cf': 0.0, 'sasrec': 1.0, 'content': 0.0, 'popular': 0.0} {'hit@500': 0.5875462392108508, 'NDCG@10': 0.17489666242948904} (0 s)
+[fusion] {'k': 10, 'item_cf': 0.0, 'sasrec': 1.0, 'content': 0.0, 'popular': 0.25} {'hit@500': 0.594944512946979, 'NDCG@10': 0.16579642633937974} (0 s)
+[fusion] {'k': 10, 'item_cf': 0.0, 'sasrec': 1.0, 'content': 0.0, 'popular': 0.5} {'hit@500': 0.5965885737772297, 'NDCG@10': 0.15042524246295885} (0 s)
+[fusion] {'k': 10, 'item_cf': 0.0, 'sasrec': 1.0, 'content': 0.0, 'popular': 1.0} {'hit@500': 0.5908343608713522, 'NDCG@10': 0.12038805425184933} (0 s)
+[fusion] {'k': 10, 'item_cf': 0.0, 'sasrec': 1.0, 'content': 0.25, 'popular': 0.0} {'hit@500': 0.6117961364570489, 'NDCG@10': 0.17164063650910788} (0 s)
+[fusion] {'k': 10, 'item_cf': 0.0, 'sasrec': 1.0, 'content': 0.25, 'popular': 0.25} {'hit@500': 0.6159062885326757, 'NDCG@10': 0.16875790345671526} (0 s)
+[fusion] {'k': 10, 'item_cf': 0.0, 'sasrec': 1.0, 'content': 0.25, 'popular': 0.5} {'hit@500': 0.6152897657213316, 'NDCG@10': 0.16037953058755824} (0 s)
+[fusion] {'k': 10, 'item_cf': 0.0, 'sasrec': 1.0, 'content': 0.25, 'popular': 1.0} {'hit@500': 0.613029182079737, 'NDCG@10': 0.13451824556763434} (0 s)
+[fusion] {'k': 10, 'item_cf': 0.0, 'sasrec': 1.0, 'content': 0.5, 'popular': 0.0} {'hit@500': 0.6062474311549527, 'NDCG@10': 0.16672816788297387} (0 s)
+[fusion] {'k': 10, 'item_cf': 0.0, 'sasrec': 1.0, 'content': 0.5, 'popular': 0.25} {'hit@500': 0.6126181668721743, 'NDCG@10': 0.1654177520285704} (0 s)
+[fusion] {'k': 10, 'item_cf': 0.0, 'sasrec': 1.0, 'content': 0.5, 'popular': 0.5} {'hit@500': 0.6200164406083025, 'NDCG@10': 0.16264939142383594} (0 s)
+[fusion] {'k': 10, 'item_cf': 0.0, 'sasrec': 1.0, 'content': 0.5, 'popular': 1.0} {'hit@500': 0.613029182079737, 'NDCG@10': 0.14388569013986038} (0 s)
+[fusion] {'k': 10, 'item_cf': 0.0, 'sasrec': 1.0, 'content': 1.0, 'popular': 0.0} {'hit@500': 0.5990546650226058, 'NDCG@10': 0.15502180587187353} (0 s)
+[fusion] {'k': 10, 'item_cf': 0.0, 'sasrec': 1.0, 'content': 1.0, 'popular': 0.25} {'hit@500': 0.6068639539662968, 'NDCG@10': 0.1559096787501423} (0 s)
+[fusion] {'k': 10, 'item_cf': 0.0, 'sasrec': 1.0, 'content': 1.0, 'popular': 0.5} {'hit@500': 0.6105630908343609, 'NDCG@10': 0.15555101447714198} (0 s)
+[fusion] {'k': 10, 'item_cf': 0.0, 'sasrec': 1.0, 'content': 1.0, 'popular': 1.0} {'hit@500': 0.6105630908343609, 'NDCG@10': 0.14766793065080602} (0 s)
+[fusion] {'k': 10, 'item_cf': 0.25, 'sasrec': 1.0, 'content': 0.0, 'popular': 0.0} {'hit@500': 0.6117961364570489, 'NDCG@10': 0.17944115475004205} (0 s)
+[fusion] {'k': 10, 'item_cf': 0.25, 'sasrec': 1.0, 'content': 0.0, 'popular': 0.25} {'hit@500': 0.6144677353062064, 'NDCG@10': 0.17327738857438824} (0 s)
+[fusion] {'k': 10, 'item_cf': 0.25, 'sasrec': 1.0, 'content': 0.0, 'popular': 0.5} {'hit@500': 0.614262227702425, 'NDCG@10': 0.16460819504958496} (0 s)
+[fusion] {'k': 10, 'item_cf': 0.25, 'sasrec': 1.0, 'content': 0.0, 'popular': 1.0} {'hit@500': 0.6107685984381422, 'NDCG@10': 0.13705186319655915} (0 s)
+[fusion] {'k': 10, 'item_cf': 0.25, 'sasrec': 1.0, 'content': 0.25, 'popular': 0.0} {'hit@500': 0.6288532675709001, 'NDCG@10': 0.177261657690116} (0 s)
+[fusion] {'k': 10, 'item_cf': 0.25, 'sasrec': 1.0, 'content': 0.25, 'popular': 0.25} {'hit@500': 0.6280312371557748, 'NDCG@10': 0.17475331408277647} (0 s)
+[fusion] {'k': 10, 'item_cf': 0.25, 'sasrec': 1.0, 'content': 0.25, 'popular': 0.5} {'hit@500': 0.6282367447595562, 'NDCG@10': 0.16756893190046165} (0 s)
+[fusion] {'k': 10, 'item_cf': 0.25, 'sasrec': 1.0, 'content': 0.25, 'popular': 1.0} {'hit@500': 0.6247431154952733, 'NDCG@10': 0.1465787460950363} (0 s)
+[fusion] {'k': 10, 'item_cf': 0.25, 'sasrec': 1.0, 'content': 0.5, 'popular': 0.0} {'hit@500': 0.6224825318536786, 'NDCG@10': 0.1721129476071072} (0 s)
+[fusion] {'k': 10, 'item_cf': 0.25, 'sasrec': 1.0, 'content': 0.5, 'popular': 0.25} {'hit@500': 0.6263871763255241, 'NDCG@10': 0.17208068677183577} (0 s)
+[fusion] {'k': 10, 'item_cf': 0.25, 'sasrec': 1.0, 'content': 0.5, 'popular': 0.5} {'hit@500': 0.6280312371557748, 'NDCG@10': 0.1682345236821286} (0 s)
+[fusion] {'k': 10, 'item_cf': 0.25, 'sasrec': 1.0, 'content': 0.5, 'popular': 1.0} {'hit@500': 0.6243321002877107, 'NDCG@10': 0.15354347359473913} (0 s)
+[fusion] {'k': 10, 'item_cf': 0.25, 'sasrec': 1.0, 'content': 1.0, 'popular': 0.0} {'hit@500': 0.6117961364570489, 'NDCG@10': 0.16378443423649294} (0 s)
+[fusion] {'k': 10, 'item_cf': 0.25, 'sasrec': 1.0, 'content': 1.0, 'popular': 0.25} {'hit@500': 0.6173448417591451, 'NDCG@10': 0.16319064618892845} (0 s)
+[fusion] {'k': 10, 'item_cf': 0.25, 'sasrec': 1.0, 'content': 1.0, 'popular': 0.5} {'hit@500': 0.6181668721742705, 'NDCG@10': 0.1628924946003746} (0 s)
+[fusion] {'k': 10, 'item_cf': 0.25, 'sasrec': 1.0, 'content': 1.0, 'popular': 1.0} {'hit@500': 0.6218660090423346, 'NDCG@10': 0.15559839125897065} (0 s)
+[fusion] {'k': 10, 'item_cf': 0.5, 'sasrec': 1.0, 'content': 0.0, 'popular': 0.0} {'hit@500': 0.6144677353062064, 'NDCG@10': 0.1817347309927937} (0 s)
+[fusion] {'k': 10, 'item_cf': 0.5, 'sasrec': 1.0, 'content': 0.0, 'popular': 0.25} {'hit@500': 0.6132346896835182, 'NDCG@10': 0.17596234144774694} (0 s)
+[fusion] {'k': 10, 'item_cf': 0.5, 'sasrec': 1.0, 'content': 0.0, 'popular': 0.5} {'hit@500': 0.613029182079737, 'NDCG@10': 0.16934416346984377} (0 s)
+[fusion] {'k': 10, 'item_cf': 0.5, 'sasrec': 1.0, 'content': 0.0, 'popular': 1.0} {'hit@500': 0.6113851212494862, 'NDCG@10': 0.14715432780875948} (0 s)
+[fusion] {'k': 10, 'item_cf': 0.5, 'sasrec': 1.0, 'content': 0.25, 'popular': 0.0} {'hit@500': 0.6282367447595562, 'NDCG@10': 0.18025221530819557} (0 s)
+[fusion] {'k': 10, 'item_cf': 0.5, 'sasrec': 1.0, 'content': 0.25, 'popular': 0.25} {'hit@500': 0.6263871763255241, 'NDCG@10': 0.17752346081528983} (0 s)
+[fusion] {'k': 10, 'item_cf': 0.5, 'sasrec': 1.0, 'content': 0.25, 'popular': 0.5} {'hit@500': 0.6284422523633374, 'NDCG@10': 0.17273610553217558} (0 s)
+[fusion] {'k': 10, 'item_cf': 0.5, 'sasrec': 1.0, 'content': 0.25, 'popular': 1.0} {'hit@500': 0.62577065351418, 'NDCG@10': 0.15574678968140215} (0 s)
+[fusion] {'k': 10, 'item_cf': 0.5, 'sasrec': 1.0, 'content': 0.5, 'popular': 0.0} {'hit@500': 0.6272092067406494, 'NDCG@10': 0.17666526857552967} (0 s)
+[fusion] {'k': 10, 'item_cf': 0.5, 'sasrec': 1.0, 'content': 0.5, 'popular': 0.25} {'hit@500': 0.627003699136868, 'NDCG@10': 0.17542958327397215} (0 s)
+[fusion] {'k': 10, 'item_cf': 0.5, 'sasrec': 1.0, 'content': 0.5, 'popular': 0.5} {'hit@500': 0.6265926839293053, 'NDCG@10': 0.17175340617934337} (0 s)
+[fusion] {'k': 10, 'item_cf': 0.5, 'sasrec': 1.0, 'content': 0.5, 'popular': 1.0} {'hit@500': 0.6247431154952733, 'NDCG@10': 0.1586749192167015} (0 s)
+[fusion] {'k': 10, 'item_cf': 0.5, 'sasrec': 1.0, 'content': 1.0, 'popular': 0.0} {'hit@500': 0.6144677353062064, 'NDCG@10': 0.16735515145396965} (0 s)
+[fusion] {'k': 10, 'item_cf': 0.5, 'sasrec': 1.0, 'content': 1.0, 'popular': 0.25} {'hit@500': 0.6196054254007398, 'NDCG@10': 0.16775002273430648} (0 s)
+[fusion] {'k': 10, 'item_cf': 0.5, 'sasrec': 1.0, 'content': 1.0, 'popular': 0.5} {'hit@500': 0.6224825318536786, 'NDCG@10': 0.1673542088707081} (0 s)
+[fusion] {'k': 10, 'item_cf': 0.5, 'sasrec': 1.0, 'content': 1.0, 'popular': 1.0} {'hit@500': 0.62577065351418, 'NDCG@10': 0.16041233757188844} (0 s)
+[fusion] {'k': 10, 'item_cf': 1.0, 'sasrec': 1.0, 'content': 0.0, 'popular': 0.0} {'hit@500': 0.6134401972872996, 'NDCG@10': 0.1805629272973845} (0 s)
+[fusion] {'k': 10, 'item_cf': 1.0, 'sasrec': 1.0, 'content': 0.0, 'popular': 0.25} {'hit@500': 0.6146732429099877, 'NDCG@10': 0.17771814404443842} (0 s)
+[fusion] {'k': 10, 'item_cf': 1.0, 'sasrec': 1.0, 'content': 0.0, 'popular': 0.5} {'hit@500': 0.6128236744759556, 'NDCG@10': 0.17377972567580652} (0 s)
+[fusion] {'k': 10, 'item_cf': 1.0, 'sasrec': 1.0, 'content': 0.0, 'popular': 1.0} {'hit@500': 0.6080969995889848, 'NDCG@10': 0.15912089622467698} (0 s)
+[fusion] {'k': 10, 'item_cf': 1.0, 'sasrec': 1.0, 'content': 0.25, 'popular': 0.0} {'hit@500': 0.625154130702836, 'NDCG@10': 0.18159922807773007} (0 s)
+[fusion] {'k': 10, 'item_cf': 1.0, 'sasrec': 1.0, 'content': 0.25, 'popular': 0.25} {'hit@500': 0.6267981915330867, 'NDCG@10': 0.1796643299515627} (0 s)
+[fusion] {'k': 10, 'item_cf': 1.0, 'sasrec': 1.0, 'content': 0.25, 'popular': 0.5} {'hit@500': 0.6233045622688039, 'NDCG@10': 0.17547047665692184} (0 s)
+[fusion] {'k': 10, 'item_cf': 1.0, 'sasrec': 1.0, 'content': 0.25, 'popular': 1.0} {'hit@500': 0.6228935470612412, 'NDCG@10': 0.16282585519470205} (0 s)
+[fusion] {'k': 10, 'item_cf': 1.0, 'sasrec': 1.0, 'content': 0.5, 'popular': 0.0} {'hit@500': 0.6245376078914919, 'NDCG@10': 0.18017394733050457} (0 s)
+[fusion] {'k': 10, 'item_cf': 1.0, 'sasrec': 1.0, 'content': 0.5, 'popular': 0.25} {'hit@500': 0.6255651459103987, 'NDCG@10': 0.1780570450000636} (0 s)
+[fusion] {'k': 10, 'item_cf': 1.0, 'sasrec': 1.0, 'content': 0.5, 'popular': 0.5} {'hit@500': 0.6249486230990546, 'NDCG@10': 0.17459351068934162} (0 s)
+[fusion] {'k': 10, 'item_cf': 1.0, 'sasrec': 1.0, 'content': 0.5, 'popular': 1.0} {'hit@500': 0.6235100698725853, 'NDCG@10': 0.16542541221335846} (0 s)
+[fusion] {'k': 10, 'item_cf': 1.0, 'sasrec': 1.0, 'content': 1.0, 'popular': 0.0} {'hit@500': 0.6165228113440198, 'NDCG@10': 0.17451011898278024} (0 s)
+[fusion] {'k': 10, 'item_cf': 1.0, 'sasrec': 1.0, 'content': 1.0, 'popular': 0.25} {'hit@500': 0.6220715166461159, 'NDCG@10': 0.17326442650374688} (0 s)
+[fusion] {'k': 10, 'item_cf': 1.0, 'sasrec': 1.0, 'content': 1.0, 'popular': 0.5} {'hit@500': 0.6224825318536786, 'NDCG@10': 0.17115032631610178} (0 s)
+[fusion] {'k': 10, 'item_cf': 1.0, 'sasrec': 1.0, 'content': 1.0, 'popular': 1.0} {'hit@500': 0.6261816687217427, 'NDCG@10': 0.16552117948191541} (0 s)
+[fusion] {'k': 60, 'item_cf': 0.0, 'sasrec': 1.0, 'content': 0.0, 'popular': 0.0} {'hit@500': 0.5875462392108508, 'NDCG@10': 0.17489666242948904} (0 s)
+[fusion] {'k': 60, 'item_cf': 0.0, 'sasrec': 1.0, 'content': 0.0, 'popular': 0.25} {'hit@500': 0.5953555281545417, 'NDCG@10': 0.13270434761808517} (0 s)
+[fusion] {'k': 60, 'item_cf': 0.0, 'sasrec': 1.0, 'content': 0.0, 'popular': 0.5} {'hit@500': 0.5963830661734484, 'NDCG@10': 0.11278040886424591} (0 s)
+[fusion] {'k': 60, 'item_cf': 0.0, 'sasrec': 1.0, 'content': 0.0, 'popular': 1.0} {'hit@500': 0.5908343608713522, 'NDCG@10': 0.0858003706582053} (0 s)
+[fusion] {'k': 60, 'item_cf': 0.0, 'sasrec': 1.0, 'content': 0.25, 'popular': 0.0} {'hit@500': 0.6115906288532675, 'NDCG@10': 0.16802645567905566} (0 s)
+[fusion] {'k': 60, 'item_cf': 0.0, 'sasrec': 1.0, 'content': 0.25, 'popular': 0.25} {'hit@500': 0.6163173037402384, 'NDCG@10': 0.15804731073072611} (0 s)
+[fusion] {'k': 60, 'item_cf': 0.0, 'sasrec': 1.0, 'content': 0.25, 'popular': 0.5} {'hit@500': 0.6183723797780518, 'NDCG@10': 0.13931725218148922} (0 s)
+[fusion] {'k': 60, 'item_cf': 0.0, 'sasrec': 1.0, 'content': 0.25, 'popular': 1.0} {'hit@500': 0.6113851212494862, 'NDCG@10': 0.10948715839056883} (0 s)
+[fusion] {'k': 60, 'item_cf': 0.0, 'sasrec': 1.0, 'content': 0.5, 'popular': 0.0} {'hit@500': 0.6062474311549527, 'NDCG@10': 0.16077436566793915} (0 s)
+[fusion] {'k': 60, 'item_cf': 0.0, 'sasrec': 1.0, 'content': 0.5, 'popular': 0.25} {'hit@500': 0.6146732429099877, 'NDCG@10': 0.15813064971002086} (0 s)
+[fusion] {'k': 60, 'item_cf': 0.0, 'sasrec': 1.0, 'content': 0.5, 'popular': 0.5} {'hit@500': 0.6191944101931771, 'NDCG@10': 0.15103089023529626} (0 s)
+[fusion] {'k': 60, 'item_cf': 0.0, 'sasrec': 1.0, 'content': 0.5, 'popular': 1.0} {'hit@500': 0.6140567200986436, 'NDCG@10': 0.12563696282125786} (0 s)
+[fusion] {'k': 60, 'item_cf': 0.0, 'sasrec': 1.0, 'content': 1.0, 'popular': 0.0} {'hit@500': 0.5998766954377311, 'NDCG@10': 0.1471079351299875} (0 s)
+[fusion] {'k': 60, 'item_cf': 0.0, 'sasrec': 1.0, 'content': 1.0, 'popular': 0.25} {'hit@500': 0.6089190300041102, 'NDCG@10': 0.15102700870853983} (0 s)
+[fusion] {'k': 60, 'item_cf': 0.0, 'sasrec': 1.0, 'content': 1.0, 'popular': 0.5} {'hit@500': 0.6117961364570489, 'NDCG@10': 0.14991531400533817} (0 s)
+[fusion] {'k': 60, 'item_cf': 0.0, 'sasrec': 1.0, 'content': 1.0, 'popular': 1.0} {'hit@500': 0.6150842581175503, 'NDCG@10': 0.14176645941398258} (0 s)
+[fusion] {'k': 60, 'item_cf': 0.25, 'sasrec': 1.0, 'content': 0.0, 'popular': 0.0} {'hit@500': 0.6099465680230168, 'NDCG@10': 0.18187763342041272} (0 s)
+[fusion] {'k': 60, 'item_cf': 0.25, 'sasrec': 1.0, 'content': 0.0, 'popular': 0.25} {'hit@500': 0.6134401972872996, 'NDCG@10': 0.1560802161089794} (0 s)
+[fusion] {'k': 60, 'item_cf': 0.25, 'sasrec': 1.0, 'content': 0.0, 'popular': 0.5} {'hit@500': 0.6126181668721743, 'NDCG@10': 0.1339098748719981} (0 s)
+[fusion] {'k': 60, 'item_cf': 0.25, 'sasrec': 1.0, 'content': 0.0, 'popular': 1.0} {'hit@500': 0.6087135224003288, 'NDCG@10': 0.10307644130449942} (0 s)
+[fusion] {'k': 60, 'item_cf': 0.25, 'sasrec': 1.0, 'content': 0.25, 'popular': 0.0} {'hit@500': 0.6309083436087135, 'NDCG@10': 0.1756494915640657} (0 s)
+[fusion] {'k': 60, 'item_cf': 0.25, 'sasrec': 1.0, 'content': 0.25, 'popular': 0.25} {'hit@500': 0.6290587751746815, 'NDCG@10': 0.167184864587864} (0 s)
+[fusion] {'k': 60, 'item_cf': 0.25, 'sasrec': 1.0, 'content': 0.25, 'popular': 0.5} {'hit@500': 0.6278257295519934, 'NDCG@10': 0.15456799611065444} (0 s)
+[fusion] {'k': 60, 'item_cf': 0.25, 'sasrec': 1.0, 'content': 0.25, 'popular': 1.0} {'hit@500': 0.6204274558158652, 'NDCG@10': 0.12331726237967196} (0 s)
+[fusion] {'k': 60, 'item_cf': 0.25, 'sasrec': 1.0, 'content': 0.5, 'popular': 0.0} {'hit@500': 0.6245376078914919, 'NDCG@10': 0.1687669251415051} (0 s)
+[fusion] {'k': 60, 'item_cf': 0.25, 'sasrec': 1.0, 'content': 0.5, 'popular': 0.25} {'hit@500': 0.6280312371557748, 'NDCG@10': 0.16546287940947976} (0 s)
+[fusion] {'k': 60, 'item_cf': 0.25, 'sasrec': 1.0, 'content': 0.5, 'popular': 0.5} {'hit@500': 0.6280312371557748, 'NDCG@10': 0.15887750806329062} (0 s)
+[fusion] {'k': 60, 'item_cf': 0.25, 'sasrec': 1.0, 'content': 0.5, 'popular': 1.0} {'hit@500': 0.6245376078914919, 'NDCG@10': 0.13660870444630463} (0 s)
+[fusion] {'k': 60, 'item_cf': 0.25, 'sasrec': 1.0, 'content': 1.0, 'popular': 0.0} {'hit@500': 0.612412659268393, 'NDCG@10': 0.15821220437063652} (0 s)
+[fusion] {'k': 60, 'item_cf': 0.25, 'sasrec': 1.0, 'content': 1.0, 'popular': 0.25} {'hit@500': 0.6193999177969585, 'NDCG@10': 0.1589115063899526} (0 s)
+[fusion] {'k': 60, 'item_cf': 0.25, 'sasrec': 1.0, 'content': 1.0, 'popular': 0.5} {'hit@500': 0.6208384710234278, 'NDCG@10': 0.15656354870101086} (0 s)
+[fusion] {'k': 60, 'item_cf': 0.25, 'sasrec': 1.0, 'content': 1.0, 'popular': 1.0} {'hit@500': 0.6224825318536786, 'NDCG@10': 0.1477019304820783} (0 s)
+[fusion] {'k': 60, 'item_cf': 0.5, 'sasrec': 1.0, 'content': 0.0, 'popular': 0.0} {'hit@500': 0.6150842581175503, 'NDCG@10': 0.18267029447451819} (0 s)
+[fusion] {'k': 60, 'item_cf': 0.5, 'sasrec': 1.0, 'content': 0.0, 'popular': 0.25} {'hit@500': 0.6122071516646116, 'NDCG@10': 0.16313637299701791} (0 s)
+[fusion] {'k': 60, 'item_cf': 0.5, 'sasrec': 1.0, 'content': 0.0, 'popular': 0.5} {'hit@500': 0.6159062885326757, 'NDCG@10': 0.14499352570301544} (0 s)
+[fusion] {'k': 60, 'item_cf': 0.5, 'sasrec': 1.0, 'content': 0.0, 'popular': 1.0} {'hit@500': 0.6115906288532675, 'NDCG@10': 0.11485658633675308} (0 s)
+[fusion] {'k': 60, 'item_cf': 0.5, 'sasrec': 1.0, 'content': 0.25, 'popular': 0.0} {'hit@500': 0.6292642827784628, 'NDCG@10': 0.17743099701220325} (0 s)
+[fusion] {'k': 60, 'item_cf': 0.5, 'sasrec': 1.0, 'content': 0.25, 'popular': 0.25} {'hit@500': 0.6280312371557748, 'NDCG@10': 0.17037131407498776} (0 s)
+[fusion] {'k': 60, 'item_cf': 0.5, 'sasrec': 1.0, 'content': 0.25, 'popular': 0.5} {'hit@500': 0.6282367447595562, 'NDCG@10': 0.15946984034409956} (0 s)
+[fusion] {'k': 60, 'item_cf': 0.5, 'sasrec': 1.0, 'content': 0.25, 'popular': 1.0} {'hit@500': 0.6224825318536786, 'NDCG@10': 0.1332208647109683} (0 s)
+[fusion] {'k': 60, 'item_cf': 0.5, 'sasrec': 1.0, 'content': 0.5, 'popular': 0.0} {'hit@500': 0.6296752979860255, 'NDCG@10': 0.17256179200306854} (0 s)
+[fusion] {'k': 60, 'item_cf': 0.5, 'sasrec': 1.0, 'content': 0.5, 'popular': 0.25} {'hit@500': 0.6323468968351829, 'NDCG@10': 0.1688478482851758} (0 s)
+[fusion] {'k': 60, 'item_cf': 0.5, 'sasrec': 1.0, 'content': 0.5, 'popular': 0.5} {'hit@500': 0.6292642827784628, 'NDCG@10': 0.16189876986564458} (0 s)
+[fusion] {'k': 60, 'item_cf': 0.5, 'sasrec': 1.0, 'content': 0.5, 'popular': 1.0} {'hit@500': 0.627003699136868, 'NDCG@10': 0.1438948414498231} (0 s)
+[fusion] {'k': 60, 'item_cf': 0.5, 'sasrec': 1.0, 'content': 1.0, 'popular': 0.0} {'hit@500': 0.6171393341553637, 'NDCG@10': 0.16344118051759543} (0 s)
+[fusion] {'k': 60, 'item_cf': 0.5, 'sasrec': 1.0, 'content': 1.0, 'popular': 0.25} {'hit@500': 0.6224825318536786, 'NDCG@10': 0.1630339395148078} (0 s)
+[fusion] {'k': 60, 'item_cf': 0.5, 'sasrec': 1.0, 'content': 1.0, 'popular': 0.5} {'hit@500': 0.6259761611179614, 'NDCG@10': 0.16011236528336856} (0 s)
+[fusion] {'k': 60, 'item_cf': 0.5, 'sasrec': 1.0, 'content': 1.0, 'popular': 1.0} {'hit@500': 0.627003699136868, 'NDCG@10': 0.15174245140410209} (0 s)
+[fusion] {'k': 60, 'item_cf': 1.0, 'sasrec': 1.0, 'content': 0.0, 'popular': 0.0} {'hit@500': 0.6148787505137691, 'NDCG@10': 0.1793702931646503} (0 s)
+[fusion] {'k': 60, 'item_cf': 1.0, 'sasrec': 1.0, 'content': 0.0, 'popular': 0.25} {'hit@500': 0.614262227702425, 'NDCG@10': 0.1670112556981241} (0 s)
+[fusion] {'k': 60, 'item_cf': 1.0, 'sasrec': 1.0, 'content': 0.0, 'popular': 0.5} {'hit@500': 0.6120016440608302, 'NDCG@10': 0.15406253107846454} (0 s)
+[fusion] {'k': 60, 'item_cf': 1.0, 'sasrec': 1.0, 'content': 0.0, 'popular': 1.0} {'hit@500': 0.6089190300041102, 'NDCG@10': 0.13063519275823815} (0 s)
+[fusion] {'k': 60, 'item_cf': 1.0, 'sasrec': 1.0, 'content': 0.25, 'popular': 0.0} {'hit@500': 0.627003699136868, 'NDCG@10': 0.178481495666603} (0 s)
+[fusion] {'k': 60, 'item_cf': 1.0, 'sasrec': 1.0, 'content': 0.25, 'popular': 0.25} {'hit@500': 0.6247431154952733, 'NDCG@10': 0.17345784248839427} (0 s)
+[fusion] {'k': 60, 'item_cf': 1.0, 'sasrec': 1.0, 'content': 0.25, 'popular': 0.5} {'hit@500': 0.6218660090423346, 'NDCG@10': 0.1645957332577224} (0 s)
+[fusion] {'k': 60, 'item_cf': 1.0, 'sasrec': 1.0, 'content': 0.25, 'popular': 1.0} {'hit@500': 0.6181668721742705, 'NDCG@10': 0.14364657943091358} (0 s)
+[fusion] {'k': 60, 'item_cf': 1.0, 'sasrec': 1.0, 'content': 0.5, 'popular': 0.0} {'hit@500': 0.6274147143444307, 'NDCG@10': 0.17539872258454572} (0 s)
+[fusion] {'k': 60, 'item_cf': 1.0, 'sasrec': 1.0, 'content': 0.5, 'popular': 0.25} {'hit@500': 0.6280312371557748, 'NDCG@10': 0.17141299157571613} (0 s)
+[fusion] {'k': 60, 'item_cf': 1.0, 'sasrec': 1.0, 'content': 0.5, 'popular': 0.5} {'hit@500': 0.6265926839293053, 'NDCG@10': 0.16692181906536815} (0 s)
+[fusion] {'k': 60, 'item_cf': 1.0, 'sasrec': 1.0, 'content': 0.5, 'popular': 1.0} {'hit@500': 0.6243321002877107, 'NDCG@10': 0.15086636520609067} (0 s)
+[fusion] {'k': 60, 'item_cf': 1.0, 'sasrec': 1.0, 'content': 1.0, 'popular': 0.0} {'hit@500': 0.6193999177969585, 'NDCG@10': 0.16919538618427643} (0 s)
+[fusion] {'k': 60, 'item_cf': 1.0, 'sasrec': 1.0, 'content': 1.0, 'popular': 0.25} {'hit@500': 0.6259761611179614, 'NDCG@10': 0.16808633099693926} (0 s)
+[fusion] {'k': 60, 'item_cf': 1.0, 'sasrec': 1.0, 'content': 1.0, 'popular': 0.5} {'hit@500': 0.6265926839293053, 'NDCG@10': 0.1648502961082047} (0 s)
+[fusion] {'k': 60, 'item_cf': 1.0, 'sasrec': 1.0, 'content': 1.0, 'popular': 1.0} {'hit@500': 0.6274147143444307, 'NDCG@10': 0.15561888944815402} (0 s)
+[fusion] chosen by hit@500: {'k': 60, 'item_cf': 0.5, 'sasrec': 1.0, 'content': 0.5, 'popular': 0.25} {'hit@500': 0.6323468968351829, 'NDCG@10': 0.1688478482851758}
+[ranker data] seed 42 fold 1/5: target among the candidates in 5361 of 8021 rows
+[ranker data] seed 42 fold 2/5: target among the candidates in 5175 of 7679 rows
+[ranker data] seed 42 fold 3/5: target among the candidates in 5244 of 7895 rows
+[ranker data] seed 42 fold 4/5: target among the candidates in 5202 of 7673 rows
+[ranker data] seed 42 fold 5/5: target among the candidates in 5053 of 7656 rows
+[ranker] {'leaves': 0, 'min_leaf': 0} {'NDCG@10': 0.1688478482851758, 'rounds': 0} (0 s)
+[ranker] {'leaves': 15, 'min_leaf': 50} {'NDCG@10': 0.1945512230207107, 'rounds': 195} (76 s)
+[ranker] {'leaves': 15, 'min_leaf': 200} {'NDCG@10': 0.1940720860189441, 'rounds': 197} (76 s)
+[ranker] {'leaves': 63, 'min_leaf': 50} {'NDCG@10': 0.19208913495492494, 'rounds': 13} (30 s)
+[ranker] {'leaves': 63, 'min_leaf': 200} {'NDCG@10': 0.1924678360029096, 'rounds': 9} (28 s)
+[ranker] chosen by NDCG@10: {'leaves': 15, 'min_leaf': 50} {'NDCG@10': 0.1945512230207107, 'rounds': 195}
+[test] trad_two_stage: saved, NDCG@10 13.89, hit@10 17.96, hit@100 32.68, hit@500 58.34
+[test] trad_recall: saved, NDCG@10 11.70, hit@10 17.59, hit@100 35.66, hit@500 58.34
+[test] trad_channel_item_cf: saved, NDCG@10 12.05, hit@10 17.30, hit@100 31.85, hit@500 52.12
+[test] trad_channel_sasrec: saved, NDCG@10 11.75, hit@10 15.82, hit@100 31.38, hit@500 52.57
+[test] trad_channel_content: saved, NDCG@10 5.07, hit@10 9.31, hit@100 21.99, hit@500 41.51
+[test] trad_channel_popular: saved, NDCG@10 1.86, hit@10 3.82, hit@100 20.51, hit@500 43.96
+[test] sasrec: saved, NDCG@10 12.20, hit@10 16.01, hit@100 30.68, hit@500 52.45
+[ranker data] seed 1 fold 1/5: target among the candidates in 5171 of 7687 rows
+[ranker data] seed 1 fold 2/5: target among the candidates in 5102 of 7569 rows
+[ranker data] seed 1 fold 3/5: target among the candidates in 5234 of 7824 rows
+[ranker data] seed 1 fold 4/5: target among the candidates in 5277 of 7899 rows
+[ranker data] seed 1 fold 5/5: target among the candidates in 5209 of 7945 rows
+[test] trad_two_stage_seed1: saved, NDCG@10 13.98, hit@10 18.04, hit@100 33.29, hit@500 58.69
+[test] trad_recall_seed1: saved, NDCG@10 11.72, hit@10 17.53, hit@100 35.37, hit@500 58.69
+[test] trad_channel_sasrec_seed1: saved, NDCG@10 11.74, hit@10 15.72, hit@100 31.11, hit@500 53.21
+[test] sasrec_seed1: saved, NDCG@10 12.07, hit@10 16.01, hit@100 30.50, hit@500 52.57
+done in 20.3 min

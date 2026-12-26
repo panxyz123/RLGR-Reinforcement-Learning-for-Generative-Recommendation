@@ -310,26 +310,31 @@ Mechanism:
 
 ### P3: Improvement methods
 
-Target: keep the NDCG@10 gain of GRPO with hit@500 no lower than SFT. P2 decides the order.
+Target: keep the NDCG@10 gain of GRPO with hit@500 no lower than SFT.
 
-Established practices, applied first:
+Next:
 
-- [ ] **P3-01** Guardrail checkpoint selection: best hit@10 subject to a limit on hit@500 loss (early checkpoints are unlikely to help: recall falls first and recovers later)
+- [ ] **P3-14** Two-stage traditional recommender on the same data (item CF, SASRec, text and popularity channels, LightGBM ranker), compared with SFT, GRPO and the anchor model (`scripts/s5_traditional.sh`)
+- [ ] **P3-12** Corrected reward labels (`FIX_LABELS=1`): every next item seen after the same history counts as a hit, validation targets stay out of the reward, and title prompts keep their own answer
+- [ ] **P3-03** Weight interpolation between the SFT and GRPO models: 25% GRPO keeps SFT recall with part of the NDCG@10 gain (one seed); other ratios and seed 1 open. Needs evaluation only, no training
+- [ ] **P3-09** Compare all methods on an NDCG@10 vs hit@500 trade-off plot, from saved results
+
+Done:
+
 - [x] **P3-02** Candidate merging: GRPO for the first 10 to 50 slots, then SFT; keeps GRPO's NDCG@10 gain with SFT-level recall in both seeds
-- [ ] **P3-03** Weight interpolation between the SFT and GRPO models: 25% GRPO keeps SFT recall with part of the NDCG@10 gain (one seed); other ratios and seed 1 open
-- [ ] **P3-04** Stronger KL regularization toward the SFT model
-- [ ] **P3-05** Ground-truth injection into each rollout group
+- [x] **P3-06** Out-of-rollout anchor from Better Rankers, reimplemented (`ANCHOR=0.1`), full epoch, two seeds: SFT-level hit@500 with NDCG@10 above SFT, from one model
 - [x] **P3-10** Popularity-debiased advantages (inverse propensity weighting, `POP=0.5`): loses the head gain without restoring mid-popularity recall
 - [x] **P3-11** GRPO on the next-item task only, without the auxiliary title prompts: same head metrics, lower recall of rare items (one seed)
 
-Project-specific methods to explore:
+Not planned for now:
 
-- [ ] **P3-06** Out-of-rollout anchor from Better Rankers, reimplemented as the reference method (`ANCHOR=0.1`): code done and tested; next, 346 steps to check recall, then the full epoch to check NDCG@10
-- [ ] **P3-13** Anchor variant that also covers first SID codes the rollout never visits (`SCOPE=mixed`)
-- [ ] **P3-07** Lighter penalty on misses: a constant weight first, then weights from popularity or from what similar users buy next
-- [ ] **P3-08** Ablate P3-07 against full penalty, no penalty, and random down-weighting at the same rate
-- [ ] **P3-09** Compare all methods on a hit@10 vs hit@500 trade-off plot
-- [ ] **P3-12** Correct reward labels: count any next item seen after the same history as a hit, and keep validation targets out of the reward
+| Method | Why not now |
+|---|---|
+| **P3-01** Checkpoint selection under a limit on hit@500 loss | No step works in both seeds: at step 692, seed 42 has NDCG@10 +0.48 with hit@500 -0.47, while seed 1 is at its lowest hit@500 (-4.8) |
+| **P3-04** Stronger KL regularization toward SFT | The KL term covers sampled tokens only, while the recall loss is among items that are not sampled; the anchor constrains those directly |
+| **P3-05** Ground-truth injection into each rollout group | Changes which prompts give a signal, and so overlaps with P3-12; it would be tested on top of corrected labels, not mixed with them |
+| **P3-07, P3-08** Lighter penalties on misses, and their ablations | Half the penalty changes nothing measurable, and no penalty removes the NDCG@10 gain together with the recall loss (full run on seed 1), so a weight in between is unlikely to give both |
+| **P3-13** Anchors from the whole catalogue (`SCOPE=mixed`) | The published version already brings hit@500 back to SFT level, so there is little left for the variant to recover |
 
 **Exit:** at least one method shows a measured improvement over GRPO. Methods are selected on validation data only, without the 473 sequences whose targets leak into the reward.
 
@@ -378,10 +383,11 @@ rlgr_paths.py   where everything is read and written
 scripts/        entry points: setup, environment, S0 to S4
 train/          SFT and GRPO wrappers, checkpoint tools, rollout benchmarks
 eval/           exact evaluation and dumps (GPU)
+baselines/      two-stage traditional recommender
 analysis/       figures and tables from saved results (CPU)
 tests/          CPU tests on tiny random models
 serve/          SGLang serving and baselines, see serve/README.md
-results/        runs/  eval/  dumps/  figures/  serve/  env/  analysis/
+results/        runs/  eval/  dumps/  figures/  serve/  env/  analysis/  traditional/
 ```
 
 | Path | Purpose |
@@ -389,6 +395,8 @@ results/        runs/  eval/  dumps/  figures/  serve/  env/  analysis/
 | `train/run_sft.py` | SFT wrapper: resumable, computes logits only where there are labels |
 | `train/run_grpo.py` | GRPO wrapper: resumable, shared prompts, per-step logging, evaluates every checkpoint |
 | `train/anchor.py` | Out-of-rollout anchor: which items are drawn, and the loss |
+| `train/labels.py` | Corrected reward labels (`FIX_LABELS=1`) |
+| `baselines/run_traditional.py`, `analysis/compare_traditional.py` | Traditional two-stage recommender, and its comparison with the generative models |
 | `train/ckpt_state.py` | Saves and restores training state outside pod-local disk |
 | `train/shrink_ckpt.py` | Stores a checkpoint in bfloat16 |
 | `train/interpolate.py` | Interpolates the weights of two checkpoints |
@@ -409,7 +417,7 @@ results/        runs/  eval/  dumps/  figures/  serve/  env/  analysis/
 | `analysis/candidate_merge.py` | Merges GRPO and SFT candidate lists |
 | `rlgr_paths.py` | All input and output locations; every script imports it |
 | `tests/` | Scoring, anchor and resume, each against a reference (`python -m pytest tests`, about 5 minutes) |
-| `scripts/` | Environment setup, smoke tests (`s0` to `s2`), full SFT (`s3`), full GRPO (`s4`), all CPU analyses (`run_analysis.sh`) |
+| `scripts/` | Environment setup, smoke tests (`s0` to `s2`), full SFT (`s3`), full GRPO (`s4`), traditional baseline (`s5`), all CPU analyses (`run_analysis.sh`) |
 
 ## Current status and limitations
 

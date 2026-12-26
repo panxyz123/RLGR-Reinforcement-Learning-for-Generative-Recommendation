@@ -1,0 +1,172 @@
+{"part": "item_cf", "setting": {"decay": 0.5, "damp": 0.0, "backward": 0.0}, "valid": {"hit@500": 0.5672009864364982, "NDCG@10": 0.18247608669146959}, "seconds": 3.3}
+{"part": "item_cf", "setting": {"decay": 0.5, "damp": 0.0, "backward": 0.5}, "valid": {"hit@500": 0.5721331689272503, "NDCG@10": 0.1817945228401207}, "seconds": 3.3}
+{"part": "item_cf", "setting": {"decay": 0.5, "damp": 0.0, "backward": 1.0}, "valid": {"hit@500": 0.5713111385121249, "NDCG@10": 0.17468295013841506}, "seconds": 2.4}
+{"part": "item_cf", "setting": {"decay": 0.5, "damp": 0.25, "backward": 0.0}, "valid": {"hit@500": 0.5665844636251541, "NDCG@10": 0.17938162683568415}, "seconds": 3.5}
+{"part": "item_cf", "setting": {"decay": 0.5, "damp": 0.25, "backward": 0.5}, "valid": {"hit@500": 0.5682285244554048, "NDCG@10": 0.18215782848108003}, "seconds": 3.4}
+{"part": "item_cf", "setting": {"decay": 0.5, "damp": 0.25, "backward": 1.0}, "valid": {"hit@500": 0.5694615700780928, "NDCG@10": 0.1746795603429652}, "seconds": 3.3}
+{"part": "item_cf", "setting": {"decay": 0.5, "damp": 0.5, "backward": 0.0}, "valid": {"hit@500": 0.5661734484175914, "NDCG@10": 0.1708771681718727}, "seconds": 3.2}
+{"part": "item_cf", "setting": {"decay": 0.5, "damp": 0.5, "backward": 0.5}, "valid": {"hit@500": 0.5661734484175914, "NDCG@10": 0.17259448581627856}, "seconds": 3.4}
+{"part": "item_cf", "setting": {"decay": 0.5, "damp": 0.5, "backward": 1.0}, "valid": {"hit@500": 0.5643238799835594, "NDCG@10": 0.16809884445517684}, "seconds": 3.4}
+{"part": "item_cf", "setting": {"decay": 0.8, "damp": 0.0, "backward": 0.0}, "valid": {"hit@500": 0.5678175092478421, "NDCG@10": 0.17874069467834428}, "seconds": 3.4}
+{"part": "item_cf", "setting": {"decay": 0.8, "damp": 0.0, "backward": 0.5}, "valid": {"hit@500": 0.5727496917385944, "NDCG@10": 0.17705796664141743}, "seconds": 3.1}
+{"part": "item_cf", "setting": {"decay": 0.8, "damp": 0.0, "backward": 1.0}, "valid": {"hit@500": 0.5727496917385944, "NDCG@10": 0.17192639165206028}, "seconds": 3.3}
+{"part": "item_cf", "setting": {"decay": 0.8, "damp": 0.25, "backward": 0.0}, "valid": {"hit@500": 0.5669954788327168, "NDCG@10": 0.17668320273111285}, "seconds": 2.7}
+{"part": "item_cf", "setting": {"decay": 0.8, "damp": 0.25, "backward": 0.5}, "valid": {"hit@500": 0.5690505548705302, "NDCG@10": 0.1795110705575697}, "seconds": 3.2}
+{"part": "item_cf", "setting": {"decay": 0.8, "damp": 0.25, "backward": 1.0}, "valid": {"hit@500": 0.5678175092478421, "NDCG@10": 0.17429833906631212}, "seconds": 3.4}
+{"part": "item_cf", "setting": {"decay": 0.8, "damp": 0.5, "backward": 0.0}, "valid": {"hit@500": 0.5655569256062475, "NDCG@10": 0.1686639753764728}, "seconds": 3.4}
+{"part": "item_cf", "setting": {"decay": 0.8, "damp": 0.5, "backward": 0.5}, "valid": {"hit@500": 0.564118372379778, "NDCG@10": 0.1726001718527457}, "seconds": 3.4}
+{"part": "item_cf", "setting": {"decay": 0.8, "damp": 0.5, "backward": 1.0}, "valid": {"hit@500": 0.5608302507192766, "NDCG@10": 0.17059110354160195}, "seconds": 3.4}
+{"part": "item_cf", "setting": {"decay": 1.0, "damp": 0.0, "backward": 0.0}, "valid": {"hit@500": 0.5676120016440608, "NDCG@10": 0.1663908885914264}, "seconds": 3.4}
+{"part": "item_cf", "setting": {"decay": 1.0, "damp": 0.0, "backward": 0.5}, "valid": {"hit@500": 0.5760378133990958, "NDCG@10": 0.16590150050189897}, "seconds": 3.3}
+{"part": "item_cf", "setting": {"decay": 1.0, "damp": 0.0, "backward": 1.0}, "valid": {"hit@500": 0.5760378133990958, "NDCG@10": 0.1613409745066243}, "seconds": 3.4}
+{"part": "item_cf", "setting": {"decay": 1.0, "damp": 0.25, "backward": 0.0}, "valid": {"hit@500": 0.5661734484175914, "NDCG@10": 0.16593258565910832}, "seconds": 3.7}
+{"part": "item_cf", "setting": {"decay": 1.0, "damp": 0.25, "backward": 0.5}, "valid": {"hit@500": 0.5676120016440608, "NDCG@10": 0.16819726720486392}, "seconds": 3.5}
+{"part": "item_cf", "setting": {"decay": 1.0, "damp": 0.25, "backward": 1.0}, "valid": {"hit@500": 0.5639128647759967, "NDCG@10": 0.16527995676113408}, "seconds": 3.4}
+{"part": "item_cf", "setting": {"decay": 1.0, "damp": 0.5, "backward": 0.0}, "valid": {"hit@500": 0.561035758323058, "NDCG@10": 0.1539495451851182}, "seconds": 3.3}
+{"part": "item_cf", "setting": {"decay": 1.0, "damp": 0.5, "backward": 0.5}, "valid": {"hit@500": 0.55980271270037, "NDCG@10": 0.15977442531293742}, "seconds": 3.7}
+{"part": "item_cf", "setting": {"decay": 1.0, "damp": 0.5, "backward": 1.0}, "valid": {"hit@500": 0.5571311138512125, "NDCG@10": 0.15903116524871527}, "seconds": 3.5}
+{"part": "content", "setting": {"decay": 0.3}, "valid": {"hit@500": 0.4422523633374435, "NDCG@10": 0.10601838792786826}, "seconds": 4.5}
+{"part": "content", "setting": {"decay": 0.5}, "valid": {"hit@500": 0.4545828195643239, "NDCG@10": 0.10611894674504792}, "seconds": 4.2}
+{"part": "content", "setting": {"decay": 0.8}, "valid": {"hit@500": 0.46280312371557747, "NDCG@10": 0.08032684747241123}, "seconds": 4.1}
+{"part": "content", "setting": {"decay": 1.0}, "valid": {"hit@500": 0.448623099054665, "NDCG@10": 0.06465099970459162}, "seconds": 3.6}
+{"part": "sasrec", "setting": {"dim": 64, "dropout": 0.2, "lr": 0.001}, "valid": {"hit@500": 0.5817920263049733, "NDCG@10": 0.180808820610195, "epoch_hit@500": 8, "epoch_NDCG@10": 12}, "seconds": 37.5}
+{"part": "sasrec", "setting": {"dim": 64, "dropout": 0.2, "lr": 0.0003}, "valid": {"hit@500": 0.5752157829839704, "NDCG@10": 0.17569725538295022, "epoch_hit@500": 13, "epoch_NDCG@10": 51}, "seconds": 65.7}
+{"part": "sasrec", "setting": {"dim": 64, "dropout": 0.5, "lr": 0.001}, "valid": {"hit@500": 0.5826140567200987, "NDCG@10": 0.17928361754089564, "epoch_hit@500": 65, "epoch_NDCG@10": 65}, "seconds": 81.1}
+{"part": "sasrec", "setting": {"dim": 64, "dropout": 0.5, "lr": 0.0003}, "valid": {"hit@500": 0.5826140567200987, "NDCG@10": 0.17610191850551432, "epoch_hit@500": 106, "epoch_NDCG@10": 111}, "seconds": 139.1}
+{"part": "sasrec", "setting": {"dim": 128, "dropout": 0.2, "lr": 0.001}, "valid": {"hit@500": 0.583436087135224, "NDCG@10": 0.18320975987046892, "epoch_hit@500": 4, "epoch_NDCG@10": 6}, "seconds": 19.5}
+{"part": "sasrec", "setting": {"dim": 128, "dropout": 0.2, "lr": 0.0003}, "valid": {"hit@500": 0.5875462392108508, "NDCG@10": 0.18238315936069785, "epoch_hit@500": 9, "epoch_NDCG@10": 13}, "seconds": 28.2}
+{"part": "sasrec", "setting": {"dim": 128, "dropout": 0.5, "lr": 0.001}, "valid": {"hit@500": 0.5793259350595972, "NDCG@10": 0.18015699734163176, "epoch_hit@500": 10, "epoch_NDCG@10": 15}, "seconds": 35.2}
+{"part": "sasrec", "setting": {"dim": 128, "dropout": 0.5, "lr": 0.0003}, "valid": {"hit@500": 0.5832305795314426, "NDCG@10": 0.17909826785205696, "epoch_hit@500": 14, "epoch_NDCG@10": 51}, "seconds": 69.5}
+{"part": "fusion", "setting": {"k": 10, "item_cf": 0.0, "sasrec": 1.0, "content": 0.0, "popular": 0.0}, "valid": {"hit@500": 0.5875462392108508, "NDCG@10": 0.17489666242948904}, "seconds": 0.1}
+{"part": "fusion", "setting": {"k": 10, "item_cf": 0.0, "sasrec": 1.0, "content": 0.0, "popular": 0.25}, "valid": {"hit@500": 0.594944512946979, "NDCG@10": 0.16579642633937974}, "seconds": 0.1}
+{"part": "fusion", "setting": {"k": 10, "item_cf": 0.0, "sasrec": 1.0, "content": 0.0, "popular": 0.5}, "valid": {"hit@500": 0.5965885737772297, "NDCG@10": 0.15042524246295885}, "seconds": 0.1}
+{"part": "fusion", "setting": {"k": 10, "item_cf": 0.0, "sasrec": 1.0, "content": 0.0, "popular": 1.0}, "valid": {"hit@500": 0.5908343608713522, "NDCG@10": 0.12038805425184933}, "seconds": 0.1}
+{"part": "fusion", "setting": {"k": 10, "item_cf": 0.0, "sasrec": 1.0, "content": 0.25, "popular": 0.0}, "valid": {"hit@500": 0.6117961364570489, "NDCG@10": 0.17164063650910788}, "seconds": 0.1}
+{"part": "fusion", "setting": {"k": 10, "item_cf": 0.0, "sasrec": 1.0, "content": 0.25, "popular": 0.25}, "valid": {"hit@500": 0.6159062885326757, "NDCG@10": 0.16875790345671526}, "seconds": 0.1}
+{"part": "fusion", "setting": {"k": 10, "item_cf": 0.0, "sasrec": 1.0, "content": 0.25, "popular": 0.5}, "valid": {"hit@500": 0.6152897657213316, "NDCG@10": 0.16037953058755824}, "seconds": 0.1}
+{"part": "fusion", "setting": {"k": 10, "item_cf": 0.0, "sasrec": 1.0, "content": 0.25, "popular": 1.0}, "valid": {"hit@500": 0.613029182079737, "NDCG@10": 0.13451824556763434}, "seconds": 0.1}
+{"part": "fusion", "setting": {"k": 10, "item_cf": 0.0, "sasrec": 1.0, "content": 0.5, "popular": 0.0}, "valid": {"hit@500": 0.6062474311549527, "NDCG@10": 0.16672816788297387}, "seconds": 0.1}
+{"part": "fusion", "setting": {"k": 10, "item_cf": 0.0, "sasrec": 1.0, "content": 0.5, "popular": 0.25}, "valid": {"hit@500": 0.6126181668721743, "NDCG@10": 0.1654177520285704}, "seconds": 0.1}
+{"part": "fusion", "setting": {"k": 10, "item_cf": 0.0, "sasrec": 1.0, "content": 0.5, "popular": 0.5}, "valid": {"hit@500": 0.6200164406083025, "NDCG@10": 0.16264939142383594}, "seconds": 0.1}
+{"part": "fusion", "setting": {"k": 10, "item_cf": 0.0, "sasrec": 1.0, "content": 0.5, "popular": 1.0}, "valid": {"hit@500": 0.613029182079737, "NDCG@10": 0.14388569013986038}, "seconds": 0.1}
+{"part": "fusion", "setting": {"k": 10, "item_cf": 0.0, "sasrec": 1.0, "content": 1.0, "popular": 0.0}, "valid": {"hit@500": 0.5990546650226058, "NDCG@10": 0.15502180587187353}, "seconds": 0.1}
+{"part": "fusion", "setting": {"k": 10, "item_cf": 0.0, "sasrec": 1.0, "content": 1.0, "popular": 0.25}, "valid": {"hit@500": 0.6068639539662968, "NDCG@10": 0.1559096787501423}, "seconds": 0.1}
+{"part": "fusion", "setting": {"k": 10, "item_cf": 0.0, "sasrec": 1.0, "content": 1.0, "popular": 0.5}, "valid": {"hit@500": 0.6105630908343609, "NDCG@10": 0.15555101447714198}, "seconds": 0.1}
+{"part": "fusion", "setting": {"k": 10, "item_cf": 0.0, "sasrec": 1.0, "content": 1.0, "popular": 1.0}, "valid": {"hit@500": 0.6105630908343609, "NDCG@10": 0.14766793065080602}, "seconds": 0.1}
+{"part": "fusion", "setting": {"k": 10, "item_cf": 0.25, "sasrec": 1.0, "content": 0.0, "popular": 0.0}, "valid": {"hit@500": 0.6117961364570489, "NDCG@10": 0.17944115475004205}, "seconds": 0.1}
+{"part": "fusion", "setting": {"k": 10, "item_cf": 0.25, "sasrec": 1.0, "content": 0.0, "popular": 0.25}, "valid": {"hit@500": 0.6144677353062064, "NDCG@10": 0.17327738857438824}, "seconds": 0.1}
+{"part": "fusion", "setting": {"k": 10, "item_cf": 0.25, "sasrec": 1.0, "content": 0.0, "popular": 0.5}, "valid": {"hit@500": 0.614262227702425, "NDCG@10": 0.16460819504958496}, "seconds": 0.1}
+{"part": "fusion", "setting": {"k": 10, "item_cf": 0.25, "sasrec": 1.0, "content": 0.0, "popular": 1.0}, "valid": {"hit@500": 0.6107685984381422, "NDCG@10": 0.13705186319655915}, "seconds": 0.1}
+{"part": "fusion", "setting": {"k": 10, "item_cf": 0.25, "sasrec": 1.0, "content": 0.25, "popular": 0.0}, "valid": {"hit@500": 0.6288532675709001, "NDCG@10": 0.177261657690116}, "seconds": 0.1}
+{"part": "fusion", "setting": {"k": 10, "item_cf": 0.25, "sasrec": 1.0, "content": 0.25, "popular": 0.25}, "valid": {"hit@500": 0.6280312371557748, "NDCG@10": 0.17475331408277647}, "seconds": 0.2}
+{"part": "fusion", "setting": {"k": 10, "item_cf": 0.25, "sasrec": 1.0, "content": 0.25, "popular": 0.5}, "valid": {"hit@500": 0.6282367447595562, "NDCG@10": 0.16756893190046165}, "seconds": 0.1}
+{"part": "fusion", "setting": {"k": 10, "item_cf": 0.25, "sasrec": 1.0, "content": 0.25, "popular": 1.0}, "valid": {"hit@500": 0.6247431154952733, "NDCG@10": 0.1465787460950363}, "seconds": 0.1}
+{"part": "fusion", "setting": {"k": 10, "item_cf": 0.25, "sasrec": 1.0, "content": 0.5, "popular": 0.0}, "valid": {"hit@500": 0.6224825318536786, "NDCG@10": 0.1721129476071072}, "seconds": 0.1}
+{"part": "fusion", "setting": {"k": 10, "item_cf": 0.25, "sasrec": 1.0, "content": 0.5, "popular": 0.25}, "valid": {"hit@500": 0.6263871763255241, "NDCG@10": 0.17208068677183577}, "seconds": 0.1}
+{"part": "fusion", "setting": {"k": 10, "item_cf": 0.25, "sasrec": 1.0, "content": 0.5, "popular": 0.5}, "valid": {"hit@500": 0.6280312371557748, "NDCG@10": 0.1682345236821286}, "seconds": 0.1}
+{"part": "fusion", "setting": {"k": 10, "item_cf": 0.25, "sasrec": 1.0, "content": 0.5, "popular": 1.0}, "valid": {"hit@500": 0.6243321002877107, "NDCG@10": 0.15354347359473913}, "seconds": 0.1}
+{"part": "fusion", "setting": {"k": 10, "item_cf": 0.25, "sasrec": 1.0, "content": 1.0, "popular": 0.0}, "valid": {"hit@500": 0.6117961364570489, "NDCG@10": 0.16378443423649294}, "seconds": 0.1}
+{"part": "fusion", "setting": {"k": 10, "item_cf": 0.25, "sasrec": 1.0, "content": 1.0, "popular": 0.25}, "valid": {"hit@500": 0.6173448417591451, "NDCG@10": 0.16319064618892845}, "seconds": 0.1}
+{"part": "fusion", "setting": {"k": 10, "item_cf": 0.25, "sasrec": 1.0, "content": 1.0, "popular": 0.5}, "valid": {"hit@500": 0.6181668721742705, "NDCG@10": 0.1628924946003746}, "seconds": 0.1}
+{"part": "fusion", "setting": {"k": 10, "item_cf": 0.25, "sasrec": 1.0, "content": 1.0, "popular": 1.0}, "valid": {"hit@500": 0.6218660090423346, "NDCG@10": 0.15559839125897065}, "seconds": 0.1}
+{"part": "fusion", "setting": {"k": 10, "item_cf": 0.5, "sasrec": 1.0, "content": 0.0, "popular": 0.0}, "valid": {"hit@500": 0.6144677353062064, "NDCG@10": 0.1817347309927937}, "seconds": 0.1}
+{"part": "fusion", "setting": {"k": 10, "item_cf": 0.5, "sasrec": 1.0, "content": 0.0, "popular": 0.25}, "valid": {"hit@500": 0.6132346896835182, "NDCG@10": 0.17596234144774694}, "seconds": 0.1}
+{"part": "fusion", "setting": {"k": 10, "item_cf": 0.5, "sasrec": 1.0, "content": 0.0, "popular": 0.5}, "valid": {"hit@500": 0.613029182079737, "NDCG@10": 0.16934416346984377}, "seconds": 0.1}
+{"part": "fusion", "setting": {"k": 10, "item_cf": 0.5, "sasrec": 1.0, "content": 0.0, "popular": 1.0}, "valid": {"hit@500": 0.6113851212494862, "NDCG@10": 0.14715432780875948}, "seconds": 0.1}
+{"part": "fusion", "setting": {"k": 10, "item_cf": 0.5, "sasrec": 1.0, "content": 0.25, "popular": 0.0}, "valid": {"hit@500": 0.6282367447595562, "NDCG@10": 0.18025221530819557}, "seconds": 0.1}
+{"part": "fusion", "setting": {"k": 10, "item_cf": 0.5, "sasrec": 1.0, "content": 0.25, "popular": 0.25}, "valid": {"hit@500": 0.6263871763255241, "NDCG@10": 0.17752346081528983}, "seconds": 0.1}
+{"part": "fusion", "setting": {"k": 10, "item_cf": 0.5, "sasrec": 1.0, "content": 0.25, "popular": 0.5}, "valid": {"hit@500": 0.6284422523633374, "NDCG@10": 0.17273610553217558}, "seconds": 0.1}
+{"part": "fusion", "setting": {"k": 10, "item_cf": 0.5, "sasrec": 1.0, "content": 0.25, "popular": 1.0}, "valid": {"hit@500": 0.62577065351418, "NDCG@10": 0.15574678968140215}, "seconds": 0.1}
+{"part": "fusion", "setting": {"k": 10, "item_cf": 0.5, "sasrec": 1.0, "content": 0.5, "popular": 0.0}, "valid": {"hit@500": 0.6272092067406494, "NDCG@10": 0.17666526857552967}, "seconds": 0.1}
+{"part": "fusion", "setting": {"k": 10, "item_cf": 0.5, "sasrec": 1.0, "content": 0.5, "popular": 0.25}, "valid": {"hit@500": 0.627003699136868, "NDCG@10": 0.17542958327397215}, "seconds": 0.1}
+{"part": "fusion", "setting": {"k": 10, "item_cf": 0.5, "sasrec": 1.0, "content": 0.5, "popular": 0.5}, "valid": {"hit@500": 0.6265926839293053, "NDCG@10": 0.17175340617934337}, "seconds": 0.1}
+{"part": "fusion", "setting": {"k": 10, "item_cf": 0.5, "sasrec": 1.0, "content": 0.5, "popular": 1.0}, "valid": {"hit@500": 0.6247431154952733, "NDCG@10": 0.1586749192167015}, "seconds": 0.1}
+{"part": "fusion", "setting": {"k": 10, "item_cf": 0.5, "sasrec": 1.0, "content": 1.0, "popular": 0.0}, "valid": {"hit@500": 0.6144677353062064, "NDCG@10": 0.16735515145396965}, "seconds": 0.1}
+{"part": "fusion", "setting": {"k": 10, "item_cf": 0.5, "sasrec": 1.0, "content": 1.0, "popular": 0.25}, "valid": {"hit@500": 0.6196054254007398, "NDCG@10": 0.16775002273430648}, "seconds": 0.1}
+{"part": "fusion", "setting": {"k": 10, "item_cf": 0.5, "sasrec": 1.0, "content": 1.0, "popular": 0.5}, "valid": {"hit@500": 0.6224825318536786, "NDCG@10": 0.1673542088707081}, "seconds": 0.1}
+{"part": "fusion", "setting": {"k": 10, "item_cf": 0.5, "sasrec": 1.0, "content": 1.0, "popular": 1.0}, "valid": {"hit@500": 0.62577065351418, "NDCG@10": 0.16041233757188844}, "seconds": 0.1}
+{"part": "fusion", "setting": {"k": 10, "item_cf": 1.0, "sasrec": 1.0, "content": 0.0, "popular": 0.0}, "valid": {"hit@500": 0.6134401972872996, "NDCG@10": 0.1805629272973845}, "seconds": 0.1}
+{"part": "fusion", "setting": {"k": 10, "item_cf": 1.0, "sasrec": 1.0, "content": 0.0, "popular": 0.25}, "valid": {"hit@500": 0.6146732429099877, "NDCG@10": 0.17771814404443842}, "seconds": 0.1}
+{"part": "fusion", "setting": {"k": 10, "item_cf": 1.0, "sasrec": 1.0, "content": 0.0, "popular": 0.5}, "valid": {"hit@500": 0.6128236744759556, "NDCG@10": 0.17377972567580652}, "seconds": 0.1}
+{"part": "fusion", "setting": {"k": 10, "item_cf": 1.0, "sasrec": 1.0, "content": 0.0, "popular": 1.0}, "valid": {"hit@500": 0.6080969995889848, "NDCG@10": 0.15912089622467698}, "seconds": 0.1}
+{"part": "fusion", "setting": {"k": 10, "item_cf": 1.0, "sasrec": 1.0, "content": 0.25, "popular": 0.0}, "valid": {"hit@500": 0.625154130702836, "NDCG@10": 0.18159922807773007}, "seconds": 0.1}
+{"part": "fusion", "setting": {"k": 10, "item_cf": 1.0, "sasrec": 1.0, "content": 0.25, "popular": 0.25}, "valid": {"hit@500": 0.6267981915330867, "NDCG@10": 0.1796643299515627}, "seconds": 0.1}
+{"part": "fusion", "setting": {"k": 10, "item_cf": 1.0, "sasrec": 1.0, "content": 0.25, "popular": 0.5}, "valid": {"hit@500": 0.6233045622688039, "NDCG@10": 0.17547047665692184}, "seconds": 0.2}
+{"part": "fusion", "setting": {"k": 10, "item_cf": 1.0, "sasrec": 1.0, "content": 0.25, "popular": 1.0}, "valid": {"hit@500": 0.6228935470612412, "NDCG@10": 0.16282585519470205}, "seconds": 0.1}
+{"part": "fusion", "setting": {"k": 10, "item_cf": 1.0, "sasrec": 1.0, "content": 0.5, "popular": 0.0}, "valid": {"hit@500": 0.6245376078914919, "NDCG@10": 0.18017394733050457}, "seconds": 0.1}
+{"part": "fusion", "setting": {"k": 10, "item_cf": 1.0, "sasrec": 1.0, "content": 0.5, "popular": 0.25}, "valid": {"hit@500": 0.6255651459103987, "NDCG@10": 0.1780570450000636}, "seconds": 0.1}
+{"part": "fusion", "setting": {"k": 10, "item_cf": 1.0, "sasrec": 1.0, "content": 0.5, "popular": 0.5}, "valid": {"hit@500": 0.6249486230990546, "NDCG@10": 0.17459351068934162}, "seconds": 0.1}
+{"part": "fusion", "setting": {"k": 10, "item_cf": 1.0, "sasrec": 1.0, "content": 0.5, "popular": 1.0}, "valid": {"hit@500": 0.6235100698725853, "NDCG@10": 0.16542541221335846}, "seconds": 0.1}
+{"part": "fusion", "setting": {"k": 10, "item_cf": 1.0, "sasrec": 1.0, "content": 1.0, "popular": 0.0}, "valid": {"hit@500": 0.6165228113440198, "NDCG@10": 0.17451011898278024}, "seconds": 0.1}
+{"part": "fusion", "setting": {"k": 10, "item_cf": 1.0, "sasrec": 1.0, "content": 1.0, "popular": 0.25}, "valid": {"hit@500": 0.6220715166461159, "NDCG@10": 0.17326442650374688}, "seconds": 0.2}
+{"part": "fusion", "setting": {"k": 10, "item_cf": 1.0, "sasrec": 1.0, "content": 1.0, "popular": 0.5}, "valid": {"hit@500": 0.6224825318536786, "NDCG@10": 0.17115032631610178}, "seconds": 0.1}
+{"part": "fusion", "setting": {"k": 10, "item_cf": 1.0, "sasrec": 1.0, "content": 1.0, "popular": 1.0}, "valid": {"hit@500": 0.6261816687217427, "NDCG@10": 0.16552117948191541}, "seconds": 0.1}
+{"part": "fusion", "setting": {"k": 60, "item_cf": 0.0, "sasrec": 1.0, "content": 0.0, "popular": 0.0}, "valid": {"hit@500": 0.5875462392108508, "NDCG@10": 0.17489666242948904}, "seconds": 0.1}
+{"part": "fusion", "setting": {"k": 60, "item_cf": 0.0, "sasrec": 1.0, "content": 0.0, "popular": 0.25}, "valid": {"hit@500": 0.5953555281545417, "NDCG@10": 0.13270434761808517}, "seconds": 0.1}
+{"part": "fusion", "setting": {"k": 60, "item_cf": 0.0, "sasrec": 1.0, "content": 0.0, "popular": 0.5}, "valid": {"hit@500": 0.5963830661734484, "NDCG@10": 0.11278040886424591}, "seconds": 0.1}
+{"part": "fusion", "setting": {"k": 60, "item_cf": 0.0, "sasrec": 1.0, "content": 0.0, "popular": 1.0}, "valid": {"hit@500": 0.5908343608713522, "NDCG@10": 0.0858003706582053}, "seconds": 0.1}
+{"part": "fusion", "setting": {"k": 60, "item_cf": 0.0, "sasrec": 1.0, "content": 0.25, "popular": 0.0}, "valid": {"hit@500": 0.6115906288532675, "NDCG@10": 0.16802645567905566}, "seconds": 0.1}
+{"part": "fusion", "setting": {"k": 60, "item_cf": 0.0, "sasrec": 1.0, "content": 0.25, "popular": 0.25}, "valid": {"hit@500": 0.6163173037402384, "NDCG@10": 0.15804731073072611}, "seconds": 0.1}
+{"part": "fusion", "setting": {"k": 60, "item_cf": 0.0, "sasrec": 1.0, "content": 0.25, "popular": 0.5}, "valid": {"hit@500": 0.6183723797780518, "NDCG@10": 0.13931725218148922}, "seconds": 0.1}
+{"part": "fusion", "setting": {"k": 60, "item_cf": 0.0, "sasrec": 1.0, "content": 0.25, "popular": 1.0}, "valid": {"hit@500": 0.6113851212494862, "NDCG@10": 0.10948715839056883}, "seconds": 0.1}
+{"part": "fusion", "setting": {"k": 60, "item_cf": 0.0, "sasrec": 1.0, "content": 0.5, "popular": 0.0}, "valid": {"hit@500": 0.6062474311549527, "NDCG@10": 0.16077436566793915}, "seconds": 0.1}
+{"part": "fusion", "setting": {"k": 60, "item_cf": 0.0, "sasrec": 1.0, "content": 0.5, "popular": 0.25}, "valid": {"hit@500": 0.6146732429099877, "NDCG@10": 0.15813064971002086}, "seconds": 0.1}
+{"part": "fusion", "setting": {"k": 60, "item_cf": 0.0, "sasrec": 1.0, "content": 0.5, "popular": 0.5}, "valid": {"hit@500": 0.6191944101931771, "NDCG@10": 0.15103089023529626}, "seconds": 0.1}
+{"part": "fusion", "setting": {"k": 60, "item_cf": 0.0, "sasrec": 1.0, "content": 0.5, "popular": 1.0}, "valid": {"hit@500": 0.6140567200986436, "NDCG@10": 0.12563696282125786}, "seconds": 0.1}
+{"part": "fusion", "setting": {"k": 60, "item_cf": 0.0, "sasrec": 1.0, "content": 1.0, "popular": 0.0}, "valid": {"hit@500": 0.5998766954377311, "NDCG@10": 0.1471079351299875}, "seconds": 0.1}
+{"part": "fusion", "setting": {"k": 60, "item_cf": 0.0, "sasrec": 1.0, "content": 1.0, "popular": 0.25}, "valid": {"hit@500": 0.6089190300041102, "NDCG@10": 0.15102700870853983}, "seconds": 0.1}
+{"part": "fusion", "setting": {"k": 60, "item_cf": 0.0, "sasrec": 1.0, "content": 1.0, "popular": 0.5}, "valid": {"hit@500": 0.6117961364570489, "NDCG@10": 0.14991531400533817}, "seconds": 0.1}
+{"part": "fusion", "setting": {"k": 60, "item_cf": 0.0, "sasrec": 1.0, "content": 1.0, "popular": 1.0}, "valid": {"hit@500": 0.6150842581175503, "NDCG@10": 0.14176645941398258}, "seconds": 0.1}
+{"part": "fusion", "setting": {"k": 60, "item_cf": 0.25, "sasrec": 1.0, "content": 0.0, "popular": 0.0}, "valid": {"hit@500": 0.6099465680230168, "NDCG@10": 0.18187763342041272}, "seconds": 0.1}
+{"part": "fusion", "setting": {"k": 60, "item_cf": 0.25, "sasrec": 1.0, "content": 0.0, "popular": 0.25}, "valid": {"hit@500": 0.6134401972872996, "NDCG@10": 0.1560802161089794}, "seconds": 0.1}
+{"part": "fusion", "setting": {"k": 60, "item_cf": 0.25, "sasrec": 1.0, "content": 0.0, "popular": 0.5}, "valid": {"hit@500": 0.6126181668721743, "NDCG@10": 0.1339098748719981}, "seconds": 0.1}
+{"part": "fusion", "setting": {"k": 60, "item_cf": 0.25, "sasrec": 1.0, "content": 0.0, "popular": 1.0}, "valid": {"hit@500": 0.6087135224003288, "NDCG@10": 0.10307644130449942}, "seconds": 0.1}
+{"part": "fusion", "setting": {"k": 60, "item_cf": 0.25, "sasrec": 1.0, "content": 0.25, "popular": 0.0}, "valid": {"hit@500": 0.6309083436087135, "NDCG@10": 0.1756494915640657}, "seconds": 0.1}
+{"part": "fusion", "setting": {"k": 60, "item_cf": 0.25, "sasrec": 1.0, "content": 0.25, "popular": 0.25}, "valid": {"hit@500": 0.6290587751746815, "NDCG@10": 0.167184864587864}, "seconds": 0.1}
+{"part": "fusion", "setting": {"k": 60, "item_cf": 0.25, "sasrec": 1.0, "content": 0.25, "popular": 0.5}, "valid": {"hit@500": 0.6278257295519934, "NDCG@10": 0.15456799611065444}, "seconds": 0.1}
+{"part": "fusion", "setting": {"k": 60, "item_cf": 0.25, "sasrec": 1.0, "content": 0.25, "popular": 1.0}, "valid": {"hit@500": 0.6204274558158652, "NDCG@10": 0.12331726237967196}, "seconds": 0.1}
+{"part": "fusion", "setting": {"k": 60, "item_cf": 0.25, "sasrec": 1.0, "content": 0.5, "popular": 0.0}, "valid": {"hit@500": 0.6245376078914919, "NDCG@10": 0.1687669251415051}, "seconds": 0.1}
+{"part": "fusion", "setting": {"k": 60, "item_cf": 0.25, "sasrec": 1.0, "content": 0.5, "popular": 0.25}, "valid": {"hit@500": 0.6280312371557748, "NDCG@10": 0.16546287940947976}, "seconds": 0.1}
+{"part": "fusion", "setting": {"k": 60, "item_cf": 0.25, "sasrec": 1.0, "content": 0.5, "popular": 0.5}, "valid": {"hit@500": 0.6280312371557748, "NDCG@10": 0.15887750806329062}, "seconds": 0.1}
+{"part": "fusion", "setting": {"k": 60, "item_cf": 0.25, "sasrec": 1.0, "content": 0.5, "popular": 1.0}, "valid": {"hit@500": 0.6245376078914919, "NDCG@10": 0.13660870444630463}, "seconds": 0.1}
+{"part": "fusion", "setting": {"k": 60, "item_cf": 0.25, "sasrec": 1.0, "content": 1.0, "popular": 0.0}, "valid": {"hit@500": 0.612412659268393, "NDCG@10": 0.15821220437063652}, "seconds": 0.1}
+{"part": "fusion", "setting": {"k": 60, "item_cf": 0.25, "sasrec": 1.0, "content": 1.0, "popular": 0.25}, "valid": {"hit@500": 0.6193999177969585, "NDCG@10": 0.1589115063899526}, "seconds": 0.1}
+{"part": "fusion", "setting": {"k": 60, "item_cf": 0.25, "sasrec": 1.0, "content": 1.0, "popular": 0.5}, "valid": {"hit@500": 0.6208384710234278, "NDCG@10": 0.15656354870101086}, "seconds": 0.1}
+{"part": "fusion", "setting": {"k": 60, "item_cf": 0.25, "sasrec": 1.0, "content": 1.0, "popular": 1.0}, "valid": {"hit@500": 0.6224825318536786, "NDCG@10": 0.1477019304820783}, "seconds": 0.1}
+{"part": "fusion", "setting": {"k": 60, "item_cf": 0.5, "sasrec": 1.0, "content": 0.0, "popular": 0.0}, "valid": {"hit@500": 0.6150842581175503, "NDCG@10": 0.18267029447451819}, "seconds": 0.1}
+{"part": "fusion", "setting": {"k": 60, "item_cf": 0.5, "sasrec": 1.0, "content": 0.0, "popular": 0.25}, "valid": {"hit@500": 0.6122071516646116, "NDCG@10": 0.16313637299701791}, "seconds": 0.1}
+{"part": "fusion", "setting": {"k": 60, "item_cf": 0.5, "sasrec": 1.0, "content": 0.0, "popular": 0.5}, "valid": {"hit@500": 0.6159062885326757, "NDCG@10": 0.14499352570301544}, "seconds": 0.1}
+{"part": "fusion", "setting": {"k": 60, "item_cf": 0.5, "sasrec": 1.0, "content": 0.0, "popular": 1.0}, "valid": {"hit@500": 0.6115906288532675, "NDCG@10": 0.11485658633675308}, "seconds": 0.1}
+{"part": "fusion", "setting": {"k": 60, "item_cf": 0.5, "sasrec": 1.0, "content": 0.25, "popular": 0.0}, "valid": {"hit@500": 0.6292642827784628, "NDCG@10": 0.17743099701220325}, "seconds": 0.1}
+{"part": "fusion", "setting": {"k": 60, "item_cf": 0.5, "sasrec": 1.0, "content": 0.25, "popular": 0.25}, "valid": {"hit@500": 0.6280312371557748, "NDCG@10": 0.17037131407498776}, "seconds": 0.1}
+{"part": "fusion", "setting": {"k": 60, "item_cf": 0.5, "sasrec": 1.0, "content": 0.25, "popular": 0.5}, "valid": {"hit@500": 0.6282367447595562, "NDCG@10": 0.15946984034409956}, "seconds": 0.1}
+{"part": "fusion", "setting": {"k": 60, "item_cf": 0.5, "sasrec": 1.0, "content": 0.25, "popular": 1.0}, "valid": {"hit@500": 0.6224825318536786, "NDCG@10": 0.1332208647109683}, "seconds": 0.2}
+{"part": "fusion", "setting": {"k": 60, "item_cf": 0.5, "sasrec": 1.0, "content": 0.5, "popular": 0.0}, "valid": {"hit@500": 0.6296752979860255, "NDCG@10": 0.17256179200306854}, "seconds": 0.1}
+{"part": "fusion", "setting": {"k": 60, "item_cf": 0.5, "sasrec": 1.0, "content": 0.5, "popular": 0.25}, "valid": {"hit@500": 0.6323468968351829, "NDCG@10": 0.1688478482851758}, "seconds": 0.1}
+{"part": "fusion", "setting": {"k": 60, "item_cf": 0.5, "sasrec": 1.0, "content": 0.5, "popular": 0.5}, "valid": {"hit@500": 0.6292642827784628, "NDCG@10": 0.16189876986564458}, "seconds": 0.2}
+{"part": "fusion", "setting": {"k": 60, "item_cf": 0.5, "sasrec": 1.0, "content": 0.5, "popular": 1.0}, "valid": {"hit@500": 0.627003699136868, "NDCG@10": 0.1438948414498231}, "seconds": 0.1}
+{"part": "fusion", "setting": {"k": 60, "item_cf": 0.5, "sasrec": 1.0, "content": 1.0, "popular": 0.0}, "valid": {"hit@500": 0.6171393341553637, "NDCG@10": 0.16344118051759543}, "seconds": 0.1}
+{"part": "fusion", "setting": {"k": 60, "item_cf": 0.5, "sasrec": 1.0, "content": 1.0, "popular": 0.25}, "valid": {"hit@500": 0.6224825318536786, "NDCG@10": 0.1630339395148078}, "seconds": 0.1}
+{"part": "fusion", "setting": {"k": 60, "item_cf": 0.5, "sasrec": 1.0, "content": 1.0, "popular": 0.5}, "valid": {"hit@500": 0.6259761611179614, "NDCG@10": 0.16011236528336856}, "seconds": 0.1}
+{"part": "fusion", "setting": {"k": 60, "item_cf": 0.5, "sasrec": 1.0, "content": 1.0, "popular": 1.0}, "valid": {"hit@500": 0.627003699136868, "NDCG@10": 0.15174245140410209}, "seconds": 0.1}
+{"part": "fusion", "setting": {"k": 60, "item_cf": 1.0, "sasrec": 1.0, "content": 0.0, "popular": 0.0}, "valid": {"hit@500": 0.6148787505137691, "NDCG@10": 0.1793702931646503}, "seconds": 0.1}
+{"part": "fusion", "setting": {"k": 60, "item_cf": 1.0, "sasrec": 1.0, "content": 0.0, "popular": 0.25}, "valid": {"hit@500": 0.614262227702425, "NDCG@10": 0.1670112556981241}, "seconds": 0.1}
+{"part": "fusion", "setting": {"k": 60, "item_cf": 1.0, "sasrec": 1.0, "content": 0.0, "popular": 0.5}, "valid": {"hit@500": 0.6120016440608302, "NDCG@10": 0.15406253107846454}, "seconds": 0.1}
+{"part": "fusion", "setting": {"k": 60, "item_cf": 1.0, "sasrec": 1.0, "content": 0.0, "popular": 1.0}, "valid": {"hit@500": 0.6089190300041102, "NDCG@10": 0.13063519275823815}, "seconds": 0.1}
+{"part": "fusion", "setting": {"k": 60, "item_cf": 1.0, "sasrec": 1.0, "content": 0.25, "popular": 0.0}, "valid": {"hit@500": 0.627003699136868, "NDCG@10": 0.178481495666603}, "seconds": 0.1}
+{"part": "fusion", "setting": {"k": 60, "item_cf": 1.0, "sasrec": 1.0, "content": 0.25, "popular": 0.25}, "valid": {"hit@500": 0.6247431154952733, "NDCG@10": 0.17345784248839427}, "seconds": 0.1}
+{"part": "fusion", "setting": {"k": 60, "item_cf": 1.0, "sasrec": 1.0, "content": 0.25, "popular": 0.5}, "valid": {"hit@500": 0.6218660090423346, "NDCG@10": 0.1645957332577224}, "seconds": 0.1}
+{"part": "fusion", "setting": {"k": 60, "item_cf": 1.0, "sasrec": 1.0, "content": 0.25, "popular": 1.0}, "valid": {"hit@500": 0.6181668721742705, "NDCG@10": 0.14364657943091358}, "seconds": 0.1}
+{"part": "fusion", "setting": {"k": 60, "item_cf": 1.0, "sasrec": 1.0, "content": 0.5, "popular": 0.0}, "valid": {"hit@500": 0.6274147143444307, "NDCG@10": 0.17539872258454572}, "seconds": 0.1}
+{"part": "fusion", "setting": {"k": 60, "item_cf": 1.0, "sasrec": 1.0, "content": 0.5, "popular": 0.25}, "valid": {"hit@500": 0.6280312371557748, "NDCG@10": 0.17141299157571613}, "seconds": 0.1}
+{"part": "fusion", "setting": {"k": 60, "item_cf": 1.0, "sasrec": 1.0, "content": 0.5, "popular": 0.5}, "valid": {"hit@500": 0.6265926839293053, "NDCG@10": 0.16692181906536815}, "seconds": 0.1}
+{"part": "fusion", "setting": {"k": 60, "item_cf": 1.0, "sasrec": 1.0, "content": 0.5, "popular": 1.0}, "valid": {"hit@500": 0.6243321002877107, "NDCG@10": 0.15086636520609067}, "seconds": 0.1}
+{"part": "fusion", "setting": {"k": 60, "item_cf": 1.0, "sasrec": 1.0, "content": 1.0, "popular": 0.0}, "valid": {"hit@500": 0.6193999177969585, "NDCG@10": 0.16919538618427643}, "seconds": 0.1}
+{"part": "fusion", "setting": {"k": 60, "item_cf": 1.0, "sasrec": 1.0, "content": 1.0, "popular": 0.25}, "valid": {"hit@500": 0.6259761611179614, "NDCG@10": 0.16808633099693926}, "seconds": 0.1}
+{"part": "fusion", "setting": {"k": 60, "item_cf": 1.0, "sasrec": 1.0, "content": 1.0, "popular": 0.5}, "valid": {"hit@500": 0.6265926839293053, "NDCG@10": 0.1648502961082047}, "seconds": 0.1}
+{"part": "fusion", "setting": {"k": 60, "item_cf": 1.0, "sasrec": 1.0, "content": 1.0, "popular": 1.0}, "valid": {"hit@500": 0.6274147143444307, "NDCG@10": 0.15561888944815402}, "seconds": 0.1}
+{"part": "ranker", "setting": {"leaves": 0, "min_leaf": 0}, "valid": {"NDCG@10": 0.1688478482851758, "rounds": 0}, "seconds": 0.0}
+{"part": "ranker", "setting": {"leaves": 15, "min_leaf": 50}, "valid": {"NDCG@10": 0.1945512230207107, "rounds": 195}, "seconds": 75.7}
+{"part": "ranker", "setting": {"leaves": 15, "min_leaf": 200}, "valid": {"NDCG@10": 0.1940720860189441, "rounds": 197}, "seconds": 76.3}
+{"part": "ranker", "setting": {"leaves": 63, "min_leaf": 50}, "valid": {"NDCG@10": 0.19208913495492494, "rounds": 13}, "seconds": 30.3}
+{"part": "ranker", "setting": {"leaves": 63, "min_leaf": 200}, "valid": {"NDCG@10": 0.1924678360029096, "rounds": 9}, "seconds": 28.1}

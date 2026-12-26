@@ -1,0 +1,41 @@
+test, 4866 sequences from 2024 users; several seeds are averaged per sequence
+  SFT                     NDCG@10 11.43  hit@10 15.84  hit@100 30.66  hit@500 51.25
+  GRPO                    NDCG@10 12.09  hit@10 16.42  hit@100 29.64  hit@500 49.22
+  GRPO + anchor           NDCG@10 11.82  hit@10 15.91  hit@100 31.05  hit@500 51.07
+  Two-stage               NDCG@10 13.94  hit@10 18.00  hit@100 32.98  hit@500 58.52
+  Retrieval only (fused)  NDCG@10 11.71  hit@10 17.56  hit@100 35.51  hit@500 58.52
+  SASRec, single model    NDCG@10 12.14  hit@10 16.01  hit@100 30.59  hit@500 52.51
+  Channel: item CF        NDCG@10 12.05  hit@10 17.30  hit@100 31.85  hit@500 52.12
+  Channel: SASRec         NDCG@10 11.75  hit@10 15.77  hit@100 31.25  hit@500 52.89
+  Channel: text           NDCG@10  5.07  hit@10  9.31  hit@100 21.99  hit@500 41.51
+  Channel: popularity     NDCG@10  1.86  hit@10  3.82  hit@100 20.51  hit@500 43.96
+
+Main comparison: GRPO + anchor minus Two-stage
+  hit@500: -7.45 ±1.22, margin 1.0: not matched
+  NDCG@10: -2.12 ±0.54, margin 0.3: not matched
+
+Generative minus traditional
+  SFT - Two-stage, all (n=4866): NDCG@10  -2.50 ±0.58*  hit@10  -2.16 ±0.82*  hit@100  -2.32 ±1.16*  hit@500  -7.26 ±1.24*
+  SFT - Two-stage, users seen in training (n=2724): NDCG@10  -2.20 ±0.72*  hit@10  -2.02 ±1.04*  hit@100  -1.98 ±1.51*  hit@500  -7.67 ±1.73*
+  SFT - Two-stage, new users (n=2142): NDCG@10  -2.89 ±0.94*  hit@10  -2.33 ±1.31*  hit@100  -2.75 ±1.81*  hit@500  -6.75 ±1.77*
+  SFT - SASRec, single model, all (n=4866): NDCG@10  -0.70 ±0.53*  hit@10  -0.16 ±0.79   hit@100  +0.07 ±1.10   hit@500  -1.25 ±1.29 
+  SFT - SASRec, single model, users seen in training (n=2724): NDCG@10  -1.28 ±0.63*  hit@10  -1.23 ±1.00*  hit@100  -0.40 ±1.46   hit@500  -1.69 ±1.72 
+  SFT - SASRec, single model, new users (n=2142): NDCG@10  +0.02 ±0.89   hit@10  +1.19 ±1.24   hit@100  +0.68 ±1.69   hit@500  -0.70 ±1.96 
+  GRPO - Two-stage, all (n=4866): NDCG@10  -1.84 ±0.53*  hit@10  -1.58 ±0.76*  hit@100  -3.34 ±1.08*  hit@500  -9.30 ±1.22*
+  GRPO - Two-stage, users seen in training (n=2724): NDCG@10  -1.52 ±0.66*  hit@10  -1.28 ±0.96*  hit@100  -2.15 ±1.46*  hit@500 -10.11 ±1.71*
+  GRPO - Two-stage, new users (n=2142): NDCG@10  -2.26 ±0.87*  hit@10  -1.96 ±1.22*  hit@100  -4.86 ±1.62*  hit@500  -8.26 ±1.71*
+  GRPO - SASRec, single model, all (n=4866): NDCG@10  -0.05 ±0.47   hit@10  +0.41 ±0.69   hit@100  -0.95 ±1.03   hit@500  -3.29 ±1.27*
+  GRPO - SASRec, single model, users seen in training (n=2724): NDCG@10  -0.59 ±0.56*  hit@10  -0.50 ±0.85   hit@100  -0.57 ±1.35   hit@500  -4.13 ±1.72*
+  GRPO - SASRec, single model, new users (n=2142): NDCG@10  +0.65 ±0.80   hit@10  +1.56 ±1.13*  hit@100  -1.42 ±1.59   hit@500  -2.22 ±1.89*
+  GRPO + anchor - Two-stage, all (n=4866): NDCG@10  -2.12 ±0.54*  hit@10  -2.10 ±0.79*  hit@100  -1.93 ±1.14*  hit@500  -7.45 ±1.22*
+  GRPO + anchor - Two-stage, users seen in training (n=2724): NDCG@10  -1.79 ±0.68*  hit@10  -1.58 ±1.02*  hit@100  -1.14 ±1.49   hit@500  -7.67 ±1.69*
+  GRPO + anchor - Two-stage, new users (n=2142): NDCG@10  -2.53 ±0.89*  hit@10  -2.75 ±1.25*  hit@100  -2.94 ±1.75*  hit@500  -7.17 ±1.75*
+  GRPO + anchor - SASRec, single model, all (n=4866): NDCG@10  -0.32 ±0.49   hit@10  -0.10 ±0.73   hit@100  +0.46 ±1.07   hit@500  -1.44 ±1.27*
+  GRPO + anchor - SASRec, single model, users seen in training (n=2724): NDCG@10  -0.87 ±0.56*  hit@10  -0.79 ±0.92   hit@100  +0.44 ±1.43   hit@500  -1.69 ±1.68*
+  GRPO + anchor - SASRec, single model, new users (n=2142): NDCG@10  +0.37 ±0.83   hit@10  +0.77 ±1.16   hit@100  +0.49 ±1.61   hit@500  -1.12 ±1.95 
+
+Shared quota of 500, hit rate
+  traditional 500: 58.52
+  traditional 250 + SFT 250: 53.96, against traditional 500  -4.56 ±0.85*, against SFT 500  +2.70 ±1.00*; targets in the generative 250 that traditional 500 misses: 3.60%
+  traditional 250 + GRPO 250: 53.31, against traditional 500  -5.21 ±0.82*, against GRPO 500  +4.09 ±0.91*; targets in the generative 250 that traditional 500 misses: 3.45%
+  traditional 250 + GRPO + anchor 250: 53.72, against traditional 500  -4.80 ±0.83*, against GRPO + anchor 500  +2.65 ±0.96*; targets in the generative 250 that traditional 500 misses: 3.46%

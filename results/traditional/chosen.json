@@ -1,0 +1,38 @@
+{
+ "item_cf": {
+  "decay": 1.0,
+  "damp": 0.0,
+  "backward": 0.5
+ },
+ "content": {
+  "decay": 0.8
+ },
+ "sasrec": {
+  "hit@500": {
+   "dim": 128,
+   "dropout": 0.2,
+   "lr": 0.0003,
+   "epochs": 9
+  },
+  "NDCG@10": {
+   "dim": 128,
+   "dropout": 0.2,
+   "lr": 0.001,
+   "epochs": 6
+  }
+ },
+ "fusion": {
+  "k": 60,
+  "item_cf": 0.5,
+  "sasrec": 1.0,
+  "content": 0.5,
+  "popular": 0.25
+ },
+ "ranker": {
+  "leaves": 15,
+  "min_leaf": 50,
+  "rounds": 195
+ },
+ "device": "cuda",
+ "minutes": 20.3
+}
