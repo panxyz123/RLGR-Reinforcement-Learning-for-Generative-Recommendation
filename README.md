@@ -315,7 +315,7 @@ Target: keep the NDCG@10 gain of GRPO with hit@500 no lower than SFT.
 Next:
 
 - [ ] **P3-14** Two-stage traditional recommender on the same data (item CF, SASRec, text and popularity channels, LightGBM ranker), compared with SFT, GRPO and the anchor model (`scripts/s5_traditional.sh`)
-- [ ] **P3-12** Corrected reward labels (`FIX_LABELS=1`): every next item seen after the same history counts as a hit, validation targets stay out of the reward, and title prompts keep their own answer
+- [ ] **P3-12** Corrected reward labels: every training row is rewarded against its own target (`FIX_LABELS=own`). Upstream rewards 8,127 of 55,290 prompts against another item. The corrected version becomes the GRPO baseline; counting every next item seen after the same history as a hit (`FIX_LABELS=all`) is a separate method on top of it
 - [ ] **P3-03** Weight interpolation between the SFT and GRPO models: 25% GRPO keeps SFT recall with part of the NDCG@10 gain (one seed); other ratios and seed 1 open. Needs evaluation only, no training
 - [ ] **P3-09** Compare all methods on an NDCG@10 vs hit@500 trade-off plot, from saved results
 
@@ -395,7 +395,7 @@ results/        runs/  eval/  dumps/  figures/  serve/  env/  analysis/  traditi
 | `train/run_sft.py` | SFT wrapper: resumable, computes logits only where there are labels |
 | `train/run_grpo.py` | GRPO wrapper: resumable, shared prompts, per-step logging, evaluates every checkpoint |
 | `train/anchor.py` | Out-of-rollout anchor: which items are drawn, and the loss |
-| `train/labels.py` | Corrected reward labels (`FIX_LABELS=1`) |
+| `train/labels.py` | Corrected reward labels (`FIX_LABELS=own` or `all`) |
 | `baselines/run_traditional.py`, `analysis/compare_traditional.py` | Traditional two-stage recommender, and its comparison with the generative models |
 | `train/ckpt_state.py` | Saves and restores training state outside pod-local disk |
 | `train/shrink_ckpt.py` | Stores a checkpoint in bfloat16 |

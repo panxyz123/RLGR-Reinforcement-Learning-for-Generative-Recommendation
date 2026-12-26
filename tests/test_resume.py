@@ -50,7 +50,7 @@ def result(out):
         return log, f.read()
 
 
-@pytest.mark.parametrize("extra", [(), ("--anchor", "0.1"), ("--fix_labels", "True")], ids=["grpo", "anchor", "fix_labels"])
+@pytest.mark.parametrize("extra", [(), ("--anchor", "0.1"), ("--fix_labels", "own"), ("--fix_labels", "all")], ids=["grpo", "anchor", "own", "all"])
 def test_resume(tmp_path, extra):
     tok = tokenizer()
     ckpt = str(tmp_path / "ckpt")

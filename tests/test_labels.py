@@ -9,7 +9,7 @@ import pytest
 from helpers import HAS_UPSTREAM, NAME, REPO, WHY
 from test_scoring import upstream_dir  # noqa: F401
 
-from train.labels import Answers, strip
+from train.labels import COLUMN, Answers, strip
 
 pytestmark = pytest.mark.skipif(not HAS_UPSTREAM, reason=WHY)
 DATA = os.path.join(REPO, "data", "Amazon")
@@ -23,7 +23,7 @@ def built():
 
     train, valid = (os.path.join(DATA, s, NAME + ".csv") for s in ("train", "valid"))
     index = os.path.join(DATA, "index", "Office_Products.")
-    a, cat = Answers(train), "office products"
+    a, cat = Answers(train, "all"), "office products"
     Sid, Title, Seq = a.watch(upstream.SidDataset), a.watch(upstream.RLTitle2SidDataset, full_file=True), a.watch(upstream.RLSeqTitle2SidDataset)
     parts = {
         "next item, SID history": Sid(train, category=cat, sample=-1),
@@ -74,10 +74,14 @@ def test_rewards(built):
     d = parts["next item, SID history"]
     p = next(x["prompt"] for x in d if len(a.sets[x["prompt"]]) >= 3)
     good, bad = sorted(a.sets[p])[:2], [s for s in a.sets[d[0]["prompt"]] | a.sets[d[5]["prompt"]] if s not in a.sets[p]][0]
-    group = [bad] * G
+    group, kw = [bad] * G, {COLUMN: [good[0]] * G}
     group[3], group[9] = good[0] + "\n", good[1]
     import math
     w = [1 / math.log2(i + 2) for i in range(G)]
-    assert rule([p] * G, group) == [1.0 if i in (3, 9) else 0.0 for i in range(G)]
-    assert rank([p] * G, group) == pytest.approx([0 if i in (3, 9) else -w[i] / sum(w) for i in range(G)])
-    assert rank([p] * 2 * G, group + [bad] * G)[G:] == [0.0] * G, "a group without a hit gets no penalty"
+    assert rule([p] * G, group, **kw) == [1.0 if i in (3, 9) else 0.0 for i in range(G)]
+    assert rank([p] * G, group, **kw) == pytest.approx([0 if i in (3, 9) else -w[i] / sum(w) for i in range(G)])
+    assert rank([p] * 2 * G, group + [bad] * G, **{COLUMN: [good[0]] * 2 * G})[G:] == [0.0] * G, "a group without a hit gets no penalty"
+
+    own_rule, own_rank = Answers(a.train_file, "own").rewards(G)
+    assert own_rule([p] * G, group, **kw) == [float(i == 3) for i in range(G)], "only the row's own target is a hit"
+    assert own_rank([p] * G, group, **kw) == pytest.approx([0 if i == 3 else -w[i] / sum(w) for i in range(G)])

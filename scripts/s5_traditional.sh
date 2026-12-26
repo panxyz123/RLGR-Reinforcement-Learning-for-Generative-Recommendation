@@ -3,6 +3,7 @@
 # generative models. Uses the GPU for SASRec if there is one. Safe to rerun: settings already tried are not run again.
 set -euo pipefail
 source "$(dirname "$0")/env.sh"
+[[ "$(command -v python)" == "$RLGR_SCRATCH/venv/"* ]] || { echo "the venv is missing or not active: run  bash scripts/setup.sh  first"; exit 1; }
 OUT="$ROOT/results/traditional"
 mkdir -p "$OUT"
 python -c 'import lightgbm' 2>/dev/null || pip install -q lightgbm==4.7.0

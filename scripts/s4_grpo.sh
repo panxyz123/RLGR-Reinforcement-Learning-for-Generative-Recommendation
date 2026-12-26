@@ -8,12 +8,14 @@
 # POP=<alpha> RUN=<new name> weights next-item groups by target popularity (c + 1)^-alpha after group normalization.
 # MAIN_ONLY=1 RUN=<new name> trains on the next-item task only, without the auxiliary title prompts.
 # ANCHOR=0.1 RUN=<new name> adds the out-of-rollout anchor (train/anchor.py); SCOPE=mixed changes which items it holds.
-# FIX_LABELS=1 RUN=<new name> uses corrected reward labels (train/labels.py).
+# FIX_LABELS=own RUN=<new name> corrects the reward labels: every row is rewarded against its own target (train/labels.py).
+# FIX_LABELS=all also counts every other next item seen after the same history as a hit.
 # STOP=<step> stops there for a short test; rerun without STOP to continue the same run.
 # SAVE sets the checkpoint interval: a fraction of the run if below 1, otherwise a number of steps.
 # BENCH=1 runs a few steps without saving or evaluating, to measure speed and memory.
 set -euo pipefail
 source "$(dirname "$0")/env.sh"
+[[ "$(command -v python)" == "$RLGR_SCRATCH/venv/"* ]] || { echo "the venv is missing or not active: run  bash scripts/setup.sh  first"; exit 1; }
 CKPT="${CKPT:-$ROOT/ckpt/sft_full}"
 RUN="${RUN:-grpo_base}"
 BETA="${BETA:-1e-3}"
@@ -53,9 +55,9 @@ if [ -n "${ANCHOR:-}" ]; then
   [ "$RUN" != grpo_base ] || { echo "set RUN to a new name"; exit 1; }
   EXTRA+=(--anchor "$ANCHOR" --anchor_scope "${SCOPE:-near}")
 fi
-if [ "${FIX_LABELS:-0}" = 1 ]; then
+if [ -n "${FIX_LABELS:-}" ]; then
   [ "$RUN" != grpo_base ] || { echo "set RUN to a new name"; exit 1; }
-  EXTRA+=(--fix_labels True)
+  EXTRA+=(--fix_labels "$FIX_LABELS")
 fi
 [ -n "${STOP:-}" ] && EXTRA+=(--stop_at "$STOP")
 OUT="$ROOT/out/$NAME"
