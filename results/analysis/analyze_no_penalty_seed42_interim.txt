@@ -1,0 +1,28 @@
+INTERIM: seed 42 only. The rule needs both seeds, so the decision line below does not count yet.
+
+step 346, 4866 test sequences, new ['grpo_miss0'], standard ['grpo_base']
+check: KL to SFT 0.7 without penalties, 14.0 standard, ratio 0.05 (needs 0.5)
+D = +1.91 ±0.86
+decision: check failed: the new runs moved too little, continue them
+
+Secondary results
+  without penalties vs standard, both seeds
+    all               NDCG@10  -0.25 ±0.30   hit@10  +0.16 ±0.54   hit@100  +1.50 ±0.74*  hit@500  +1.91 ±0.86*
+    Rare (0 to 5)     NDCG@10  -0.20 ±0.29   hit@10  -0.54 ±0.59   hit@100  +0.08 ±1.04   hit@500  -0.08 ±1.45 
+    Mid (6 to 60)     NDCG@10  -0.48 ±0.40*  hit@10  -0.18 ±0.71   hit@100  +1.06 ±1.06   hit@500  +2.78 ±1.31*
+    Popular (over 60) NDCG@10  +0.43 ±1.12   hit@10  +2.37 ±1.97*  hit@100  +5.09 ±2.02*  hit@500  +2.13 ±1.41*
+  grpo_miss0 vs grpo_base
+    all               NDCG@10  -0.25 ±0.30   hit@10  +0.16 ±0.54   hit@100  +1.50 ±0.74*  hit@500  +1.91 ±0.86*
+    Rare (0 to 5)     NDCG@10  -0.20 ±0.29   hit@10  -0.54 ±0.59   hit@100  +0.08 ±1.04   hit@500  -0.08 ±1.45 
+    Mid (6 to 60)     NDCG@10  -0.48 ±0.40*  hit@10  -0.18 ±0.71   hit@100  +1.06 ±1.06   hit@500  +2.78 ±1.31*
+    Popular (over 60) NDCG@10  +0.43 ±1.12   hit@10  +2.37 ±1.97*  hit@100  +5.09 ±2.02*  hit@500  +2.13 ±1.41*
+  without penalties vs SFT, both seeds
+    all               NDCG@10  -0.54 ±0.36*  hit@10  -0.66 ±0.59*  hit@100  -0.37 ±0.81   hit@500  +0.18 ±0.92 
+    Rare (0 to 5)     NDCG@10  -0.04 ±0.31   hit@10  -0.31 ±0.61   hit@100  +0.16 ±1.03   hit@500  +1.17 ±1.33 
+    Mid (6 to 60)     NDCG@10  -1.03 ±0.46*  hit@10  -1.06 ±0.76*  hit@100  -1.72 ±1.17*  hit@500  -0.73 ±1.41 
+    Popular (over 60) NDCG@10  +0.29 ±1.38   hit@10  +0.12 ±2.14   hit@100  +3.20 ±2.29*  hit@500  +1.66 ±1.79 
+  standard vs SFT, both seeds
+    all               NDCG@10  -0.29 ±0.30   hit@10  -0.82 ±0.51*  hit@100  -1.87 ±0.71*  hit@500  -1.73 ±0.83*
+    Rare (0 to 5)     NDCG@10  +0.16 ±0.26   hit@10  +0.23 ±0.55   hit@100  +0.08 ±0.90   hit@500  +1.24 ±1.36 
+    Mid (6 to 60)     NDCG@10  -0.54 ±0.37*  hit@10  -0.88 ±0.65*  hit@100  -2.78 ±1.01*  hit@500  -3.51 ±1.22*
+    Popular (over 60) NDCG@10  -0.14 ±1.23   hit@10  -2.25 ±1.97*  hit@100  -1.90 ±2.11   hit@500  -0.47 ±1.86 

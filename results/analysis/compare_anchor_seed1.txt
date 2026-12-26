@@ -1,0 +1,81 @@
+Run on Dec 23, 2026 (CPU). Command: python analysis/compare_runs.py <pairs as titled below>, A:B prints A minus B.
+
+test: 4866 sequences from 2024 users; * = interval excludes 0
+
+grpo_anchor_seed1_s1728 minus grpo_base_seed1_s1728
+  all                n=4866  NDCG@10  -0.45 ±0.31*  hit@10  -0.74 ±0.61*  hit@100  +2.22 ±0.87*  hit@500  +3.12 ±1.04*
+  Rare (0 to 5)      n=1287  NDCG@10  -0.40 ±0.38*  hit@10  -0.70 ±0.79   hit@100  -0.78 ±1.10   hit@500  -2.72 ±1.66*
+  Mid (6 to 60)      n=2735  NDCG@10  -0.63 ±0.42*  hit@10  -1.02 ±0.76*  hit@100  +3.03 ±1.23*  hit@500  +5.89 ±1.55*
+  Popular (over 60)  n= 844  NDCG@10  +0.03 ±1.07   hit@10  +0.12 ±2.19   hit@100  +4.15 ±2.33*  hit@500  +3.08 ±1.75*
+
+grpo_anchor_seed1_s1728 minus sft_full
+  all                n=4866  NDCG@10  +0.39 ±0.27*  hit@10  -0.02 ±0.42   hit@100  +0.41 ±0.61   hit@500  -0.10 ±0.64 
+  Rare (0 to 5)      n=1287  NDCG@10  -0.01 ±0.29   hit@10  -0.39 ±0.55   hit@100  -0.31 ±0.94   hit@500  -0.78 ±1.18 
+  Mid (6 to 60)      n=2735  NDCG@10  +0.05 ±0.30   hit@10  -0.51 ±0.51*  hit@100  +0.15 ±0.83   hit@500  -0.04 ±0.92 
+  Popular (over 60)  n= 844  NDCG@10  +2.10 ±1.10*  hit@10  +2.13 ±1.62*  hit@100  +2.37 ±1.60*  hit@500  +0.71 ±1.51 
+
+grpo_base_seed1_s1728 minus sft_full
+  all                n=4866  NDCG@10  +0.84 ±0.37*  hit@10  +0.72 ±0.63*  hit@100  -1.81 ±0.88*  hit@500  -3.23 ±1.05*
+  Rare (0 to 5)      n=1287  NDCG@10  +0.39 ±0.46   hit@10  +0.31 ±0.78   hit@100  +0.47 ±1.10   hit@500  +1.94 ±1.60*
+  Mid (6 to 60)      n=2735  NDCG@10  +0.68 ±0.48*  hit@10  +0.51 ±0.80   hit@100  -2.89 ±1.25*  hit@500  -5.92 ±1.58*
+  Popular (over 60)  n= 844  NDCG@10  +2.06 ±1.28*  hit@10  +2.01 ±2.22   hit@100  -1.78 ±2.37   hit@500  -2.37 ±1.84*
+
+grpo_anchor_seed1_s1728 minus grpo_miss0_seed1_s1728
+  all                n=4866  NDCG@10  +0.53 ±0.36*  hit@10  +0.16 ±0.59   hit@100  -0.02 ±0.85   hit@500  -0.80 ±1.02 
+  Rare (0 to 5)      n=1287  NDCG@10  +0.09 ±0.34   hit@10  -0.08 ±0.66   hit@100  -0.93 ±1.14   hit@500  -4.82 ±1.68*
+  Mid (6 to 60)      n=2735  NDCG@10  +0.47 ±0.51   hit@10  -0.48 ±0.82   hit@100  +1.21 ±1.23   hit@500  +1.46 ±1.52 
+  Popular (over 60)  n= 844  NDCG@10  +1.38 ±1.21*  hit@10  +2.61 ±1.95*  hit@100  -2.61 ±2.31*  hit@500  -2.01 ±1.57*
+
+grpo_anchor_seed1_s1728 minus grpo_base_s1728
+  all                n=4866  NDCG@10  -0.08 ±0.29   hit@10  -0.45 ±0.50   hit@100  +0.64 ±0.74   hit@500  +0.74 ±0.86 
+  Rare (0 to 5)      n=1287  NDCG@10  -0.03 ±0.31   hit@10  -0.23 ±0.63   hit@100  -0.54 ±1.00   hit@500  -2.72 ±1.56*
+  Mid (6 to 60)      n=2735  NDCG@10  -0.01 ±0.38   hit@10  -0.44 ±0.63   hit@100  +1.43 ±1.04*  hit@500  +2.78 ±1.25*
+  Popular (over 60)  n= 844  NDCG@10  -0.38 ±0.97   hit@10  -0.83 ±1.72   hit@100  -0.12 ±2.04   hit@500  -0.59 ±1.20 
+
+grpo_anchor_seed1_s346 minus grpo_base_seed1_s346
+  all                n=4866  NDCG@10  -0.18 ±0.31   hit@10  -0.51 ±0.56   hit@100  +1.34 ±0.84*  hit@500  +1.52 ±0.94*
+  Rare (0 to 5)      n=1287  NDCG@10  -0.22 ±0.36   hit@10  -0.31 ±0.68   hit@100  +0.70 ±1.06   hit@500  -0.70 ±1.50 
+  Mid (6 to 60)      n=2735  NDCG@10  -0.04 ±0.39   hit@10  -0.51 ±0.72   hit@100  +2.08 ±1.17*  hit@500  +2.56 ±1.37*
+  Popular (over 60)  n= 844  NDCG@10  -0.59 ±1.17   hit@10  -0.83 ±2.01   hit@100  -0.12 ±2.45   hit@500  +1.54 ±1.81 
+
+grpo_anchor_seed1_s346 minus sft_full
+  all                n=4866  NDCG@10  +0.13 ±0.24   hit@10  -0.21 ±0.39   hit@100  -0.04 ±0.58   hit@500  -0.41 ±0.62 
+  Rare (0 to 5)      n=1287  NDCG@10  -0.15 ±0.22   hit@10  -0.39 ±0.46   hit@100  +0.23 ±0.82   hit@500  -0.47 ±1.10 
+  Mid (6 to 60)      n=2735  NDCG@10  -0.12 ±0.27   hit@10  -0.37 ±0.51   hit@100  -0.44 ±0.85   hit@500  -1.10 ±0.89*
+  Popular (over 60)  n= 844  NDCG@10  +1.36 ±0.99*  hit@10  +0.59 ±1.48   hit@100  +0.83 ±1.53   hit@500  +1.90 ±1.31*
+
+grpo_anchor_seed1_s692 minus grpo_base_seed1_s692
+  all                n=4866  NDCG@10  -0.32 ±0.34   hit@10  -0.25 ±0.60   hit@100  +3.12 ±0.89*  hit@500  +4.52 ±1.06*
+  Rare (0 to 5)      n=1287  NDCG@10  -0.18 ±0.40   hit@10  -0.39 ±0.76   hit@100  -0.62 ±1.16   hit@500  -2.25 ±1.76*
+  Mid (6 to 60)      n=2735  NDCG@10  -0.57 ±0.43*  hit@10  -0.73 ±0.77   hit@100  +3.55 ±1.21*  hit@500  +6.76 ±1.56*
+  Popular (over 60)  n= 844  NDCG@10  +0.29 ±1.15   hit@10  +1.54 ±2.06   hit@100  +7.46 ±2.68*  hit@500  +7.58 ±2.35*
+
+grpo_anchor_seed1_s692 minus sft_full
+  all                n=4866  NDCG@10  +0.03 ±0.28   hit@10  -0.33 ±0.46   hit@100  -0.35 ±0.58   hit@500  -0.31 ±0.68 
+  Rare (0 to 5)      n=1287  NDCG@10  -0.04 ±0.30   hit@10  -0.47 ±0.53   hit@100  -0.08 ±0.90   hit@500  -0.54 ±1.19 
+  Mid (6 to 60)      n=2735  NDCG@10  -0.16 ±0.34   hit@10  -0.55 ±0.59   hit@100  -0.69 ±0.81   hit@500  -0.55 ±1.04 
+  Popular (over 60)  n= 844  NDCG@10  +0.77 ±1.08   hit@10  +0.59 ±1.65   hit@100  +0.36 ±1.59   hit@500  +0.83 ±1.45 
+
+grpo_anchor_seed1_s1038 minus grpo_base_seed1_s1038
+  all                n=4866  NDCG@10  -0.21 ±0.33   hit@10  -0.27 ±0.61   hit@100  +2.45 ±0.89*  hit@500  +3.78 ±1.08*
+  Rare (0 to 5)      n=1287  NDCG@10  -0.59 ±0.42*  hit@10  -1.01 ±0.87*  hit@100  -1.24 ±1.24*  hit@500  -3.19 ±1.77*
+  Mid (6 to 60)      n=2735  NDCG@10  -0.46 ±0.42*  hit@10  -0.73 ±0.74   hit@100  +2.82 ±1.22*  hit@500  +6.62 ±1.56*
+  Popular (over 60)  n= 844  NDCG@10  +1.17 ±1.15*  hit@10  +2.37 ±2.07*  hit@100  +6.87 ±2.49*  hit@500  +5.21 ±1.89*
+
+grpo_anchor_seed1_s1038 minus sft_full
+  all                n=4866  NDCG@10  +0.20 ±0.28   hit@10  -0.29 ±0.46   hit@100  -0.02 ±0.60   hit@500  +0.08 ±0.64 
+  Rare (0 to 5)      n=1287  NDCG@10  -0.19 ±0.29   hit@10  -0.62 ±0.57*  hit@100  -0.47 ±0.91   hit@500  -0.85 ±1.13 
+  Mid (6 to 60)      n=2735  NDCG@10  -0.10 ±0.32   hit@10  -0.73 ±0.54*  hit@100  -0.44 ±0.82   hit@500  +0.33 ±0.96 
+  Popular (over 60)  n= 844  NDCG@10  +1.75 ±1.15*  hit@10  +1.66 ±1.76   hit@100  +2.01 ±1.72*  hit@500  +0.71 ±1.40 
+
+grpo_anchor_seed1_s1384 minus grpo_base_seed1_s1384
+  all                n=4866  NDCG@10  -0.46 ±0.31*  hit@10  -0.74 ±0.61*  hit@100  +2.03 ±0.87*  hit@500  +3.43 ±1.05*
+  Rare (0 to 5)      n=1287  NDCG@10  -0.38 ±0.38*  hit@10  -0.70 ±0.79   hit@100  -0.85 ±1.11   hit@500  -2.18 ±1.73*
+  Mid (6 to 60)      n=2735  NDCG@10  -0.56 ±0.42*  hit@10  -0.88 ±0.75*  hit@100  +3.03 ±1.24*  hit@500  +6.22 ±1.54*
+  Popular (over 60)  n= 844  NDCG@10  -0.26 ±1.05   hit@10  -0.36 ±2.14   hit@100  +3.20 ±2.40*  hit@500  +2.96 ±1.77*
+
+grpo_anchor_seed1_s1384 minus sft_full
+  all                n=4866  NDCG@10  +0.34 ±0.26*  hit@10  -0.08 ±0.43   hit@100  +0.29 ±0.59   hit@500  -0.12 ±0.65 
+  Rare (0 to 5)      n=1287  NDCG@10  -0.04 ±0.29   hit@10  -0.47 ±0.53   hit@100  -0.39 ±0.93   hit@500  -0.62 ±1.14 
+  Mid (6 to 60)      n=2735  NDCG@10  -0.02 ±0.30   hit@10  -0.55 ±0.51*  hit@100  +0.15 ±0.80   hit@500  -0.15 ±0.95 
+  Popular (over 60)  n= 844  NDCG@10  +2.06 ±1.07*  hit@10  +2.01 ±1.68*  hit@100  +1.78 ±1.62*  hit@500  +0.71 ±1.51 
