@@ -315,6 +315,7 @@ Next, all on corrected reward labels (`FIX_LABELS=own`) and in this order:
 
 - [ ] **P3-12** Corrected reward labels as the GRPO baseline: every training row is rewarded against its own target. Upstream rewards 8,127 of 55,290 prompts against another item. Seed 1 trained; seed 42 open
 - [ ] **P3-15** Softmax DPO (`SDPO=1`) with 15 random negatives per target, as the reference without rollouts: is GRPO worth its cost when the reward is only hit or miss?
+- [ ] **P3-21** S-DPO with the policy's own rollouts as negatives (`SDPO=1 NEG=beam`): only the source of the negatives changes against P3-15. Rule fixed on Dec 28, 2026 before the run, on hit@500 at step 1728 (seed 1, 95% intervals): below SFT means hard negatives cost recall even with the target always present; above SFT and not below random negatives means they are not the cause; anything else means they explain part of it
 - [ ] **P3-17** Partial credit in the reward: candidates close to the target earn part of the hit reward, by shared SID prefix or text similarity, so that groups without a hit still carry a signal
 - [ ] **P3-18** (`scripts/s6_fifth_channel.sh`) Generative model as a fifth retrieval channel next to the traditional four, 500 candidates after removing duplicates
 - [ ] **P3-03** Weight interpolation between the SFT and GRPO models: 25% GRPO keeps SFT recall with part of the NDCG@10 gain (one seed, upstream labels). Needs evaluation only, no training

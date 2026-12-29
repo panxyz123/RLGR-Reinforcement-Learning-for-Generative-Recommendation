@@ -12,8 +12,12 @@ Protocol, fixed on Dec 26, 2026 before any result existed
   generative model has to beat this to be useful as a different kind of source.
 - Reading: five channels help if hit@500 minus four channels has a 95% interval (clustered by user) above 0.
 
+--without content (fixed on Dec 28, 2026 before its result existed): leaves the text channel out of the traditional part, to test
+whether text already covers what the generative model adds. The other fusion weights stay as chosen. Reading: the explanation
+is supported if the hit@500 gain of S-DPO minus the gain of the control has an interval above 0; otherwise it is dropped.
+
 Needs results/dumps/topk_<tag>_{valid,test}_4866.npz from eval/dump_topk.py (scripts/s6_fifth_channel.sh).
-Usage: python baselines/fifth_channel.py sft_full grpo_own_seed1 sdpo_seed1
+Usage: python baselines/fifth_channel.py sft_full grpo_own_seed1 sdpo_seed1 [--without content]
 """
 import argparse
 import json
@@ -46,13 +50,17 @@ def generative_ranks(tag, split, d):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("tags", nargs="+")
+    ap.add_argument("--without", choices=CHANNELS, help="traditional channel to leave out")
     ap.add_argument("--repo", default=REPO)
     ap.add_argument("--traditional", default=TRADITIONAL)
     a = ap.parse_args()
     r = Runner(SimpleNamespace(repo=a.repo, smoke=False, out=a.traditional, eval_out=a.traditional))
     with open(os.path.join(a.traditional, "chosen.json")) as f:
         c = json.load(f)
-    r.cf, r.content, r.sas, r.fusion = c["item_cf"], c["content"], c["sasrec"], c["fusion"]
+    r.cf, r.content, r.sas, r.fusion = c["item_cf"], c["content"], c["sasrec"], dict(c["fusion"])
+    if a.without:
+        r.fusion[a.without] = 0.0
+    traditional = "four channels" if not a.without else f"three channels (no {a.without})"
     d, k = r.d, r.fusion["k"]
     pop = r.pop(d.train)
 
@@ -75,7 +83,7 @@ def main():
     user = d.test["user"]
     base = {s: rank(four[s, "test"], None, 0, "test") for s in SEEDS}
     hits = lambda rs, n: np.mean([x <= n for x in rs], axis=0)  # noqa: E731
-    print(f"\ntest, {len(user)} sequences\n  four channels: " + "  ".join(f"hit@{n} {100 * hits(base.values(), n).mean():.2f}" for n in (100, K)))
+    print(f"\ntest, {len(user)} sequences\n  {traditional}: " + "  ".join(f"hit@{n} {100 * hits(base.values(), n).mean():.2f}" for n in (100, K)))
     gain = {}
     for name, m in fifth.items():
         table = {w: 100 * float((rank(four[SEEDS[0], "valid"], m["valid"], w, "valid")[clean] <= K).mean()) for w in WEIGHTS}
@@ -84,10 +92,10 @@ def main():
         gain[name] = hits(new.values(), K) - hits(base.values(), K)
         shared = np.mean([(np.isfinite(m["test"]) & (rank_matrix(four[s, "test"], pop) <= K)).sum(1).mean() for s in SEEDS])
         print(f"\n  + {name}: weight {w}  (validation hit@500: " + ", ".join(f"{x} {v:.2f}" for x, v in table.items()) + ")")
-        print(f"    its top 500 shares {shared:.0f} items with the four channels' 500; alone: hit@500 {100 * np.isfinite(m['test'][np.arange(len(user)), d.test['target']]).mean():.2f}")
+        print(f"    its top 500 shares {shared:.0f} items with the traditional 500; alone: hit@500 {100 * np.isfinite(m['test'][np.arange(len(user)), d.test['target']]).mean():.2f}")
         for n in (100, K):
             x = hits(new.values(), n)
-            print(f"    hit@{n} {100 * x.mean():.2f}, minus four channels {show(clustered(x - hits(base.values(), n), user))}")
+            print(f"    hit@{n} {100 * x.mean():.2f}, minus {traditional} {show(clustered(x - hits(base.values(), n), user))}")
         won, lost = (np.mean([(p > K) & (q <= K) for p, q in pair]) for pair in (
             [(base[s], new[s]) for s in SEEDS], [(new[s], base[s]) for s in SEEDS]))
         print(f"    targets gained {100 * won:.2f}%, lost {100 * lost:.2f}%")

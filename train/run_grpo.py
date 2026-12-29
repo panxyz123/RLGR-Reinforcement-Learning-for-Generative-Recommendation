@@ -23,6 +23,7 @@ Run from the MiniOneRec directory. Apart from the flags below, all arguments are
                addition, every next item seen after the same prompt in training counts as a hit
   --sdpo       replace GRPO by softmax DPO (train/sdpo.py): the row's own target against 15 random items, no rollouts;
                needs --fix_labels own. --sdpo_beta is its beta, default 1
+  --sdpo_negatives  random, or beam: the 15 negatives are the policy's own rollouts, generated exactly as for GRPO
   --anchor     weight of the out-of-rollout anchor (train/anchor.py), 0.1 in the paper; 0 switches it off
   --anchor_scope  near (as in the paper) or mixed (half of the anchors from the whole catalogue)
   --stop_at    save, evaluate and stop after this step without changing the learning-rate schedule, unlike --max_steps;
@@ -75,6 +76,8 @@ FIELDS = {  # output field -> name in the Trainer logs
     "anchor_kl": "anchor_kl",
     "sdpo_win": "sdpo_win",
     "sdpo_margin": "sdpo_margin",
+    "sdpo_beam_has_target": "sdpo_beam_has_target",
+    "sdpo_random_fill": "sdpo_random_fill",
     **{f"{k}_{g}": f"{k}_{g}" for k in ("groups", "signal", "signal_w") for g in ("rare", "mid", "popular")},
 }
 
@@ -215,6 +218,7 @@ def make_trainer(upstream, log_path, resume=None, callbacks=(), share_prompt=Tru
 
             self.model.generate = timed
             self.anchors = Anchors(self.processing_class, **anchor) if anchor else None
+            self.only_beams = False
             if sdpo:
                 self.pairs, self.sdpo_beta = Pairs(self.processing_class, sdpo["info_file"], self.num_generations - 1, sdpo["seed"]), sdpo["beta"]
 
@@ -222,6 +226,8 @@ def make_trainer(upstream, log_path, resume=None, callbacks=(), share_prompt=Tru
             return super().train(resume_from_checkpoint=resume)
 
         def _get_per_token_logps(self, model, input_ids, attention_mask, logits_to_keep):
+            if self.only_beams:  # S-DPO scores the target and its negatives itself; skip the reference pass on the rollouts
+                return torch.zeros(len(input_ids), logits_to_keep, device=input_ids.device)
             if not share_prompt:
                 return super()._get_per_token_logps(model, input_ids, attention_mask, logits_to_keep)
             G, A = self.num_generations, self.anchors
@@ -245,7 +251,16 @@ def make_trainer(upstream, log_path, resume=None, callbacks=(), share_prompt=Tru
             rows = inputs[::G]  # the sampler repeats every prompt G times
             assert all(x["prompt"] == rows[i // G]["prompt"] for i, x in enumerate(inputs))
             enc = self.processing_class([x["prompt"] for x in rows], return_tensors="pt", padding=True, padding_side="left", add_special_tokens=False)
-            items = self.pairs.draw([x[COLUMN] for x in rows], self.state.global_step)
+            targets = [x[COLUMN] for x in rows]
+            if sdpo["negatives"] == "beam":
+                self.only_beams = True
+                beams = super()._prepare_inputs(inputs)["completion_ids"]  # the GRPO rollouts; their rewards are only logged
+                self.only_beams = False
+                items, found, filled = self.pairs.from_beams(targets, self.state.global_step, beams)
+                self._metrics["sdpo_beam_has_target"].append(found)
+                self._metrics["sdpo_random_fill"].append(filled)
+            else:
+                items = self.pairs.draw(targets, self.state.global_step)
             prompt, mask = enc["input_ids"], enc["attention_mask"]
             if self.max_prompt_length is not None:
                 prompt, mask = prompt[:, -self.max_prompt_length:], mask[:, -self.max_prompt_length:]
@@ -388,12 +403,14 @@ class DeviceOnly:
 def main(
     log_jsonl, output_dir, max_steps=-1, save_steps=0.1, optim=None, state_dir=None, run_name=None, eval_splits="",
     eval_limit=0, share_prompt=True, rollout_defaults=None, miss_weight=1.0, main_task_only=False, pop_alpha=0.0,
-    anchor=0.0, anchor_scope="near", stop_at=0, fix_labels=None, sdpo=False, sdpo_beta=1.0, **kw
+    anchor=0.0, anchor_scope="near", stop_at=0, fix_labels=None, sdpo=False, sdpo_beta=1.0,
+    sdpo_negatives="random", **kw
 ):
     assert kw.get("reward_type", "rule") in {"rule", "ranking", "ranking_only"}
     assert 0 <= miss_weight <= 1 and pop_alpha >= 0 and anchor >= 0
     assert share_prompt or not anchor, "the anchor needs the shared-prompt code"
     assert not sdpo or (fix_labels == "own" and share_prompt and not anchor and miss_weight == 1), "S-DPO needs --fix_labels own and no GRPO options"
+    assert sdpo_negatives in {"random", "beam"} and (sdpo or sdpo_negatives == "random")
     assert not fix_labels or (kw.get("reward_type") == "ranking" and not pop_alpha and not main_task_only), "not supported together"
     assert kw.get("sync_ref_model", False) is False, "the reference model must stay fixed at SFT, or kl_to_sft is meaningless"
     log_jsonl, output_dir = os.path.abspath(log_jsonl), os.path.abspath(output_dir)
@@ -458,7 +475,7 @@ def main(
     rl.ReReTrainer = make_trainer(rl.ReReTrainer, log_jsonl, resume, callbacks, share_prompt, rollout_defaults, miss_weight,
                                   target_weight, main_prompts, count,
                                   dict(info_file=kw["info_file"], weight=anchor, scope=anchor_scope, seed=kw.get("seed", 42)) if anchor else None, answers,
-                                  dict(info_file=kw["info_file"], beta=sdpo_beta, seed=kw.get("seed", 42)) if sdpo else None)
+                                  dict(info_file=kw["info_file"], beta=sdpo_beta, seed=kw.get("seed", 42), negatives=sdpo_negatives) if sdpo else None)
     rl.AutoModelForCausalLM = DeviceOnly
     if main_task_only:
         rl.RLTitle2SidDataset = rl.RLSeqTitle2SidDataset = NoPrompts

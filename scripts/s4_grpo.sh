@@ -11,6 +11,7 @@
 # FIX_LABELS=own RUN=<new name> corrects the reward labels: every row is rewarded against its own target (train/labels.py).
 # FIX_LABELS=all also counts every other next item seen after the same history as a hit.
 # SDPO=1 FIX_LABELS=own RUN=<new name> trains with softmax DPO against random negatives instead of GRPO (train/sdpo.py).
+# NEG=beam with SDPO=1 takes the negatives from the policy's own rollouts instead, generated as for GRPO.
 # STOP=<step> stops there for a short test; rerun without STOP to continue the same run.
 # SAVE sets the checkpoint interval: a fraction of the run if below 1, otherwise a number of steps.
 # BENCH=1 runs a few steps without saving or evaluating, to measure speed and memory.
@@ -61,6 +62,10 @@ if [ -n "${FIX_LABELS:-}" ]; then
   EXTRA+=(--fix_labels "$FIX_LABELS")
 fi
 [ "${SDPO:-0}" = 1 ] && EXTRA+=(--sdpo True)
+if [ -n "${NEG:-}" ]; then
+  [ "${SDPO:-0}" = 1 ] || { echo "NEG needs SDPO=1"; exit 1; }
+  EXTRA+=(--sdpo_negatives "$NEG")
+fi
 [ -n "${STOP:-}" ] && EXTRA+=(--stop_at "$STOP")
 OUT="$ROOT/out/$NAME"
 cd "$REPO"

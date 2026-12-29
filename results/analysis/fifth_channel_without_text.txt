@@ -1,0 +1,72 @@
+Run on Dec 28, 2026 (CPU; SASRec retrained on CPU, so numbers differ slightly from the GPU run in fifth_channel.txt).
+Command: python baselines/fifth_channel.py sft_full grpo_own_seed1 sdpo_seed1 --without content
+
+weights chosen on 4221 of 4866 validation rows (history not in training)
+
+test, 4866 sequences
+  three channels (no content): hit@100 33.76  hit@500 56.24
+
+  + sft_full: weight 0.5  (validation hit@500: 0.0 60.03, 0.25 60.84, 0.5 61.50, 1.0 61.15, 2.0 59.99)
+    its top 500 shares 199 items with the traditional 500; alone: hit@500 51.25
+    hit@100 35.48, minus three channels (no content)  +1.72 ±0.48*
+    hit@500 57.79, minus three channels (no content)  +1.55 ±0.59*
+    targets gained 3.85%, lost 2.30%
+
+  + grpo_own_seed1: weight 0.5  (validation hit@500: 0.0 60.03, 0.25 61.05, 0.5 61.62, 1.0 60.70, 2.0 59.16)
+    its top 500 shares 188 items with the traditional 500; alone: hit@500 49.16
+    hit@100 35.24, minus three channels (no content)  +1.48 ±0.47*
+    hit@500 57.31, minus three channels (no content)  +1.07 ±0.60*
+    targets gained 3.48%, lost 2.41%
+
+  + sdpo_seed1: weight 1.0  (validation hit@500: 0.0 60.03, 0.25 61.29, 0.5 61.81, 1.0 62.12, 2.0 61.08)
+    its top 500 shares 228 items with the traditional 500; alone: hit@500 54.79
+    hit@100 36.25, minus three channels (no content)  +2.49 ±0.63*
+    hit@500 58.06, minus three channels (no content)  +1.82 ±0.74*
+    targets gained 5.38%, lost 3.57%
+
+  + control: second SASRec: weight 0.5  (validation hit@500: 0.0 60.03, 0.25 60.77, 0.5 61.03, 1.0 60.41, 2.0 59.75)
+    its top 500 shares 241 items with the traditional 500; alone: hit@500 52.06
+    hit@100 34.84, minus three channels (no content)  +1.08 ±0.44*
+    hit@500 57.13, minus three channels (no content)  +0.89 ±0.52*
+    targets gained 3.02%, lost 2.13%
+
+hit@500 gain minus the gain of the control
+  sft_full:  +0.66 ±0.66 
+  grpo_own_seed1:  +0.17 ±0.67 
+  sdpo_seed1:  +0.92 ±0.79*
+
+Same machine with all four channels, for reference. Command: the same without --without content
+
+weights chosen on 4221 of 4866 validation rows (history not in training)
+
+test, 4866 sequences
+  four channels: hit@100 35.55  hit@500 58.28
+
+  + sft_full: weight 0.25  (validation hit@500: 0.0 62.09, 0.25 62.43, 0.5 62.31, 1.0 62.09, 2.0 61.36)
+    its top 500 shares 207 items with the traditional 500; alone: hit@500 51.25
+    hit@100 36.27, minus four channels  +0.72 ±0.32*
+    hit@500 58.82, minus four channels  +0.53 ±0.37*
+    targets gained 1.53%, lost 1.00%
+
+  + grpo_own_seed1: weight 0.5  (validation hit@500: 0.0 62.09, 0.25 62.57, 0.5 62.85, 1.0 62.09, 2.0 60.79)
+    its top 500 shares 197 items with the traditional 500; alone: hit@500 49.16
+    hit@100 36.24, minus four channels  +0.69 ±0.45*
+    hit@500 58.49, minus four channels  +0.21 ±0.52 
+    targets gained 2.53%, lost 2.32%
+
+  + sdpo_seed1: weight 0.5  (validation hit@500: 0.0 62.09, 0.25 62.69, 0.5 63.26, 1.0 63.11, 2.0 62.54)
+    its top 500 shares 233 items with the traditional 500; alone: hit@500 54.79
+    hit@100 36.66, minus four channels  +1.11 ±0.44*
+    hit@500 59.22, minus four channels  +0.94 ±0.51*
+    targets gained 2.74%, lost 1.81%
+
+  + control: second SASRec: weight 0.5  (validation hit@500: 0.0 62.09, 0.25 62.64, 0.5 62.92, 1.0 62.14, 2.0 61.27)
+    its top 500 shares 230 items with the traditional 500; alone: hit@500 52.06
+    hit@100 36.16, minus four channels  +0.61 ±0.43*
+    hit@500 59.20, minus four channels  +0.91 ±0.51*
+    targets gained 2.78%, lost 1.87%
+
+hit@500 gain minus the gain of the control
+  sft_full:  -0.38 ±0.54 
+  grpo_own_seed1:  -0.71 ±0.60*
+  sdpo_seed1:  +0.02 ±0.60 
