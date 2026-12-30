@@ -11,7 +11,8 @@ own   the correction: every training row is rewarded against its own target, as 
 all   the correction plus a different reward: every next item seen after the same prompt in the training data is a hit.
 
 The reward values are those of rl.py's "ranking" reward: 1 for a hit; a miss at rank i gets -(1 / log2(i + 2)) / sum, but
-only in groups with at least one hit.
+only in groups with at least one hit. rank_penalty=False drops the second part (P3-22): 1 for a hit, 0 otherwise, so that all
+misses of a group are penalized equally after normalization instead of the most probable ones most.
 """
 import collections
 import math
@@ -62,7 +63,7 @@ class Answers:
               f"their own target; {several} have several next items in training", flush=True)
         return dataset.add_column(COLUMN, own)
 
-    def rewards(self, G):
+    def rewards(self, G, rank_penalty=True):
         discount = [1 / math.log2(i + 2) for i in range(G)]
         penalty = [-x / sum(discount) for x in discount]
 
@@ -81,4 +82,4 @@ class Answers:
                 out += [0.0 if x or not any(group) else penalty[i] for i, x in enumerate(group)]
             return out
 
-        return [rule_reward, ndcg_rule_reward]
+        return [rule_reward, ndcg_rule_reward] if rank_penalty else [rule_reward]

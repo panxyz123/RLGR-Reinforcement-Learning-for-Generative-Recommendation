@@ -1,0 +1,20 @@
+Run on Dec 29, 2026 (CPU). Command: python analysis/select_judge.py
+
+4221 validation rows with a history not in training; 935 have the target in the SFT top 16
+
+Win of the target over the 15 other candidates
+  SFT order                         84.0
+  co-purchase                       88.0   minus SFT order  +3.94 ±1.43*  qualifies
+  co-purchase, popularity damped    88.3   minus SFT order  +4.31 ±1.45*  qualifies
+  SASRec                            87.7   minus SFT order  +3.64 ±1.68*  qualifies
+  text similarity                   76.9   minus SFT order  -7.14 ±1.73*  does not qualify
+  co-purchase, popularity damped minus co-purchase  +0.37 ±0.53 
+  rule: co-purchase
+
+Approval: in the judge's top 20 of 3444
+  groups with a signal from the exact target only: 22.2%
+  popularity rare / mid / popular of real purchases 24 / 57 / 19, of all missed candidates 8 / 62 / 31
+  co-purchase                      targets approved  86.1%, other candidates  26.7%;  approved misses per group  3.9;  groups with a signal  97.1%;  popularity 3 / 47 / 50
+  co-purchase, popularity damped   targets approved  80.7%, other candidates  17.9%;  approved misses per group  2.6;  groups with a signal  89.6%;  popularity 8 / 61 / 31
+  SASRec                           targets approved  80.6%, other candidates  21.0%;  approved misses per group  3.3;  groups with a signal  95.1%;  popularity 2 / 48 / 50
+  text similarity                  targets approved  56.0%, other candidates  18.8%;  approved misses per group  2.6;  groups with a signal  89.7%;  popularity 10 / 66 / 25

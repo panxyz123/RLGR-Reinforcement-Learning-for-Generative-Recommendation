@@ -51,9 +51,10 @@ def result(out):
 
 
 @pytest.mark.parametrize("extra", [(), ("--anchor", "0.1"), ("--fix_labels", "own"), ("--fix_labels", "all"),
+                                   ("--fix_labels", "own", "--rank_penalty", "False"), ("--fix_labels", "own", "--judge", "0.3"),
                                    ("--fix_labels", "own", "--sdpo", "True"),
                                    ("--fix_labels", "own", "--sdpo", "True", "--sdpo_negatives", "beam")],
-                         ids=["grpo", "anchor", "own", "all", "sdpo", "sdpo_beam"])
+                         ids=["grpo", "anchor", "own", "all", "no_rank", "judge", "sdpo", "sdpo_beam"])
 def test_resume(tmp_path, extra):
     tok = tokenizer()
     ckpt = str(tmp_path / "ckpt")

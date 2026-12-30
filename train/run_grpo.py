@@ -21,6 +21,10 @@ Run from the MiniOneRec directory. Apart from the flags below, all arguments are
                is applied after group normalization (a scaled hit reward would cancel there). Auxiliary prompts keep 1.
   --fix_labels corrected reward labels (train/labels.py). own: every row is rewarded against its own target; all: in
                addition, every next item seen after the same prompt in training counts as a hit
+  --rank_penalty False  a miss gets 0 whatever its rank, instead of a larger penalty for more probable candidates;
+               needs --fix_labels
+  --judge      partial credit for misses that a frozen co-purchase table supports (train/judge.py): the largest credit,
+               e.g. 0.3; 0 switches it off. Needs --fix_labels own
   --sdpo       replace GRPO by softmax DPO (train/sdpo.py): the row's own target against 15 random items, no rollouts;
                needs --fix_labels own. --sdpo_beta is its beta, default 1
   --sdpo_negatives  random, or beam: the 15 negatives are the policy's own rollouts, generated exactly as for GRPO
@@ -51,6 +55,7 @@ import rl
 from rlgr_paths import EVAL, ROOT
 from train.anchor import Anchors, anchor_kl
 from train.ckpt_state import Persist, restore, step_of
+from train.judge import Judge
 from train.labels import COLUMN, Answers
 from train.sdpo import Pairs, sdpo_loss
 
@@ -74,6 +79,9 @@ FIELDS = {  # output field -> name in the Trainer logs
     "diversity": "categorical_diversity",
     "pop_weight_mean": "pop_weight_mean",
     "anchor_kl": "anchor_kl",
+    "judge_groups_hit": "judge_groups_hit",
+    "judge_groups_credit_only": "judge_groups_credit_only",
+    "judge_credit_mean": "judge_credit_mean",
     "sdpo_win": "sdpo_win",
     "sdpo_margin": "sdpo_margin",
     "sdpo_beam_has_target": "sdpo_beam_has_target",
@@ -183,13 +191,15 @@ def shared_prompt_logps(model, input_ids, attention_mask, logits_to_keep, G):
 
 
 def make_trainer(upstream, log_path, resume=None, callbacks=(), share_prompt=True, rollout_defaults=None, miss_weight=1.0,
-                 target_weight=None, main_prompts=(), target_count=None, anchor=None, answers=None, sdpo=None):
+                 target_weight=None, main_prompts=(), target_count=None, anchor=None, answers=None, sdpo=None, rank_penalty=True, judge=None):
     class LoggedTrainer(upstream):
         def __init__(self, *a, **kw):
             self.clock = StepClock(log_path)
             if answers is not None:
                 kw["train_dataset"] = answers.prepare(kw["train_dataset"], kw["prompt2history"], kw["history2target"])
-                kw["reward_funcs"] = answers.rewards(kw["args"].num_generations)
+                kw["reward_funcs"] = answers.rewards(kw["args"].num_generations, rank_penalty)
+                if judge:
+                    kw["reward_funcs"] = judge.rewards(*kw["reward_funcs"])
             super().__init__(*a, **kw)
             assert self.accelerator.num_processes == 1, "run_grpo.py supports a single GPU only"
             self.add_callback(self.clock)
@@ -300,6 +310,13 @@ def make_trainer(upstream, log_path, resume=None, callbacks=(), share_prompt=Tru
             # The advantage is exactly 0 when all rewards in a group are equal
             adv = out["advantages"].view(-1, self.num_generations)
             self._metrics["frac_groups_zero_variance"].append((adv == 0).all(dim=1).float().mean().item())
+            if judge:
+                r = out["sliced_rewards"].view(-1, self.num_generations)
+                hit = (r == 1).any(dim=1)  # credit is always below 1
+                self._metrics["judge_groups_hit"].append(hit.float().mean().item())
+                self._metrics["judge_groups_credit_only"].append((~hit & (adv != 0).any(dim=1)).float().mean().item())
+                self._metrics["judge_credit_mean"].append(torch.where((r > 0) & (r < 1), r, 0.0).mean().item())
+                out["advantages"] = (adv * r.max(dim=1, keepdim=True).values).flatten()  # 1 with a hit, the largest credit without
             if miss_weight != 1:
                 out["advantages"] = torch.where(out["advantages"] < 0, out["advantages"] * miss_weight, out["advantages"])
             if target_weight is not None:
@@ -404,13 +421,15 @@ def main(
     log_jsonl, output_dir, max_steps=-1, save_steps=0.1, optim=None, state_dir=None, run_name=None, eval_splits="",
     eval_limit=0, share_prompt=True, rollout_defaults=None, miss_weight=1.0, main_task_only=False, pop_alpha=0.0,
     anchor=0.0, anchor_scope="near", stop_at=0, fix_labels=None, sdpo=False, sdpo_beta=1.0,
-    sdpo_negatives="random", **kw
+    sdpo_negatives="random", rank_penalty=True, judge=0.0, **kw
 ):
     assert kw.get("reward_type", "rule") in {"rule", "ranking", "ranking_only"}
     assert 0 <= miss_weight <= 1 and pop_alpha >= 0 and anchor >= 0
     assert share_prompt or not anchor, "the anchor needs the shared-prompt code"
     assert not sdpo or (fix_labels == "own" and share_prompt and not anchor and miss_weight == 1), "S-DPO needs --fix_labels own and no GRPO options"
     assert sdpo_negatives in {"random", "beam"} and (sdpo or sdpo_negatives == "random")
+    assert rank_penalty in (True, False) and (rank_penalty or (fix_labels and not sdpo)), "--rank_penalty False needs --fix_labels"
+    assert 0 <= judge < 1 and (not judge or (fix_labels == "own" and rank_penalty and not sdpo and miss_weight == 1)), "--judge needs --fix_labels own"
     assert not fix_labels or (kw.get("reward_type") == "ranking" and not pop_alpha and not main_task_only), "not supported together"
     assert kw.get("sync_ref_model", False) is False, "the reference model must stay fixed at SFT, or kl_to_sft is meaningless"
     log_jsonl, output_dir = os.path.abspath(log_jsonl), os.path.abspath(output_dir)
@@ -475,7 +494,8 @@ def main(
     rl.ReReTrainer = make_trainer(rl.ReReTrainer, log_jsonl, resume, callbacks, share_prompt, rollout_defaults, miss_weight,
                                   target_weight, main_prompts, count,
                                   dict(info_file=kw["info_file"], weight=anchor, scope=anchor_scope, seed=kw.get("seed", 42)) if anchor else None, answers,
-                                  dict(info_file=kw["info_file"], beta=sdpo_beta, seed=kw.get("seed", 42), negatives=sdpo_negatives) if sdpo else None)
+                                  dict(info_file=kw["info_file"], beta=sdpo_beta, seed=kw.get("seed", 42), negatives=sdpo_negatives) if sdpo else None, rank_penalty,
+                                  Judge(kw["train_file"], judge) if judge else None)
     rl.AutoModelForCausalLM = DeviceOnly
     if main_task_only:
         rl.RLTitle2SidDataset = rl.RLSeqTitle2SidDataset = NoPrompts

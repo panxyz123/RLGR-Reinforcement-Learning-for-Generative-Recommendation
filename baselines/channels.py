@@ -21,7 +21,7 @@ class Data:
     """hist (rows, 10) holds item ids, the latest purchase last, padded on the left with n_items."""
 
     def __init__(self, repo):
-        base = os.path.join(repo, "data", "Amazon")
+        self.base = base = os.path.join(repo, "data", "Amazon")
         with open(os.path.join(base, "info", NAME + ".txt")) as f:
             info = [line.rstrip("\n").split("\t") for line in f]
         assert [int(x[-1]) for x in info] == list(range(len(info))), "item ids must be 0..n-1 in file order"

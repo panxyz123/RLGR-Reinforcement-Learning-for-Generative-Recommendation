@@ -10,6 +10,8 @@
 # ANCHOR=0.1 RUN=<new name> adds the out-of-rollout anchor (train/anchor.py); SCOPE=mixed changes which items it holds.
 # FIX_LABELS=own RUN=<new name> corrects the reward labels: every row is rewarded against its own target (train/labels.py).
 # FIX_LABELS=all also counts every other next item seen after the same history as a hit.
+# RANK=0 with FIX_LABELS drops the rank penalty: every miss counts the same, however probable the candidate was.
+# JUDGE=0.3 with FIX_LABELS=own gives misses supported by co-purchase data partial credit instead of a penalty (train/judge.py).
 # SDPO=1 FIX_LABELS=own RUN=<new name> trains with softmax DPO against random negatives instead of GRPO (train/sdpo.py).
 # NEG=beam with SDPO=1 takes the negatives from the policy's own rollouts instead, generated as for GRPO.
 # STOP=<step> stops there for a short test; rerun without STOP to continue the same run.
@@ -60,6 +62,14 @@ fi
 if [ -n "${FIX_LABELS:-}" ]; then
   [ "$RUN" != grpo_base ] || { echo "set RUN to a new name"; exit 1; }
   EXTRA+=(--fix_labels "$FIX_LABELS")
+fi
+if [ "${RANK:-1}" = 0 ]; then
+  [ -n "${FIX_LABELS:-}" ] || { echo "RANK=0 needs FIX_LABELS"; exit 1; }
+  EXTRA+=(--rank_penalty False)
+fi
+if [ -n "${JUDGE:-}" ]; then
+  [ "${FIX_LABELS:-}" = own ] || { echo "JUDGE needs FIX_LABELS=own"; exit 1; }
+  EXTRA+=(--judge "$JUDGE")
 fi
 [ "${SDPO:-0}" = 1 ] && EXTRA+=(--sdpo True)
 if [ -n "${NEG:-}" ]; then

@@ -1,0 +1,59 @@
+Run on Dec 29, 2026 (CPU). Command: python analysis/analyze_negatives.py
+
+2000 training rows; the target is among the 16 candidates in 36.5%
+
+1. Pressure and rank drop (log2 of the rank, positive is worse; 1.0 means the rank doubles)
+  the 10% most pressed items take 74% of the beam negatives; 38% of the catalogue is never one. Random negatives press all items alike
+
+  S-DPO, beam negatives: effect +0.552 [+0.405, +0.699]
+    Rare (0 to 5)      high pressure n= 443 drop +0.557   low pressure n= 844 drop -0.028
+    Mid (6 to 60)      high pressure n=1350 drop +0.430   low pressure n=1385 drop -0.077
+    Popular (over 60)  high pressure n= 412 drop +0.328   low pressure n= 432 drop -0.323
+
+  S-DPO, random negatives (control): effect +0.152 [+0.058, +0.246]
+    Rare (0 to 5)      high pressure n= 443 drop +0.216   low pressure n= 844 drop -0.033
+    Mid (6 to 60)      high pressure n=1350 drop -0.107   low pressure n=1385 drop -0.298
+    Popular (over 60)  high pressure n= 412 drop -0.357   low pressure n= 432 drop -0.236
+
+  GRPO, corrected labels: effect +0.378 [+0.263, +0.492]
+    Rare (0 to 5)      high pressure n= 317 drop +0.103   low pressure n= 970 drop -0.140
+    Mid (6 to 60)      high pressure n=1223 drop +0.355   low pressure n=1512 drop -0.084
+    Popular (over 60)  high pressure n= 402 drop +0.061   low pressure n= 442 drop -0.324
+
+  beam minus control: +0.400 [+0.257, +0.544]
+  rule: supported
+
+2. Negatives that follow the same last purchase in another training row
+  beam negatives 14.3%, random negatives 0.75%, ratio 19
+
+3. Partial credit by text similarity
+  threshold  catalogue pairs above  groups with a signal  credited per group  related: credited / other candidates
+  0.60        99.73%                 37.4%                15.62                14.0% / 17.9%
+  0.65        97.30%                 43.0%                15.44                14.0% / 13.4%
+  0.70        85.86%                 63.5%                14.43                14.2% / 12.3%
+  0.75        52.46%                 86.2%                11.57                14.9% / 11.6%
+  0.80        20.39%                 86.0%                 7.20                17.0% / 11.5%
+  0.85         6.91%                 72.4%                 4.20                19.3% / 12.1%
+  0.90         1.62%                 57.6%                 2.10                25.1% / 12.3%
+
+  Examples: a random target and its candidate closest to each similarity
+    target: MFLABEL 6-UP 100 Sheets Internet Shipping Labels 3-1/3" x 4" FBA Labels (600 Labels)
+      0.84  iMBAPrice Poly Mailers Shipping Envelopes Bags, 10 x 13 - inches , 100 Bags (White)
+      0.80  AmazonBasics Expanding File, Letter Size - Black/Gray (2-Pack)
+      0.76  MMF Industries Pop-Open Flat Paper Coin Wrappers, Nickels, Blue, 1000 Wrappers per Box (21
+      0.76  MMF Industries Pop-Open Flat Paper Coin Wrappers, Nickels, Blue, 1000 Wrappers per Box (21
+    target: AT-A-GLANCE Diary 2017, Standard, Daily, 8-3/16 x 13-7/16", Red (SD381-77)
+      0.86  AmazonBasics Narrow Ruled 5 x 8-Inch Writing Pad - White (50 sheets per pad, 12 pack)
+      0.80  Neenah Exact Vellum Bristol, 8.5" x 11", 67 lb/147 gsm, White, 94 Brightness, 250 Sheets (
+      0.69  Paper Mate InkJoy Gel Pens, Medium Point, Red, 3 Count
+      0.69  Paper Mate InkJoy Gel Pens, Medium Point, Red, 3 Count
+    target: Duck Brand Bubble Wrap Roll, 3/16" Original Bubble Cushioning, 12" x 30', Perforated Every
+      0.79  Avery Sticker Project Paper, Repositionable Adhesive, Matte Clear, 8-1/2" x 11", 3 Labels 
+      0.79  Avery Sticker Project Paper, Repositionable Adhesive, Matte Clear, 8-1/2" x 11", 3 Labels 
+      0.69  Ergonomic Mesh Computer Office Desk Midback Task Chair w/Metal Base
+      0.69  Ergonomic Mesh Computer Office Desk Midback Task Chair w/Metal Base
+    target: AmazonBasics Dry Erase Markers, Low Odor, Chisel Tip, 12 Pack, Assorted Colors (37151AZB)
+      0.91  AmazonBasics Hanging File Folders - Letter Size, Green, 25-Pack
+      0.80  AmazonBasics 24-Sheet Cross-Cut Paper, CD, and Credit Card Shredder with Pullout Basket
+      0.74  Fellowes Binding Machine Star+ Comb Binding (5006501)
+      0.74  Fellowes Binding Machine Star+ Comb Binding (5006501)
