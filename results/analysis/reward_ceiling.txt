@@ -1,0 +1,33 @@
+Run on Dec 30, 2026 (CPU). Command: python analysis/reward_ceiling.py
+
+[ranker data] seed 42 fold 1/5: target among the candidates in 5356 of 8021 rows
+[ranker data] seed 42 fold 2/5: target among the candidates in 5195 of 7679 rows
+[ranker data] seed 42 fold 3/5: target among the candidates in 5249 of 7895 rows
+[ranker data] seed 42 fold 4/5: target among the candidates in 5189 of 7673 rows
+[ranker data] seed 42 fold 5/5: target among the candidates in 5078 of 7656 rows
+
+4221 validation rows with a history not in training; the target is in the SFT top 16 in 22.2%
+
+  SFT                     NDCG@10 15.92  hit@1 12.32  hit@10 20.04
+  co-purchase             NDCG@10 16.24  hit@1 11.13  hit@10 21.11
+  LightGBM                NDCG@10 17.54  hit@1 13.98  hit@10 21.30
+  LightGBM + SFT order    NDCG@10 17.16  hit@1 13.50  hit@10 21.09
+  GRPO, corrected labels  NDCG@10 16.53  hit@1 12.53  hit@10 20.92
+
+  minus GRPO, corrected labels
+  SFT                     NDCG@10  -0.61 ±0.39*  hit@1  -0.21 ±0.53   hit@10  -0.88 ±0.60*
+  co-purchase             NDCG@10  -0.29 ±0.47   hit@1  -1.40 ±0.72*  hit@10  +0.19 ±0.64 
+  LightGBM                NDCG@10  +1.01 ±0.43*  hit@1  +1.45 ±0.65*  hit@10  +0.38 ±0.61 
+  LightGBM + SFT order    NDCG@10  +0.63 ±0.39*  hit@1  +0.97 ±0.57*  hit@10  +0.17 ±0.60 
+
+  minus SFT
+  co-purchase             NDCG@10  +0.33 ±0.42   hit@1  -1.18 ±0.76*  hit@10  +1.07 ±0.45*
+  LightGBM                NDCG@10  +1.62 ±0.41*  hit@1  +1.66 ±0.69*  hit@10  +1.26 ±0.45*
+  LightGBM + SFT order    NDCG@10  +1.25 ±0.24*  hit@1  +1.18 ±0.40*  hit@10  +1.04 ±0.40*
+  GRPO, corrected labels  NDCG@10  +0.61 ±0.39*  hit@1  +0.21 ±0.53   hit@10  +0.88 ±0.60*
+
+  rule: worth training
+
+Candidates below the group mean, i.e. pushed down; missed candidates that follow the same last purchase in training: 10.6%
+  co-purchase  11.6 per group, of these 6.9%; among those above the mean 20.8%
+  LightGBM     11.6 per group, of these 6.1%; among those above the mean 23.0%

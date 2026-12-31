@@ -23,6 +23,7 @@ save compare_runs compare_runs --repo "$DATA" \
   interp_a0.25:sft_full "interp_a0.25:$E"
 save compare_runs_valid compare_runs --repo "$DATA" --split valid "$E:sft_full" "$E1:sft_full" interp_a0.25:sft_full
 save candidate_merge candidate_merge
+save tradeoff plot_tradeoff
 # Exposure, probability mass, learning signal, logs, labels
 save analyze_exposure analyze_exposure --repo "$DATA"
 save analyze_mass analyze_mass --repo "$DATA" --runs $RUNS

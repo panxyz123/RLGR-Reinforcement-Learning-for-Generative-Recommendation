@@ -1,0 +1,16 @@
+Run on Dec 30, 2026 (CPU). Command: python analysis/diagnose_judge.py
+
+[judge] co-purchase {'decay': 1.0, 'damp': 0.5, 'backward': 0.5}, credit up to 0.3, top 20; 19.9 approved items per training row
+2000 next-item prompts, target among the 16 candidates in 36.5%
+
+Sum of advantages per prompt      groups with the target    groups without it    all
+  without judge  up                  +3.73                 +0.00            +1.36
+  without judge  down                -3.73                 +0.00            -1.36
+  with judge     up                  +4.81                 +1.16            +2.49
+  with judge     down                -4.81                 -1.16            -2.49
+  without judge  candidates pushed down per prompt: 15.0 with the target, 0.0 without, 5.5 in all
+  with judge     candidates pushed down per prompt: 12.4 with the target, 11.3 without, 11.7 in all
+
+Training logs, mean over each quarter of the run
+  without judge  KL to SFT   11.9   20.6   25.5   25.9   groups with the target  32.8%  35.3%  36.2%  37.3%
+  with judge     KL to SFT   37.7   61.2   67.4   68.9   groups with the target  31.5%  34.2%  34.8%  36.0%

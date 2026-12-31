@@ -1,0 +1,39 @@
+Run on Dec 30, 2026 (CPU). Command: python baselines/ranker_features.py
+
+training: 3192 validation rows with the target among the candidates, 177 candidates each
+test: 1143 candidates per row, target among them in 72.96%
+
+  A                    281 rounds, cross-validated NDCG@10 26.96
+  A + SFT              312 rounds, cross-validated NDCG@10 28.21, SFT 11% of the gain
+  A + GRPO             370 rounds, cross-validated NDCG@10 28.29, GRPO 13% of the gain
+  A + S-DPO            292 rounds, cross-validated NDCG@10 28.15, S-DPO 8% of the gain
+  A + second SASRec    325 rounds, cross-validated NDCG@10 27.79, second SASRec 23% of the gain
+  A + all three        118 rounds, cross-validated NDCG@10 28.43, SFT 7% of the gain, GRPO 11% of the gain, S-DPO 2% of the gain
+
+Test
+  A                    NDCG@10 13.71  hit@1 10.54  hit@10 17.24
+  A + SFT              NDCG@10 13.87  hit@1 10.91  hit@10 17.30
+  A + GRPO             NDCG@10 13.73  hit@1 10.91  hit@10 16.93
+  A + S-DPO            NDCG@10 13.75  hit@1 10.69  hit@10 17.20
+  A + second SASRec    NDCG@10 13.59  hit@1 10.44  hit@10 17.20
+  A + all three        NDCG@10 13.76  hit@1 10.44  hit@10 17.45
+
+Differences
+  A + SFT            minus A                  NDCG@10  +0.16 ±0.25   hit@1  +0.37 ±0.40   hit@10  +0.06 ±0.38 
+  A + GRPO           minus A                  NDCG@10  +0.02 ±0.25   hit@1  +0.37 ±0.40   hit@10  -0.31 ±0.40 
+  A + S-DPO          minus A                  NDCG@10  +0.05 ±0.24   hit@1  +0.14 ±0.40   hit@10  -0.04 ±0.39 
+  A + second SASRec  minus A                  NDCG@10  -0.11 ±0.21   hit@1  -0.10 ±0.32   hit@10  -0.04 ±0.40 
+  A + all three      minus A                  NDCG@10  +0.05 ±0.29   hit@1  -0.10 ±0.45   hit@10  +0.21 ±0.44 
+  A + SFT            minus A + second SASRec  NDCG@10  +0.28 ±0.29   hit@1  +0.47 ±0.42*  hit@10  +0.10 ±0.48 
+  A + GRPO           minus A + second SASRec  NDCG@10  +0.13 ±0.30   hit@1  +0.47 ±0.46*  hit@10  -0.27 ±0.46 
+  A + S-DPO          minus A + second SASRec  NDCG@10  +0.16 ±0.28   hit@1  +0.25 ±0.43   hit@10  +0.00 ±0.45 
+  A + all three      minus A + second SASRec  NDCG@10  +0.17 ±0.32   hit@1  +0.00 ±0.47   hit@10  +0.25 ±0.53 
+  A + GRPO           minus A + SFT            NDCG@10  -0.14 ±0.21   hit@1  +0.00 ±0.33   hit@10  -0.37 ±0.37*
+  A + S-DPO          minus A + SFT            NDCG@10  -0.12 ±0.18   hit@1  -0.23 ±0.28   hit@10  -0.10 ±0.35 
+  A + GRPO           minus A + S-DPO          NDCG@10  -0.03 ±0.20   hit@1  +0.23 ±0.30   hit@10  -0.27 ±0.37 
+
+Rules
+  SFT: covered by the traditional features
+  GRPO: covered by the traditional features
+  S-DPO: covered by the traditional features
+  GRPO as a feature is not clearly different from SFT

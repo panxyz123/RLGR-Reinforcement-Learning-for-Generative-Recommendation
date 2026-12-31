@@ -1,0 +1,47 @@
+Run on Dec 30, 2026 (CPU; SASRec and the ranker retrained on CPU). Command: python baselines/rerank_generative.py
+
+[ranker data] seed 42 fold 1/5: target among the candidates in 5356 of 8021 rows
+[ranker data] seed 42 fold 2/5: target among the candidates in 5195 of 7679 rows
+[ranker data] seed 42 fold 3/5: target among the candidates in 5249 of 7895 rows
+[ranker data] seed 42 fold 4/5: target among the candidates in 5189 of 7673 rows
+[ranker data] seed 42 fold 5/5: target among the candidates in 5078 of 7656 rows
+
+Top 500 of each model, reordered by the ranker
+  traditional retrieval  target retrieved 58.45   NDCG@10 13.98  hit@1 10.19  hit@10 18.15
+  SFT                    target retrieved 51.25   NDCG@10 13.93  hit@1 10.13  hit@10 18.13
+  GRPO                   target retrieved 49.16   NDCG@10 13.86  hit@1  9.99  hit@10 18.13
+  S-DPO                  target retrieved 54.79   NDCG@10 13.94  hit@1 10.09  hit@10 18.23
+    S-DPO minus GRPO                  NDCG@10  +0.09 ±0.21   hit@1  +0.10 ±0.18   hit@10  +0.10 ±0.37 
+    S-DPO minus SFT                   NDCG@10  +0.01 ±0.12   hit@1  -0.04 ±0.11   hit@10  +0.10 ±0.26 
+    GRPO minus SFT                   NDCG@10  -0.08 ±0.20   hit@1  -0.14 ±0.17   hit@10  +0.00 ±0.33 
+    S-DPO minus traditional retrieval NDCG@10  -0.03 ±0.20   hit@1  -0.10 ±0.16   hit@10  +0.08 ±0.38 
+
+Top 100 of each model, reordered by the ranker
+  traditional retrieval  target retrieved 35.82   NDCG@10 14.00  hit@1 10.11  hit@10 18.27
+  SFT                    target retrieved 30.66   NDCG@10 13.72  hit@1  9.97  hit@10 17.96
+  GRPO                   target retrieved 30.09   NDCG@10 13.68  hit@1  9.84  hit@10 17.94
+  S-DPO                  target retrieved 32.41   NDCG@10 13.59  hit@1  9.86  hit@10 17.69
+    S-DPO minus GRPO                  NDCG@10  -0.09 ±0.24   hit@1  +0.02 ±0.21   hit@10  -0.25 ±0.42 
+    S-DPO minus SFT                   NDCG@10  -0.13 ±0.19   hit@1  -0.10 ±0.18   hit@10  -0.27 ±0.34 
+    GRPO minus SFT                   NDCG@10  -0.04 ±0.25   hit@1  -0.12 ±0.22   hit@10  -0.02 ±0.42 
+    S-DPO minus traditional retrieval NDCG@10  -0.42 ±0.34*  hit@1  -0.25 ±0.29   hit@10  -0.58 ±0.57*
+
+Top 50 of each model, reordered by the ranker
+  traditional retrieval  target retrieved 28.91   NDCG@10 14.32  hit@1 10.05  hit@10 19.32
+  SFT                    target retrieved 24.52   NDCG@10 13.41  hit@1  9.72  hit@10 17.55
+  GRPO                   target retrieved 24.50   NDCG@10 13.49  hit@1  9.72  hit@10 17.71
+  S-DPO                  target retrieved 26.24   NDCG@10 13.40  hit@1  9.76  hit@10 17.51
+    S-DPO minus GRPO                  NDCG@10  -0.09 ±0.28   hit@1  +0.04 ±0.24   hit@10  -0.21 ±0.47 
+    S-DPO minus SFT                   NDCG@10  -0.01 ±0.22   hit@1  +0.04 ±0.21   hit@10  -0.04 ±0.38 
+    GRPO minus SFT                   NDCG@10  +0.09 ±0.25   hit@1  +0.00 ±0.22   hit@10  +0.16 ±0.46 
+    S-DPO minus traditional retrieval NDCG@10  -0.92 ±0.39*  hit@1  -0.29 ±0.33   hit@10  -1.81 ±0.67*
+
+rule: no clear difference
+
+Own order of each model, without a ranker
+  SFT                    NDCG@10 11.43  hit@1  7.87  hit@10 15.84
+    with the ranker (K = 500) minus own order  NDCG@10  +2.50 ±0.57*  hit@1  +2.26 ±0.69*  hit@10  +2.28 ±0.82*
+  GRPO                   NDCG@10 12.08  hit@1  8.49  hit@10 16.21
+    with the ranker (K = 500) minus own order  NDCG@10  +1.78 ±0.51*  hit@1  +1.50 ±0.56*  hit@10  +1.91 ±0.79*
+  S-DPO                  NDCG@10 10.87  hit@1  6.97  hit@10 15.62
+    with the ranker (K = 500) minus own order  NDCG@10  +3.07 ±0.59*  hit@1  +3.12 ±0.66*  hit@10  +2.61 ±0.84*

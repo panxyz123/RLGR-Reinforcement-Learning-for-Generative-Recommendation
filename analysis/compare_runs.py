@@ -23,8 +23,10 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("pairs", nargs="+", help="A:B, where each side is a tag or several tags joined by +")
     ap.add_argument("--split", default="test")
+    ap.add_argument("--hit1", action="store_true", help="also compare hit@1")
     ap.add_argument("--repo", default=REPO)
     a = ap.parse_args()
+    metrics = {**({"hit@1": lambda r: (r <= 1).astype(float)} if a.hit1 else {}), **METRICS}
 
     pop = collections.Counter(s for _, s in rows(a.repo, "train"))
     held = rows(a.repo, a.split)
@@ -37,7 +39,7 @@ def main():
         print(f"\n{x} minus {y}")
         for name, m in groups:
             print(f"  {name:18} n={m.sum():4}  " + "  ".join(
-                f"{k} {show(clustered(value(x, f) - value(y, f), user, m))}" for k, f in METRICS.items()))
+                f"{k} {show(clustered(value(x, f) - value(y, f), user, m))}" for k, f in metrics.items()))
 
 
 if __name__ == "__main__":

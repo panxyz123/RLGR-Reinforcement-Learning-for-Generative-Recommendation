@@ -56,3 +56,20 @@ sdpo_seed42_s1728+sdpo_seed1_s1728 minus trad_two_stage+trad_two_stage_seed1
   Rare (0 to 5)      n=1287  NDCG@10  -4.04 ±1.05*  hit@10  -5.79 ±1.49*  hit@100  -7.58 ±1.74*  hit@500  -3.89 ±2.19*
   Mid (6 to 60)      n=2735  NDCG@10  -3.35 ±0.72*  hit@10  -2.87 ±0.97*  hit@100  -2.05 ±1.55*  hit@500  -3.40 ±1.71*
   Popular (over 60)  n= 844  NDCG@10  -0.08 ±1.73   hit@10  +5.63 ±2.45*  hit@100 +15.58 ±3.13*  hit@500  -6.93 ±1.68*
+
+
+Added on Dec 30, 2026: GRPO and SFT against the same SASRec. Command: python analysis/compare_runs.py grpo_base_s1728+grpo_base_seed1_s1728:trad_channel_sasrec+trad_channel_sasrec_seed1 sft_full:trad_channel_sasrec+trad_channel_sasrec_seed1
+
+test: 4866 sequences from 2024 users; * = interval excludes 0
+
+grpo_base_s1728+grpo_base_seed1_s1728 minus trad_channel_sasrec+trad_channel_sasrec_seed1
+  all                n=4866  NDCG@10  +0.34 ±0.46   hit@10  +0.65 ±0.68   hit@100  -1.60 ±1.04*  hit@500  -3.67 ±1.29*
+  Rare (0 to 5)      n=1287  NDCG@10  +0.34 ±0.38   hit@10  +0.70 ±0.73   hit@100  +3.77 ±1.38*  hit@500  +7.46 ±2.19*
+  Mid (6 to 60)      n=2735  NDCG@10  +0.76 ±0.58*  hit@10  +1.33 ±0.85*  hit@100  -3.95 ±1.50*  hit@500 -10.05 ±1.88*
+  Popular (over 60)  n= 844  NDCG@10  -1.01 ±1.72   hit@10  -1.66 ±2.54   hit@100  -2.19 ±2.68   hit@500  +0.06 ±2.00 
+
+sft_full minus trad_channel_sasrec+trad_channel_sasrec_seed1
+  all                n=4866  NDCG@10  -0.31 ±0.51   hit@10  +0.07 ±0.79   hit@100  -0.59 ±1.13   hit@500  -1.63 ±1.30*
+  Rare (0 to 5)      n=1287  NDCG@10  +0.14 ±0.50   hit@10  +0.62 ±0.87   hit@100  +3.42 ±1.44*  hit@500  +5.52 ±2.18*
+  Mid (6 to 60)      n=2735  NDCG@10  +0.39 ±0.63   hit@10  +1.12 ±0.96*  hit@100  -1.86 ±1.65*  hit@500  -5.69 ±1.96*
+  Popular (over 60)  n= 844  NDCG@10  -3.28 ±1.85*  hit@10  -4.15 ±2.88*  hit@100  -2.55 ±2.95   hit@500  +0.59 ±2.08 
